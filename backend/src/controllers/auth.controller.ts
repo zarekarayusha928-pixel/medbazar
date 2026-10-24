@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { authService } from '../services/auth.service.js';
+import { googleAuthService } from '../services/google.auth.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 import { ApiError } from '../utils/apiError.js';
 
@@ -57,6 +58,19 @@ export class AuthController {
     try {
       const result = await authService.resetPassword(req.body.password, req.body.token);
       sendSuccess(res, result);
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async googleAuth(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { credential } = req.body;
+      if (!credential || typeof credential !== 'string') {
+        throw new ApiError('Google credential is required.', 400, 'VALIDATION_ERROR');
+      }
+      const result = await googleAuthService.googleLogin(credential);
+      sendSuccess(res, result, 'Google authentication successful.');
     } catch (err) {
       next(err);
     }

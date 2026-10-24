@@ -3,6 +3,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { ToastProvider } from '@/components/ui/Toast';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { AuthModalProvider } from '@/context/AuthModalContext';
+import { AuthModal } from '@/components/auth/AuthModal';
 
 // Layouts
 import { CustomerLayout } from '@/layouts/CustomerLayout';
@@ -54,67 +56,72 @@ export const App: React.FC = () => {
   return (
     <ToastProvider>
       <AuthProvider>
-        <CartProvider>
-          <BrowserRouter>
-            <Routes>
-              {/* Launcher Entrypoint */}
-              <Route path="/" element={<PortalLauncherPage />} />
+        <AuthModalProvider>
+          <CartProvider>
+            <BrowserRouter>
+              {/* Global Auth Modal — rendered inside BrowserRouter so it can navigate */}
+              <AuthModal />
 
-              {/* Customer Authentication Routes */}
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
-              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Routes>
+                {/* Launcher Entrypoint */}
+                <Route path="/" element={<PortalLauncherPage />} />
 
-              {/* Customer Routes */}
-            <Route path="/customer" element={<CustomerLayout />}>
-              <Route index element={<CustomerDashboardPage />} />
-              <Route path="medicines" element={<MedicineCatalogPage />} />
-              <Route path="medicines/:id" element={<MedicineDetailPage />} />
-              <Route path="pharmacies" element={<PharmacyListPage />} />
-              <Route path="cart" element={<CartPage />} />
-              <Route path="checkout" element={<CheckoutPage />} />
-              <Route path="prescriptions" element={<PrescriptionsPage />} />
-              <Route path="orders" element={<OrderListPage />} />
-              <Route path="orders/:id" element={<OrderDetailPage />} />
-              <Route path="profile" element={<ProfilePage />} />
-            </Route>
+                {/* Customer Authentication Routes (standalone pages kept for direct URL access) */}
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+                <Route path="/reset-password" element={<ResetPasswordPage />} />
 
-            {/* Pharmacy Operational Routes */}
-            <Route path="/pharmacy" element={<PharmacyDashboardLayout />}>
-              <Route index element={<PharmacyDashboardPage />} />
-              <Route path="orders" element={<PharmacyOrdersPage />} />
-              <Route path="pos" element={<PharmacyPosPage />} />
-              <Route path="inventory" element={<PharmacyInventoryPage />} />
-              <Route path="prescriptions" element={<PharmacyPrescriptionsPage />} />
-              <Route path="customers" element={<PharmacyCustomersPage />} />
-              <Route path="purchases" element={<PharmacyPurchasesPage />} />
-              <Route path="deliveries" element={<PharmacyDeliveriesPage />} />
-              <Route path="reports" element={<PharmacyReportsPage />} />
-              <Route path="staff" element={<PharmacyStaffPage />} />
-              <Route path="settings" element={<PharmacySettingsPage />} />
-            </Route>
+                {/* Customer Routes */}
+                <Route path="/customer" element={<CustomerLayout />}>
+                  <Route index element={<CustomerDashboardPage />} />
+                  <Route path="medicines" element={<MedicineCatalogPage />} />
+                  <Route path="medicines/:id" element={<MedicineDetailPage />} />
+                  <Route path="pharmacies" element={<PharmacyListPage />} />
+                  <Route path="cart" element={<CartPage />} />
+                  <Route path="checkout" element={<CheckoutPage />} />
+                  <Route path="prescriptions" element={<PrescriptionsPage />} />
+                  <Route path="orders" element={<OrderListPage />} />
+                  <Route path="orders/:id" element={<OrderDetailPage />} />
+                  <Route path="profile" element={<ProfilePage />} />
+                </Route>
 
-            {/* Admin Platform Control Routes */}
-            <Route path="/admin" element={<AdminLayout />}>
-              <Route index element={<AdminOverviewPage />} />
-              <Route path="pharmacies" element={<AdminPharmaciesPage />} />
-              <Route path="pharmacies/:id" element={<PharmacyDetailsPage />} />
-              <Route path="branches" element={<AdminBranchesPage />} />
-              <Route path="users" element={<AdminUsersPage />} />
-              <Route path="medicines" element={<AdminMedicinesPage />} />
-              <Route path="reports" element={<AdminReportsPage />} />
-              <Route path="settings" element={<AdminSettingsPage />} />
-            </Route>
+                {/* Pharmacy Operational Routes */}
+                <Route path="/pharmacy" element={<PharmacyDashboardLayout />}>
+                  <Route index element={<PharmacyDashboardPage />} />
+                  <Route path="orders" element={<PharmacyOrdersPage />} />
+                  <Route path="pos" element={<PharmacyPosPage />} />
+                  <Route path="inventory" element={<PharmacyInventoryPage />} />
+                  <Route path="prescriptions" element={<PharmacyPrescriptionsPage />} />
+                  <Route path="customers" element={<PharmacyCustomersPage />} />
+                  <Route path="purchases" element={<PharmacyPurchasesPage />} />
+                  <Route path="deliveries" element={<PharmacyDeliveriesPage />} />
+                  <Route path="reports" element={<PharmacyReportsPage />} />
+                  <Route path="staff" element={<PharmacyStaffPage />} />
+                  <Route path="settings" element={<PharmacySettingsPage />} />
+                </Route>
 
-            {/* Catch-all Fallback */}
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </BrowserRouter>
-      </CartProvider>
-    </AuthProvider>
-  </ToastProvider>
-);
+                {/* Admin Platform Control Routes */}
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route index element={<AdminOverviewPage />} />
+                  <Route path="pharmacies" element={<AdminPharmaciesPage />} />
+                  <Route path="pharmacies/:id" element={<PharmacyDetailsPage />} />
+                  <Route path="branches" element={<AdminBranchesPage />} />
+                  <Route path="users" element={<AdminUsersPage />} />
+                  <Route path="medicines" element={<AdminMedicinesPage />} />
+                  <Route path="reports" element={<AdminReportsPage />} />
+                  <Route path="settings" element={<AdminSettingsPage />} />
+                </Route>
+
+                {/* Catch-all Fallback */}
+                <Route path="*" element={<Navigate to="/" replace />} />
+              </Routes>
+            </BrowserRouter>
+          </CartProvider>
+        </AuthModalProvider>
+      </AuthProvider>
+    </ToastProvider>
+  );
 };
 
 export default App;

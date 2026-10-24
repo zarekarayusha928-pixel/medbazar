@@ -117,4 +117,29 @@ export const authApi = {
     await mockDelay(200);
     return { message: 'Password updated successfully' };
   },
+
+  async googleLogin(credential: string): Promise<AuthResponse> {
+    if (!isMockMode()) {
+      const res = await apiClient.post<AuthResponse>('/auth/google', { credential });
+      if (res.token) {
+        setAuthToken(res.token);
+      }
+      return res;
+    }
+
+    // Mock Mode — simulate Google login as a customer
+    await mockDelay(300);
+    const mockUser: User = {
+      id: `usr_google_${Date.now()}`,
+      name: 'Google User',
+      email: 'google.user@example.com',
+      phone: '',
+      role: 'CUSTOMER',
+      status: 'ACTIVE',
+      createdAt: new Date().toISOString(),
+    };
+    const token = `mock_google_jwt_${mockUser.id}_${Date.now()}`;
+    setAuthToken(token);
+    return { user: mockUser, token };
+  },
 };

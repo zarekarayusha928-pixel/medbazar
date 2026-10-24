@@ -35,4 +35,11 @@ router.post('/reset-password', validateRequest(resetPasswordSchema), (req, res, 
   authController.resetPassword(req, res, next)
 );
 
+// Google OAuth — POST /api/v1/auth/google
+// Accepts a Google ID token from the frontend, verifies it server-side,
+// and returns a Med Bazar JWT.
+router.post('/google', (req, res, next) =>
+  authController.googleAuth(req, res, next)
+);
+
 export const authRoutes = router;

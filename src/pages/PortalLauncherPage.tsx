@@ -1,15 +1,82 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Pill, Store, ShieldCheck, ShoppingBag, Calculator, ArrowRight, CheckCircle2 } from 'lucide-react';
+import { Pill, Store, ShieldCheck, ShoppingBag, Calculator, ArrowRight, CheckCircle2, LogIn, UserPlus } from 'lucide-react';
 import { Card, CardBody } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { useAuthModal } from '@/context/AuthModalContext';
+import { useAuth } from '@/context/AuthContext';
 
 export const PortalLauncherPage: React.FC = () => {
+  const { openLogin, openSignup } = useAuthModal();
+  const { isAuthenticated, user, logout } = useAuth();
+
   return (
-    <div className="min-h-screen bg-slate-900 text-white flex flex-col justify-between p-6 sm:p-12">
-      <div className="max-w-5xl mx-auto w-full space-y-10 my-auto">
+    <div className="min-h-screen bg-slate-900 text-white flex flex-col justify-between">
+      {/* Top Header Bar with Auth Buttons */}
+      <header className="w-full border-b border-slate-800 bg-slate-900/95 backdrop-blur-sm sticky top-0 z-40">
+        <div className="max-w-5xl mx-auto px-6 py-3 flex items-center justify-between">
+          {/* Logo */}
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-brand-500 text-slate-950 flex items-center justify-center">
+              <Pill className="w-5 h-5" />
+            </div>
+            <span className="text-lg font-extrabold tracking-tight">
+              Med<span className="text-brand-400">Bazar</span>
+            </span>
+          </div>
+
+          {/* Auth Actions */}
+          <div className="flex items-center gap-2">
+            {isAuthenticated ? (
+              <>
+                <span className="text-sm text-slate-300 hidden sm:block">
+                  Hi, {user.name.split(' ')[0]}
+                </span>
+                <Link
+                  to={
+                    user.role === 'PLATFORM_ADMIN' ? '/admin'
+                    : user.role === 'CUSTOMER' ? '/customer'
+                    : '/pharmacy'
+                  }
+                  className="px-3 py-1.5 bg-brand-500 text-slate-950 rounded-lg text-xs font-bold hover:bg-brand-400 transition-colors"
+                >
+                  Go to Dashboard →
+                </Link>
+                <button
+                  onClick={logout}
+                  className="px-3 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 text-xs font-medium transition-colors"
+                >
+                  Sign Out
+                </button>
+              </>
+            ) : (
+              <>
+                <button
+                  onClick={() => openLogin()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 text-slate-300 hover:text-white hover:border-slate-500 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  aria-label="Open login"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  LOGIN
+                </button>
+                <button
+                  onClick={() => openSignup()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-500 text-slate-950 hover:bg-brand-400 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  aria-label="Open sign up"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  SIGN UP
+                </button>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Content */}
+      <div className="max-w-5xl mx-auto w-full space-y-10 my-auto px-6 sm:px-12 py-12">
         {/* Header */}
         <div className="text-center space-y-3">
           <div className="w-16 h-16 rounded-2xl bg-brand-500 text-slate-950 flex items-center justify-center mx-auto shadow-sm">
@@ -112,7 +179,7 @@ export const PortalLauncherPage: React.FC = () => {
         </div>
       </div>
 
-      <div className="text-center text-slate-500 text-xs pt-8">
+      <div className="text-center text-slate-500 text-xs pb-8 px-6">
         Med Bazar Healthcare Platform — Multi-Tenant Pharmacy Infrastructure
       </div>
     </div>

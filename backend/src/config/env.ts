@@ -13,6 +13,8 @@ const envSchema = z.object({
   JWT_SECRET: z.string().default('medbazar_jwt_super_secret_signing_key_2026_dev_mode'),
   JWT_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:3000,http://127.0.0.1:5173'),
+  // Google OAuth — optional; Google login is only available when configured
+  GOOGLE_CLIENT_ID: z.string().optional(),
 });
 
 const parsedEnv = envSchema.safeParse(process.env);

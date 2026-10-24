@@ -73,6 +73,7 @@ interface AuthContextType {
   role: UserRole;
   isAuthenticated: boolean;
   login: (email: string, password?: string, role?: UserRole) => Promise<boolean>;
+  loginWithGoogle: (credential: string) => Promise<boolean>;
   register: (name: string, email: string, phone: string, password?: string, role?: UserRole) => Promise<boolean>;
   logout: () => void;
   switchRole: (role: UserRole) => void;
@@ -124,6 +125,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
+  const loginWithGoogle = async (credential: string): Promise<boolean> => {
+    try {
+      const res = await authApi.googleLogin(credential);
+      setRole(res.user.role);
+      setUser(res.user);
+      setIsAuthenticated(true);
+      localStorage.setItem('medbazar_auth', 'true');
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
   const register = async (name: string, email: string, phone: string, password?: string, preferredRole?: UserRole): Promise<boolean> => {
     try {
       const targetRole = preferredRole || 'CUSTOMER';
@@ -163,6 +177,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         role,
         isAuthenticated,
         login,
+        loginWithGoogle,
         register,
         logout,
         switchRole,

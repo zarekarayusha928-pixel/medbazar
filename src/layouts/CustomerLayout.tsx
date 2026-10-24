@@ -13,10 +13,15 @@ import {
   ChevronDown,
   Store,
   Home as HomeIcon,
-  Check
+  Check,
+  LogIn,
+  UserPlus,
+  LogOut,
 } from 'lucide-react';
 import { MOCK_BRANCHES } from '@/services/api/mockData';
 import { useCart } from '@/context/CartContext';
+import { useAuth } from '@/context/AuthContext';
+import { useAuthModal } from '@/context/AuthModalContext';
 import { clsx } from 'clsx';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
 
@@ -24,6 +29,8 @@ export const CustomerLayout: React.FC = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const { cartCount, selectedBranch, setSelectedBranch } = useCart();
+  const { isAuthenticated, user, logout } = useAuth();
+  const { openLogin, openSignup } = useAuthModal();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [locationDropdownOpen, setLocationDropdownOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -220,21 +227,42 @@ export const CustomerLayout: React.FC = () => {
               )}
             </Link>
 
-            {/* Account Link */}
-            <Link
-              to="/customer/profile"
-              className={clsx(
-                'hidden sm:flex items-center gap-2 pl-2 pr-3 py-1 border rounded-full transition-colors duration-150 text-xs font-medium',
-                isLinkActive('/customer/profile')
-                  ? 'border-brand-300 bg-teal-50 text-brand-800'
-                  : 'border-sand-300 bg-white hover:bg-sand-50 text-gray-700'
-              )}
-            >
-              <div className="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-[10px]">
-                RS
+            {/* Account Link / Auth Buttons */}
+            {isAuthenticated ? (
+              <Link
+                to="/customer/profile"
+                className={clsx(
+                  'hidden sm:flex items-center gap-2 pl-2 pr-3 py-1 border rounded-full transition-colors duration-150 text-xs font-medium',
+                  isLinkActive('/customer/profile')
+                    ? 'border-brand-300 bg-teal-50 text-brand-800'
+                    : 'border-sand-300 bg-white hover:bg-sand-50 text-gray-700'
+                )}
+              >
+                <div className="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center font-bold text-[10px]">
+                  {user.name.split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
+                </div>
+                <span className="font-semibold text-gray-800">{user.name.split(' ')[0]}</span>
+              </Link>
+            ) : (
+              <div className="hidden sm:flex items-center gap-1.5">
+                <button
+                  onClick={() => openLogin()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-sand-300 text-gray-600 hover:bg-sand-50 hover:text-gray-900 text-xs font-semibold tracking-wide transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  aria-label="Open login"
+                >
+                  <LogIn className="w-3.5 h-3.5" />
+                  LOGIN
+                </button>
+                <button
+                  onClick={() => openSignup()}
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-brand-600 text-white hover:bg-brand-700 text-xs font-semibold tracking-wide transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  aria-label="Open sign up"
+                >
+                  <UserPlus className="w-3.5 h-3.5" />
+                  SIGN UP
+                </button>
               </div>
-              <span className="font-semibold text-gray-800">Rajesh</span>
-            </Link>
+            )}
 
             {/* Mobile menu button */}
             <button
@@ -316,13 +344,31 @@ export const CustomerLayout: React.FC = () => {
             </div>
 
             <div className="pt-2 border-t border-sand-200 flex items-center justify-between text-xs">
-              <Link
-                to="/login"
-                onClick={() => setMobileMenuOpen(false)}
-                className="text-brand-600 font-semibold hover:underline"
-              >
-                Sign In / Switch Account
-              </Link>
+              {isAuthenticated ? (
+                <button
+                  onClick={() => { logout(); setMobileMenuOpen(false); }}
+                  className="flex items-center gap-1.5 text-red-600 font-semibold hover:underline"
+                >
+                  <LogOut className="w-3.5 h-3.5" />
+                  Sign Out
+                </button>
+              ) : (
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={() => { openLogin(); setMobileMenuOpen(false); }}
+                    className="text-brand-600 font-semibold hover:underline"
+                  >
+                    Sign In
+                  </button>
+                  <span className="text-gray-300">·</span>
+                  <button
+                    onClick={() => { openSignup(); setMobileMenuOpen(false); }}
+                    className="text-brand-600 font-semibold hover:underline"
+                  >
+                    Create Account
+                  </button>
+                </div>
+              )}
               <Link
                 to="/pharmacy"
                 onClick={() => setMobileMenuOpen(false)}
