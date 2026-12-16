@@ -5,10 +5,13 @@ import { Card, CardBody } from '@/components/ui/Card';
 import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { useAuthModal } from '@/context/AuthModalContext';
 import { useAuth } from '@/context/AuthContext';
+import { useTranslation } from 'react-i18next';
 
 export const PortalLauncherPage: React.FC = () => {
+  const { t } = useTranslation(['common', 'landing', 'auth']);
   const { openLogin, openSignup } = useAuthModal();
   const { isAuthenticated, user, logout } = useAuth();
 
@@ -27,8 +30,9 @@ export const PortalLauncherPage: React.FC = () => {
             </span>
           </div>
 
-          {/* Auth Actions */}
-          <div className="flex items-center gap-2">
+          {/* Auth Actions & Language Selector */}
+          <div className="flex items-center gap-2.5">
+            <LanguageSelector />
             {isAuthenticated ? (
               <>
                 <span className="text-sm text-slate-300 hidden sm:block">
@@ -42,13 +46,13 @@ export const PortalLauncherPage: React.FC = () => {
                   }
                   className="px-3 py-1.5 bg-brand-500 text-slate-950 rounded-lg text-xs font-bold hover:bg-brand-400 transition-colors"
                 >
-                  Go to Dashboard →
+                  {t('common:nav.dashboard')} →
                 </Link>
                 <button
                   onClick={logout}
                   className="px-3 py-1.5 rounded-lg border border-slate-700 text-slate-400 hover:text-white hover:border-slate-500 text-xs font-medium transition-colors"
                 >
-                  Sign Out
+                  {t('common:nav.logout')}
                 </button>
               </>
             ) : (
@@ -59,7 +63,7 @@ export const PortalLauncherPage: React.FC = () => {
                   aria-label="Open login"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  LOGIN
+                  {t('common:nav.signIn')}
                 </button>
                 <button
                   onClick={() => openSignup()}
@@ -67,7 +71,7 @@ export const PortalLauncherPage: React.FC = () => {
                   aria-label="Open sign up"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  SIGN UP
+                  {t('common:nav.signUp')}
                 </button>
               </>
             )}
@@ -86,11 +90,11 @@ export const PortalLauncherPage: React.FC = () => {
             Med<span className="text-brand-400">Bazar</span> Platform
           </h1>
           <p className="text-slate-400 text-base max-w-xl mx-auto">
-            Multi-Tenant Pharmacy Management & Customer Marketplace Infrastructure
+            {t('landing:portalLauncher.tagline')}
           </p>
           <div className="inline-flex items-center gap-2 bg-slate-800/80 px-3.5 py-1.5 rounded-full border border-slate-700 text-xs text-teal-300">
             <CheckCircle2 className="w-4 h-4 text-teal-400" />
-            <span>Single Branch Inventory Rule Enforced Across Online & POS</span>
+            <span>{t('landing:portalLauncher.badge')}</span>
           </div>
         </div>
 
@@ -104,17 +108,17 @@ export const PortalLauncherPage: React.FC = () => {
                   <div className="w-12 h-12 rounded-xl bg-teal-500/20 text-brand-400 flex items-center justify-center font-bold">
                     <ShoppingBag className="w-6 h-6" />
                   </div>
-                  <Badge variant="brand" size="sm">Marketplace Application</Badge>
+                  <Badge variant="brand" size="sm">{t('landing:portalLauncher.customer.badge')}</Badge>
                   <h2 className="text-xl font-bold text-white group-hover:text-brand-400 transition-colors">
-                    Customer Marketplace
+                    {t('landing:portalLauncher.customer.title')}
                   </h2>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Search medicines, select branch stores, upload prescriptions, checkout online orders, and track deliveries.
+                    {t('landing:portalLauncher.customer.desc')}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-slate-700/80 flex items-center justify-between text-brand-400 font-bold text-xs">
-                  <span>Launch Customer App</span>
+                  <span>{t('landing:portalLauncher.customer.action')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
               </CardBody>
@@ -129,17 +133,17 @@ export const PortalLauncherPage: React.FC = () => {
                   <div className="w-12 h-12 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold">
                     <Calculator className="w-6 h-6" />
                   </div>
-                  <Badge variant="success" size="sm">Pharmacy & POS Operations</Badge>
+                  <Badge variant="success" size="sm">{t('landing:portalLauncher.pharmacy.badge')}</Badge>
                   <h2 className="text-xl font-bold text-white group-hover:text-emerald-400 transition-colors">
-                    Pharmacy Management & POS
+                    {t('landing:portalLauncher.pharmacy.title')}
                   </h2>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Manage online order queue, offline counter POS sales, single branch inventory, pharmacist Rx review, and reports.
+                    {t('landing:portalLauncher.pharmacy.desc')}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-slate-700/80 flex items-center justify-between text-emerald-400 font-bold text-xs">
-                  <span>Open Pharmacy Dashboard</span>
+                  <span>{t('landing:portalLauncher.pharmacy.action')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
               </CardBody>
@@ -154,17 +158,17 @@ export const PortalLauncherPage: React.FC = () => {
                   <div className="w-12 h-12 rounded-xl bg-brand-500/20 text-brand-400 flex items-center justify-center font-bold">
                     <ShieldCheck className="w-6 h-6" />
                   </div>
-                  <Badge variant="brand" size="sm">Superadmin Console</Badge>
+                  <Badge variant="brand" size="sm">{t('landing:portalLauncher.admin.badge')}</Badge>
                   <h2 className="text-xl font-bold text-white group-hover:text-brand-400 transition-colors">
-                    Platform Administration
+                    {t('landing:portalLauncher.admin.title')}
                   </h2>
                   <p className="text-xs text-slate-400 leading-relaxed">
-                    Pharmacy onboarding & licensing verification, branch network directory, global medicine catalogue, and analytics.
+                    {t('landing:portalLauncher.admin.desc')}
                   </p>
                 </div>
 
                 <div className="pt-4 border-t border-slate-700/80 flex items-center justify-between text-brand-400 font-bold text-xs">
-                  <span>Open Admin Console</span>
+                  <span>{t('landing:portalLauncher.admin.action')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </div>
               </CardBody>

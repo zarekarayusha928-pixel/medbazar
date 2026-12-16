@@ -1,138 +1,432 @@
 import { prisma, isDbReachable } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { AuthenticatedUser } from '../types/index.js';
+import { generateAnalyticsPdfBuffer } from '../utils/pdfGenerator.js';
+import { inventoryService } from './inventory.service.js';
+import { orderService } from './order.service.js';
+import { posService } from './pos.service.js';
+import { branchService } from './branch.service.js';
+
+export type ReportPeriod =
+  | 'today'
+  | 'week'
+  | '7d'
+  | 'month'
+  | 'monthly'
+  | '30d'
+  | '90d'
+  | 'ytd'
+  | 'custom';
 
 export interface ReportQueryParams {
   organizationId?: string;
   branchId?: string;
-  period?: 'today' | 'week' | 'month' | '30d' | '90d' | 'ytd';
+  period?: ReportPeriod | string;
+  startDate?: string;
+  endDate?: string;
+}
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+function toDateKey(d: Date): string {
+  return d.toISOString().split('T')[0];
+}
+
+function csvEscape(val: string | number | boolean | null | undefined): string {
+  const s = val === null || val === undefined ? '' : String(val);
+  if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+    return `"${s.replace(/"/g, '""')}"`;
+  }
+  return s;
 }
 
 export class ReportService {
   /**
-   * Helper to compute start date based on requested period.
+   * Resolves validated [startDate, endDate] range for presets or custom ranges.
    */
-  private getStartDate(period: string = '30d'): Date {
+  private resolveDateRange(params: ReportQueryParams): {
+    period: string;
+    startDate: Date;
+    endDate: Date;
+  } {
     const now = new Date();
-    switch (period.toLowerCase()) {
-      case 'today': {
-        const start = new Date(now);
-        start.setHours(0, 0, 0, 0);
-        return start;
+    const rawPeriod = (params.period || '30d').toLowerCase();
+
+    if (params.startDate || params.endDate || rawPeriod === 'custom') {
+      if (!params.startDate || !params.endDate) {
+        throw ApiError.badRequest(
+          'Both startDate and endDate are required when using a custom date range.'
+        );
       }
-      case 'week': {
-        const start = new Date(now);
+      const start = new Date(params.startDate);
+      const end = new Date(params.endDate);
+      if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+        throw ApiError.badRequest('Invalid custom date range format.');
+      }
+      start.setHours(0, 0, 0, 0);
+      end.setHours(23, 59, 59, 999);
+      if (start.getTime() > end.getTime()) {
+        throw ApiError.badRequest('startDate cannot be later than endDate.');
+      }
+      return { period: 'custom', startDate: start, endDate: end };
+    }
+
+    const end = new Date(now);
+    const start = new Date(now);
+
+    switch (rawPeriod) {
+      case 'today': {
+        start.setHours(0, 0, 0, 0);
+        break;
+      }
+      case 'week':
+      case '7d': {
         start.setDate(now.getDate() - 7);
-        return start;
+        start.setHours(0, 0, 0, 0);
+        break;
+      }
+      case 'monthly': {
+        start.setDate(1);
+        start.setHours(0, 0, 0, 0);
+        break;
       }
       case 'month':
       case '30d': {
-        const start = new Date(now);
         start.setDate(now.getDate() - 30);
-        return start;
+        start.setHours(0, 0, 0, 0);
+        break;
       }
       case '90d': {
-        const start = new Date(now);
         start.setDate(now.getDate() - 90);
-        return start;
+        start.setHours(0, 0, 0, 0);
+        break;
       }
       case 'ytd': {
-        return new Date(now.getFullYear(), 0, 1);
+        start.setMonth(0, 1);
+        start.setHours(0, 0, 0, 0);
+        break;
       }
       default: {
-        const start = new Date(now);
         start.setDate(now.getDate() - 30);
-        return start;
+        start.setHours(0, 0, 0, 0);
       }
     }
+
+    return { period: rawPeriod, startDate: start, endDate: end };
   }
 
   /**
-   * Comprehensive Pharmacy & Branch Operational Reports.
-   * Scoped strictly to the caller's organization and branch.
+   * Resolves & strictly enforces multi-tenant organization and branch access.
    */
-  async getPharmacyReport(params: ReportQueryParams, user: AuthenticatedUser) {
+  private async resolveScope(
+    params: ReportQueryParams,
+    user: AuthenticatedUser
+  ): Promise<{
+    orgId: string;
+    branchId?: string;
+    branches: Array<{ id: string; name: string; city: string; organizationId: string }>;
+  }> {
     let orgId = params.organizationId;
-    let branchId = params.branchId;
+    let branchId = params.branchId && params.branchId !== 'ALL' ? params.branchId : undefined;
 
-    // Strict multi-tenant authorization
     if (user.role !== 'PLATFORM_ADMIN') {
       if (orgId && orgId !== user.organizationId) {
-        throw ApiError.forbidden('Access denied: You cannot view reports for another pharmacy organization.');
+        throw ApiError.forbidden(
+          'Access denied: You cannot view reports for another pharmacy organization.'
+        );
+      }
+      if (!user.organizationId) {
+        throw ApiError.badRequest('Organization ID is required.');
       }
       orgId = user.organizationId;
-      if (user.branchId && user.role !== 'PHARMACY_OWNER') {
-        branchId = user.branchId;
+
+      if (user.role !== 'PHARMACY_OWNER') {
+        if (branchId && user.branchId && branchId !== user.branchId) {
+          throw ApiError.forbidden(
+            'Branch Access Violation: You can only view analytics for your assigned branch.'
+          );
+        }
+        branchId = user.branchId || branchId;
       }
+    } else {
+      orgId = orgId || user.organizationId || 'pharm_1';
     }
 
-    if (!orgId && user.role !== 'PLATFORM_ADMIN') {
-      throw ApiError.badRequest('Organization ID is required.');
-    }
-
-    const startDate = this.getStartDate(params.period || '30d');
+    let orgBranches: Array<{ id: string; name: string; city: string; organizationId: string }> =
+      [];
 
     if (await isDbReachable()) {
       try {
-        const orgFilter = orgId ? { organizationId: orgId } : {};
-        const branchFilter = branchId && branchId !== 'ALL' ? { branchId } : {};
-
-        // 1. Online Orders (Exclude CANCELLED and REJECTED from revenue)
-        const onlineOrders = await prisma.order.findMany({
-          where: {
-            ...orgFilter,
-            ...branchFilter,
-            createdAt: { gte: startDate },
-          },
-          include: {
-            items: true,
-          },
+        orgBranches = await prisma.branch.findMany({
+          where: { organizationId: orgId },
+          select: { id: true, name: true, city: true, organizationId: true },
         });
+      } catch {
+        // Fallback
+      }
+    }
+
+    if (orgBranches.length === 0) {
+      const mockBranches = await branchService.getBranches(orgId);
+      orgBranches = mockBranches.map((b: any) => ({
+        id: b.id,
+        name: b.name,
+        city: b.city || 'Pune',
+        organizationId: b.organizationId,
+      }));
+      if (orgId === 'pharm_2' && !orgBranches.some((b) => b.id === 'br_3')) {
+        orgBranches.push({
+          id: 'br_3',
+          name: 'MediCure Kothrud Branch',
+          city: 'Pune',
+          organizationId: 'pharm_2',
+        });
+      }
+    }
+
+    if (branchId) {
+      const belongs = orgBranches.some((b) => b.id === branchId);
+      if (!belongs) {
+        throw ApiError.forbidden(
+          `Branch Access Violation: Branch '${branchId}' does not belong to organization '${orgId}'.`
+        );
+      }
+    }
+
+    return { orgId, branchId, branches: orgBranches };
+  }
+
+  /**
+   * Builds a daily or monthly time-series revenue trend bucketed accurately from transactions.
+   */
+  private buildRevenueTrend(
+    startDate: Date,
+    endDate: Date,
+    onlineOrders: Array<{
+      createdAt: string | Date;
+      status: string;
+      total: number;
+      discount: number;
+      refundAmount: number;
+    }>,
+    posSales: Array<{ createdAt: string | Date; total: number; discount: number }>
+  ) {
+    const spanDays = Math.max(
+      1,
+      Math.ceil((endDate.getTime() - startDate.getTime()) / 86400000)
+    );
+    const useMonthly = spanDays > 62;
+    const buckets = new Map<
+      string,
+      {
+        date: string;
+        label: string;
+        onlineSales: number;
+        offlineSales: number;
+        totalSales: number;
+        discounts: number;
+        refunds: number;
+        netRevenue: number;
+        orderCount: number;
+      }
+    >();
+
+    if (!useMonthly) {
+      const totalDays = Math.min(62, spanDays);
+      for (let i = 0; i < totalDays; i++) {
+        const d = new Date(startDate.getTime() + i * 86400000);
+        if (d.getTime() > endDate.getTime()) break;
+        const key = toDateKey(d);
+        buckets.set(key, {
+          date: key,
+          label: key.slice(5),
+          onlineSales: 0,
+          offlineSales: 0,
+          totalSales: 0,
+          discounts: 0,
+          refunds: 0,
+          netRevenue: 0,
+          orderCount: 0,
+        });
+      }
+    } else {
+      const cursor = new Date(startDate.getFullYear(), startDate.getMonth(), 1);
+      while (cursor <= endDate) {
+        const key = `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`;
+        buckets.set(key, {
+          date: key,
+          label: cursor.toLocaleString('en-US', { month: 'short', year: '2-digit' }),
+          onlineSales: 0,
+          offlineSales: 0,
+          totalSales: 0,
+          discounts: 0,
+          refunds: 0,
+          netRevenue: 0,
+          orderCount: 0,
+        });
+        cursor.setMonth(cursor.getMonth() + 1);
+      }
+    }
+
+    const bucketKeyFor = (dt: Date) =>
+      useMonthly
+        ? `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, '0')}`
+        : toDateKey(dt);
+
+    for (const o of onlineOrders) {
+      const dt = new Date(o.createdAt);
+      const bucket = buckets.get(bucketKeyFor(dt));
+      if (!bucket) continue;
+      if (o.status !== 'CANCELLED' && o.status !== 'REJECTED') {
+        bucket.onlineSales = round2(bucket.onlineSales + o.total);
+        bucket.discounts = round2(bucket.discounts + o.discount);
+        bucket.orderCount += 1;
+      }
+      if (o.refundAmount > 0) {
+        bucket.refunds = round2(bucket.refunds + o.refundAmount);
+      }
+    }
+
+    for (const s of posSales) {
+      const dt = new Date(s.createdAt);
+      const bucket = buckets.get(bucketKeyFor(dt));
+      if (!bucket) continue;
+      bucket.offlineSales = round2(bucket.offlineSales + s.total);
+      bucket.discounts = round2(bucket.discounts + s.discount);
+      bucket.orderCount += 1;
+    }
+
+    return Array.from(buckets.values()).map((b) => {
+      const totalSales = round2(b.onlineSales + b.offlineSales);
+      return {
+        ...b,
+        totalSales,
+        netRevenue: round2(Math.max(0, totalSales - b.refunds)),
+      };
+    });
+  }
+
+  /**
+   * Comprehensive Server-Side Pharmacy & Branch Business Analytics Report.
+   * Clearly separates Gross Sales, Discounts, Refunds, Net Revenue, and Estimated Gross Margin.
+   */
+  async getPharmacyReport(params: ReportQueryParams, user: AuthenticatedUser) {
+    const { period, startDate, endDate } = this.resolveDateRange(params);
+    const { orgId, branchId, branches } = await this.resolveScope(params, user);
+    const visibleBranches = branchId ? branches.filter((b) => b.id === branchId) : branches;
+
+    if (await isDbReachable()) {
+      try {
+        const orgFilter = { organizationId: orgId };
+        const branchFilter = branchId ? { branchId } : {};
+
+        const [onlineOrders, posSales, inventoryRows] = await Promise.all([
+          prisma.order.findMany({
+            where: {
+              ...orgFilter,
+              ...branchFilter,
+              createdAt: { gte: startDate, lte: endDate },
+            },
+            include: {
+              items: true,
+              payment: true,
+            },
+          }),
+          prisma.pOSSale.findMany({
+            where: {
+              ...orgFilter,
+              ...branchFilter,
+              createdAt: { gte: startDate, lte: endDate },
+            },
+            include: {
+              items: true,
+              payment: true,
+            },
+          }),
+          prisma.inventory.findMany({
+            where: {
+              ...orgFilter,
+              ...branchFilter,
+            },
+            include: {
+              medicine: {
+                select: { id: true, name: true, genericName: true, category: { select: { name: true } } },
+              },
+              branch: { select: { id: true, name: true } },
+              batches: true,
+            },
+          }),
+        ]);
 
         const activeOnlineOrders = onlineOrders.filter(
           (o) => o.status !== 'CANCELLED' && o.status !== 'REJECTED'
         );
+        const cancelledOnlineOrders = onlineOrders.filter(
+          (o) => o.status === 'CANCELLED' || o.status === 'REJECTED'
+        );
+        const completedOnlineOrders = onlineOrders.filter((o) => o.status === 'DELIVERED');
 
-        const onlineRevenue = activeOnlineOrders.reduce(
-          (sum, o) => sum + Number(o.total),
-          0
+        const onlineGrossSales = round2(
+          activeOnlineOrders.reduce(
+            (sum, o) => sum + Number(o.subtotal) + Number(o.deliveryFee),
+            0
+          )
         );
-        const onlineDiscounts = activeOnlineOrders.reduce(
-          (sum, o) => sum + Number(o.discount),
-          0
+        const onlineNetCollected = round2(
+          activeOnlineOrders.reduce((sum, o) => sum + Number(o.total), 0)
         );
-        const onlineDeliveryFees = activeOnlineOrders.reduce(
-          (sum, o) => sum + Number(o.deliveryFee),
-          0
+        const onlineDiscounts = round2(
+          activeOnlineOrders.reduce((sum, o) => sum + Number(o.discount), 0)
         );
-
-        // 2. Offline POS Sales
-        const posSales = await prisma.pOSSale.findMany({
-          where: {
-            ...orgFilter,
-            ...branchFilter,
-            createdAt: { gte: startDate },
-          },
-          include: {
-            items: true,
-          },
-        });
-
-        const posRevenue = posSales.reduce(
-          (sum, s) => sum + Number(s.total),
-          0
-        );
-        const posDiscounts = posSales.reduce(
-          (sum, s) => sum + Number(s.discount),
-          0
+        const onlineDeliveryFees = round2(
+          activeOnlineOrders.reduce((sum, o) => sum + Number(o.deliveryFee), 0)
         );
 
-        // 3. Combined Totals
-        const totalSales = onlineRevenue + posRevenue;
-        const totalDiscounts = onlineDiscounts + posDiscounts;
+        const posGrossSales = round2(
+          posSales.reduce((sum, s) => sum + Number(s.subtotal), 0)
+        );
+        const posNetCollected = round2(
+          posSales.reduce((sum, s) => sum + Number(s.total), 0)
+        );
+        const posDiscounts = round2(
+          posSales.reduce((sum, s) => sum + Number(s.discount), 0)
+        );
+
+        const refunds = round2(
+          onlineOrders.reduce(
+            (sum, o) => sum + (o.payment?.status === 'REFUNDED' ? Number(o.payment.amount) : 0),
+            0
+          ) +
+            posSales.reduce(
+              (sum, s) => sum + (s.payment?.status === 'REFUNDED' ? Number(s.payment.amount) : 0),
+              0
+            )
+        );
+
+        // Only subtract refunds for orders still included in grossSales (activeOnlineOrders + posSales)
+        // so CANCELLED/REJECTED orders already excluded from activeOnlineOrders are not double-deducted.
+        const activeRefunds = round2(
+          activeOnlineOrders.reduce(
+            (sum, o) => sum + (o.payment?.status === 'REFUNDED' ? Number(o.payment.amount) : 0),
+            0
+          ) +
+            posSales.reduce(
+              (sum, s) => sum + (s.payment?.status === 'REFUNDED' ? Number(s.payment.amount) : 0),
+              0
+            )
+        );
+
+        const grossSales = round2(onlineGrossSales + posGrossSales);
+        const totalDiscounts = round2(onlineDiscounts + posDiscounts);
+        const totalSales = round2(onlineNetCollected + posNetCollected);
+        const netRevenue = round2(Math.max(0, grossSales - totalDiscounts - activeRefunds));
         const totalTransactions = activeOnlineOrders.length + posSales.length;
+        const totalOrdersCount = onlineOrders.length + posSales.length;
+        const completedOrdersCount = completedOnlineOrders.length + posSales.length;
+        const cancelledOrdersCount = cancelledOnlineOrders.length;
 
-        // 4. Orders by Status
         const ordersByStatus: Record<string, number> = {
           PENDING: 0,
           PRESCRIPTION_REVIEW: 0,
@@ -141,97 +435,170 @@ export class ReportService {
           READY: 0,
           OUT_FOR_DELIVERY: 0,
           DELIVERED: 0,
+          POS_COMPLETED: posSales.length,
           CANCELLED: 0,
           REJECTED: 0,
         };
-
         onlineOrders.forEach((o) => {
           ordersByStatus[o.status] = (ordersByStatus[o.status] || 0) + 1;
         });
 
-        // 5. Top-Selling Medicines (Combined Online + Offline)
+        const costByMedicine = new Map<string, number>();
+        for (const inv of inventoryRows) {
+          const pricedBatches = inv.batches.filter(
+            (b) => Number(b.purchasePrice) > 0 && b.quantity >= 0
+          );
+          if (pricedBatches.length > 0) {
+            const totalQty = pricedBatches.reduce((s, b) => s + Math.max(1, b.quantity), 0);
+            const weightedCost = pricedBatches.reduce(
+              (s, b) => s + Number(b.purchasePrice) * Math.max(1, b.quantity),
+              0
+            );
+            costByMedicine.set(inv.medicineId, weightedCost / totalQty);
+          }
+        }
+
         const medicineSalesMap = new Map<
           string,
-          { id: string; name: string; unitsSold: number; revenue: number }
+          {
+            id: string;
+            name: string;
+            category: string;
+            onlineUnits: number;
+            posUnits: number;
+            unitsSold: number;
+            revenue: number;
+            estimatedGrossProfit: number | null;
+          }
         >();
 
-        // Aggregate online items
-        activeOnlineOrders.forEach((o) => {
-          o.items.forEach((item) => {
-            const existing = medicineSalesMap.get(item.medicineId) || {
-              id: item.medicineId,
-              name: item.medicineName,
-              unitsSold: 0,
-              revenue: 0,
-            };
-            existing.unitsSold += item.quantity;
-            existing.revenue += Number(item.total);
-            medicineSalesMap.set(item.medicineId, existing);
-          });
-        });
+        let unitsWithKnownCost = 0;
+        let totalSoldUnits = 0;
+        let knownCostTotal = 0;
+        let knownRevenueForCostedUnits = 0;
 
-        // Aggregate POS items
-        posSales.forEach((s) => {
-          s.items.forEach((item) => {
-            const existing = medicineSalesMap.get(item.medicineId) || {
-              id: item.medicineId,
-              name: item.medicineName,
-              unitsSold: 0,
-              revenue: 0,
-            };
-            existing.unitsSold += item.quantity;
-            existing.revenue += Number(item.total);
-            medicineSalesMap.set(item.medicineId, existing);
-          });
-        });
+        const recordItem = (
+          medicineId: string,
+          medicineName: string,
+          quantity: number,
+          lineTotal: number,
+          channel: 'ONLINE' | 'POS'
+        ) => {
+          const invMatch = inventoryRows.find((r) => r.medicineId === medicineId);
+          const category = invMatch?.medicine.category?.name || 'Pharmacy';
+          const existing = medicineSalesMap.get(medicineId) || {
+            id: medicineId,
+            name: medicineName,
+            category,
+            onlineUnits: 0,
+            posUnits: 0,
+            unitsSold: 0,
+            revenue: 0,
+            estimatedGrossProfit: null,
+          };
+          if (channel === 'ONLINE') existing.onlineUnits += quantity;
+          else existing.posUnits += quantity;
+          existing.unitsSold += quantity;
+          existing.revenue = round2(existing.revenue + lineTotal);
+
+          totalSoldUnits += quantity;
+          const unitCost = costByMedicine.get(medicineId);
+          if (unitCost !== undefined) {
+            unitsWithKnownCost += quantity;
+            knownCostTotal += unitCost * quantity;
+            knownRevenueForCostedUnits += lineTotal;
+            const margin = round2(lineTotal - unitCost * quantity);
+            existing.estimatedGrossProfit = round2((existing.estimatedGrossProfit ?? 0) + margin);
+          }
+          medicineSalesMap.set(medicineId, existing);
+        };
+
+        activeOnlineOrders.forEach((o) =>
+          o.items.forEach((it) =>
+            recordItem(it.medicineId, it.medicineName, it.quantity, Number(it.total), 'ONLINE')
+          )
+        );
+        posSales.forEach((s) =>
+          s.items.forEach((it) =>
+            recordItem(it.medicineId, it.medicineName, it.quantity, Number(it.total), 'POS')
+          )
+        );
+
+        const costDataCoveragePct =
+          totalSoldUnits > 0 ? round2((unitsWithKnownCost / totalSoldUnits) * 100) : 0;
+        const estimatedGrossProfit =
+          unitsWithKnownCost > 0
+            ? round2(knownRevenueForCostedUnits - knownCostTotal - activeRefunds)
+            : null;
 
         const topSellingMedicines = Array.from(medicineSalesMap.values())
           .sort((a, b) => b.revenue - a.revenue)
-          .slice(0, 10);
+          .slice(0, 12);
 
-        // 6. Low Stock Inventory Count
-        const lowStockItems = await prisma.inventory.findMany({
-          where: {
-            ...orgFilter,
-            ...branchFilter,
-            OR: [
-              { status: { in: ['LOW_STOCK', 'OUT_OF_STOCK'] } },
-              { quantity: { lte: 15 } },
-            ],
-          },
-          include: {
-            medicine: { select: { id: true, name: true, genericName: true } },
-            branch: { select: { id: true, name: true } },
-          },
-          take: 20,
-        });
+        const now = new Date();
+        const ninetyDaysFuture = new Date(now.getTime() + 90 * 86400000);
+        let totalInventorySellingValue = 0;
+        let totalInventoryCostValue = 0;
+        let costValuedBatches = 0;
+        let totalBatches = 0;
+        let inStockCount = 0;
+        let lowStockCount = 0;
+        let outOfStockCount = 0;
 
-        // 7. Expiring Batches (< 90 Days)
-        const ninetyDaysFuture = new Date();
-        ninetyDaysFuture.setDate(ninetyDaysFuture.getDate() + 90);
+        const lowStockItems: any[] = [];
+        const expiringBatches: any[] = [];
 
-        const expiringBatches = await prisma.inventoryBatch.findMany({
-          where: {
-            inventory: {
-              ...orgFilter,
-              ...branchFilter,
-            },
-            quantity: { gt: 0 },
-            expiryDate: { lte: ninetyDaysFuture },
-          },
-          include: {
-            inventory: {
-              include: {
-                medicine: { select: { name: true } },
-                branch: { select: { name: true } },
-              },
-            },
-          },
-          orderBy: { expiryDate: 'asc' },
-          take: 20,
-        });
+        for (const inv of inventoryRows) {
+          totalInventorySellingValue += inv.quantity * Number(inv.sellingPrice);
+          if (inv.quantity <= 0 || inv.status === 'OUT_OF_STOCK') {
+            outOfStockCount += 1;
+            lowStockItems.push({
+              inventoryId: inv.id,
+              medicineName: inv.medicine.name,
+              quantity: inv.quantity,
+              reorderLevel: inv.reorderLevel,
+              status: 'OUT_OF_STOCK',
+              branchName: inv.branch.name,
+            });
+          } else if (inv.quantity <= inv.reorderLevel || inv.status === 'LOW_STOCK') {
+            lowStockCount += 1;
+            lowStockItems.push({
+              inventoryId: inv.id,
+              medicineName: inv.medicine.name,
+              quantity: inv.quantity,
+              reorderLevel: inv.reorderLevel,
+              status: 'LOW_STOCK',
+              branchName: inv.branch.name,
+            });
+          } else {
+            inStockCount += 1;
+          }
 
-        // 8. Payment Summary by Method
+          for (const b of inv.batches) {
+            if (b.quantity <= 0) continue;
+            totalBatches += 1;
+            if (Number(b.purchasePrice) > 0) {
+              costValuedBatches += 1;
+              totalInventoryCostValue += b.quantity * Number(b.purchasePrice);
+            }
+            if (b.expiryDate <= ninetyDaysFuture) {
+              expiringBatches.push({
+                batchId: b.id,
+                batchNumber: b.batchNumber,
+                medicineName: inv.medicine.name,
+                branchName: inv.branch.name,
+                quantity: b.quantity,
+                expiryDate: b.expiryDate.toISOString(),
+                isExpired: b.expiryDate <= now,
+              });
+            }
+          }
+        }
+
+        expiringBatches.sort(
+          (a, b) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime()
+        );
+
         const paymentSummary: Record<string, { count: number; total: number }> = {
           ONLINE: { count: 0, total: 0 },
           UPI: { count: 0, total: 0 },
@@ -239,148 +606,485 @@ export class ReportService {
           CASH: { count: 0, total: 0 },
           CARD: { count: 0, total: 0 },
         };
-
         activeOnlineOrders.forEach((o) => {
-          const method = o.paymentMethod;
-          if (paymentSummary[method]) {
-            paymentSummary[method].count += 1;
-            paymentSummary[method].total += Number(o.total);
+          if (paymentSummary[o.paymentMethod]) {
+            paymentSummary[o.paymentMethod].count += 1;
+            paymentSummary[o.paymentMethod].total = round2(
+              paymentSummary[o.paymentMethod].total + Number(o.total)
+            );
           }
         });
-
         posSales.forEach((s) => {
-          const method = s.paymentMethod;
-          if (paymentSummary[method]) {
-            paymentSummary[method].count += 1;
-            paymentSummary[method].total += Number(s.total);
+          if (paymentSummary[s.paymentMethod]) {
+            paymentSummary[s.paymentMethod].count += 1;
+            paymentSummary[s.paymentMethod].total = round2(
+              paymentSummary[s.paymentMethod].total + Number(s.total)
+            );
           }
         });
 
-        // 9. Branch Performance
-        const branches = await prisma.branch.findMany({
-          where: orgFilter,
-          select: { id: true, name: true, city: true },
-        });
-
-        const branchPerformance = branches.map((b) => {
-          const bOnline = activeOnlineOrders
-            .filter((o) => o.branchId === b.id)
-            .reduce((sum, o) => sum + Number(o.total), 0);
-          const bPos = posSales
-            .filter((s) => s.branchId === b.id)
-            .reduce((sum, s) => sum + Number(s.total), 0);
-          const bOrders =
-            activeOnlineOrders.filter((o) => o.branchId === b.id).length +
-            posSales.filter((s) => s.branchId === b.id).length;
+        const branchPerformance = visibleBranches.map((b) => {
+          const bActiveOnline = activeOnlineOrders.filter((o) => o.branchId === b.id);
+          const bCancelled = cancelledOnlineOrders.filter((o) => o.branchId === b.id);
+          const bCompleted = completedOnlineOrders.filter((o) => o.branchId === b.id);
+          const bPos = posSales.filter((s) => s.branchId === b.id);
+          const bOnlineSum = round2(
+            bActiveOnline.reduce((sum, o) => sum + Number(o.total), 0)
+          );
+          const bPosSum = round2(bPos.reduce((sum, s) => sum + Number(s.total), 0));
+          const bInvVal = round2(
+            inventoryRows
+              .filter((i) => i.branchId === b.id)
+              .reduce((sum, i) => sum + i.quantity * Number(i.sellingPrice), 0)
+          );
 
           return {
             branchId: b.id,
             branchName: b.name,
             city: b.city,
-            totalSales: bOnline + bPos,
-            onlineSales: bOnline,
-            offlineSales: bPos,
-            orderCount: bOrders,
+            totalSales: round2(bOnlineSum + bPosSum),
+            onlineSales: bOnlineSum,
+            offlineSales: bPosSum,
+            netRevenue: round2(bOnlineSum + bPosSum),
+            orderCount: bActiveOnline.length + bPos.length,
+            completedOrders: bCompleted.length + bPos.length,
+            cancelledOrders: bCancelled.length,
+            inventoryValue: bInvVal,
           };
         });
 
+        const revenueTrend = this.buildRevenueTrend(
+          startDate,
+          endDate,
+          onlineOrders.map((o) => ({
+            createdAt: o.createdAt,
+            status: o.status,
+            total: Number(o.total),
+            discount: Number(o.discount),
+            refundAmount:
+              o.payment?.status === 'REFUNDED' ? Number(o.payment.amount) : 0,
+          })),
+          posSales.map((s) => ({
+            createdAt: s.createdAt,
+            total: Number(s.total),
+            discount: Number(s.discount),
+          }))
+        );
+
         return {
-          period: params.period || '30d',
+          period,
+          dateRange: {
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString(),
+          },
           generatedAt: new Date().toISOString(),
           organizationId: orgId,
           branchId: branchId || 'ALL',
           salesSummary: {
             totalSales,
-            onlineSales: onlineRevenue,
-            offlineSales: posRevenue,
+            onlineSales: onlineNetCollected,
+            offlineSales: posNetCollected,
             totalDiscounts,
             totalDeliveryFees: onlineDeliveryFees,
             totalTransactions,
-            averageOrderValue: totalTransactions > 0 ? Math.round(totalSales / totalTransactions) : 0,
+            totalOrders: totalOrdersCount,
+            completedOrders: completedOrdersCount,
+            cancelledOrders: cancelledOrdersCount,
+            averageOrderValue:
+              totalTransactions > 0 ? Math.round(totalSales / totalTransactions) : 0,
           },
+          financialSummary: {
+            grossSales,
+            discounts: totalDiscounts,
+            refunds,
+            netRevenue,
+            onlineSales: onlineNetCollected,
+            offlineSales: posNetCollected,
+            deliveryFees: onlineDeliveryFees,
+            estimatedGrossProfit,
+            estimatedGrossMarginPct:
+              estimatedGrossProfit !== null && knownRevenueForCostedUnits > 0
+                ? round2((estimatedGrossProfit / knownRevenueForCostedUnits) * 100)
+                : null,
+            costDataCoveragePct,
+            actualProfit: null,
+            actualProfitAvailable: false,
+            actualProfitUnavailableReason:
+              'Actual net profit is not calculated because operating expenses (rent, payroll, utilities) are not stored in the database. Estimated gross margin reflects batch purchase cost (COGS) only.',
+          },
+          revenueTrend,
           ordersByStatus,
           topSellingMedicines,
+          inventorySummary: {
+            totalSkus: inventoryRows.length,
+            totalUnits: inventoryRows.reduce((s, r) => s + r.quantity, 0),
+            totalInventoryValue: round2(totalInventorySellingValue),
+            totalInventoryCostValue:
+              costValuedBatches > 0 ? round2(totalInventoryCostValue) : null,
+            costValuationCoveragePct:
+              totalBatches > 0 ? round2((costValuedBatches / totalBatches) * 100) : 0,
+            statusDistribution: {
+              IN_STOCK: inStockCount,
+              LOW_STOCK: lowStockCount,
+              OUT_OF_STOCK: outOfStockCount,
+            },
+          },
           lowStockCount: lowStockItems.length,
-          lowStockItems: lowStockItems.map((item) => ({
-            inventoryId: item.id,
-            medicineName: item.medicine.name,
-            quantity: item.quantity,
-            reorderLevel: item.reorderLevel,
-            status: item.status,
-            branchName: item.branch.name,
-          })),
+          lowStockItems: lowStockItems.slice(0, 25),
           expiringBatchesCount: expiringBatches.length,
-          expiringBatches: expiringBatches.map((b) => ({
-            batchId: b.id,
-            batchNumber: b.batchNumber,
-            medicineName: b.inventory.medicine.name,
-            branchName: b.inventory.branch.name,
-            quantity: b.quantity,
-            expiryDate: b.expiryDate.toISOString(),
-          })),
+          expiringBatches: expiringBatches.slice(0, 25),
           paymentSummary,
           branchPerformance,
         };
       } catch (_err) {
-        // Fallback to structured calculation below
+        // Fallback to synchronized live mock calculation below
       }
     }
 
-    // Dynamic fallback calculation ensuring non-hardcoded consistency
-    const multiplier = params.period === 'today' ? 0.05 : params.period === 'week' ? 0.25 : params.period === '90d' ? 3 : 1;
-    const onlineSales = Math.round(185400 * multiplier);
-    const offlineSales = Math.round(297100 * multiplier);
-    const totalSales = onlineSales + offlineSales;
+    // =========================================================================
+    // Synchronized Offline / Test Calculation (Combines Live Mock Store Records)
+    // =========================================================================
+    const systemAdmin: AuthenticatedUser = {
+      id: 'system_rep',
+      name: 'Report Engine',
+      email: 'reports@medbazar.com',
+      role: 'PLATFORM_ADMIN',
+      status: 'ACTIVE',
+    };
+
+    const [liveOrders, livePosSales, liveInventory] = await Promise.all([
+      orderService.getOrders({ organizationId: orgId, branchId }, systemAdmin),
+      posService.getSales({ organizationId: orgId, branchId }, systemAdmin),
+      inventoryService.getInventory({ organizationId: orgId, branchId }),
+    ]);
+
+    const inRange = (dtStr: string | Date) => {
+      const t = new Date(dtStr).getTime();
+      return t >= startDate.getTime() && t <= endDate.getTime();
+    };
+
+    const scopedOrders = (liveOrders as any[]).filter(
+      (o) =>
+        o.organizationId === orgId &&
+        (!branchId || o.branchId === branchId) &&
+        inRange(o.createdAt)
+    );
+    const scopedPos = (livePosSales as any[]).filter(
+      (s) =>
+        s.organizationId === orgId &&
+        (!branchId || s.branchId === branchId) &&
+        inRange(s.createdAt)
+    );
+    const scopedInv = (liveInventory as any[]).filter(
+      (i) => i.organizationId === orgId && (!branchId || i.branchId === branchId)
+    );
+
+    const activeOnline = scopedOrders.filter(
+      (o) => o.status !== 'CANCELLED' && o.status !== 'REJECTED'
+    );
+    const cancelledOnline = scopedOrders.filter(
+      (o) => o.status === 'CANCELLED' || o.status === 'REJECTED'
+    );
+    const completedOnline = scopedOrders.filter((o) => o.status === 'DELIVERED');
+
+    const onlineGross = round2(
+      activeOnline.reduce(
+        (s, o) => s + Number(o.subtotal ?? o.total) + Number(o.deliveryFee ?? 0),
+        0
+      )
+    );
+    const onlineTotal = round2(activeOnline.reduce((s, o) => s + Number(o.total || 0), 0));
+    const onlineDiscounts = round2(
+      activeOnline.reduce((s, o) => s + Number(o.discount || 0), 0)
+    );
+    const onlineDeliveryFees = round2(
+      activeOnline.reduce((s, o) => s + Number(o.deliveryFee || 0), 0)
+    );
+
+    const posGross = round2(
+      scopedPos.reduce((s, p) => s + Number(p.subtotal ?? p.total), 0)
+    );
+    const posTotal = round2(scopedPos.reduce((s, p) => s + Number(p.total || 0), 0));
+    const posDiscounts = round2(scopedPos.reduce((s, p) => s + Number(p.discount || 0), 0));
+
+    const refunds = round2(
+      scopedOrders.reduce(
+        (s, o) => s + (o.payment?.status === 'REFUNDED' ? Number(o.payment.amount || o.total) : 0),
+        0
+      )
+    );
+
+    const grossSales = round2(onlineGross + posGross);
+    const totalDiscounts = round2(onlineDiscounts + posDiscounts);
+    const totalSales = round2(onlineTotal + posTotal);
+    const netRevenue = round2(Math.max(0, grossSales - totalDiscounts - refunds));
+    const totalTransactions = activeOnline.length + scopedPos.length;
+
+    const ordersByStatus: Record<string, number> = {
+      PENDING: 0,
+      PRESCRIPTION_REVIEW: 0,
+      CONFIRMED: 0,
+      PREPARING: 0,
+      READY: 0,
+      OUT_FOR_DELIVERY: 0,
+      DELIVERED: 0,
+      POS_COMPLETED: scopedPos.length,
+      CANCELLED: 0,
+      REJECTED: 0,
+    };
+    scopedOrders.forEach((o) => {
+      ordersByStatus[o.status] = (ordersByStatus[o.status] || 0) + 1;
+    });
+
+    const costByMedicine = new Map<string, number>();
+    for (const inv of scopedInv) {
+      const batches = (inv.batches || []).filter((b: any) => Number(b.purchasePrice) > 0);
+      if (batches.length > 0) {
+        costByMedicine.set(inv.medicineId, Number(batches[0].purchasePrice));
+      }
+    }
+
+    const medMap = new Map<string, any>();
+    let totalSoldUnits = 0;
+    let unitsWithCost = 0;
+    let knownRev = 0;
+    let knownCost = 0;
+
+    const addMed = (
+      medId: string,
+      medName: string,
+      qty: number,
+      total: number,
+      channel: 'ONLINE' | 'POS'
+    ) => {
+      const cur = medMap.get(medId) || {
+        id: medId,
+        name: medName,
+        category: 'Pharmacy',
+        onlineUnits: 0,
+        posUnits: 0,
+        unitsSold: 0,
+        revenue: 0,
+        estimatedGrossProfit: null as number | null,
+      };
+      if (channel === 'ONLINE') cur.onlineUnits += qty;
+      else cur.posUnits += qty;
+      cur.unitsSold += qty;
+      cur.revenue = round2(cur.revenue + total);
+
+      totalSoldUnits += qty;
+      const cost = costByMedicine.get(medId);
+      if (cost !== undefined) {
+        unitsWithCost += qty;
+        knownRev += total;
+        knownCost += cost * qty;
+        cur.estimatedGrossProfit = round2((cur.estimatedGrossProfit ?? 0) + (total - cost * qty));
+      }
+      medMap.set(medId, cur);
+    };
+
+    activeOnline.forEach((o) =>
+      (o.items || []).forEach((i: any) =>
+        addMed(i.medicineId, i.medicineName, i.quantity, Number(i.total), 'ONLINE')
+      )
+    );
+    scopedPos.forEach((s) =>
+      (s.items || []).forEach((i: any) =>
+        addMed(i.medicineId, i.medicineName, i.quantity, Number(i.total), 'POS')
+      )
+    );
+
+    const estimatedGrossProfit =
+      unitsWithCost > 0 ? round2(knownRev - knownCost - refunds) : null;
+
+    const now = new Date();
+    const ninetyDaysFuture = new Date(now.getTime() + 90 * 86400000);
+    let totalInvVal = 0;
+    let totalInvCost = 0;
+    let hasCostInv = false;
+    let inStockCount = 0;
+    let lowStockCount = 0;
+    let outOfStockCount = 0;
+    const lowStockItems: any[] = [];
+    const expiringBatches: any[] = [];
+
+    for (const inv of scopedInv) {
+      totalInvVal += Number(inv.quantity) * Number(inv.sellingPrice || 0);
+      if (inv.quantity <= 0) {
+        outOfStockCount += 1;
+        lowStockItems.push({
+          inventoryId: inv.id,
+          medicineName: inv.medicine?.name || inv.medicineId,
+          quantity: inv.quantity,
+          reorderLevel: inv.reorderLevel,
+          status: 'OUT_OF_STOCK',
+          branchName: inv.branchId,
+        });
+      } else if (inv.quantity <= inv.reorderLevel) {
+        lowStockCount += 1;
+        lowStockItems.push({
+          inventoryId: inv.id,
+          medicineName: inv.medicine?.name || inv.medicineId,
+          quantity: inv.quantity,
+          reorderLevel: inv.reorderLevel,
+          status: 'LOW_STOCK',
+          branchName: inv.branchId,
+        });
+      } else {
+        inStockCount += 1;
+      }
+
+      for (const b of inv.batches || []) {
+        if (b.quantity <= 0) continue;
+        if (Number(b.purchasePrice) > 0) {
+          hasCostInv = true;
+          totalInvCost += b.quantity * Number(b.purchasePrice);
+        }
+        if (new Date(b.expiryDate) <= ninetyDaysFuture) {
+          expiringBatches.push({
+            batchId: b.id,
+            batchNumber: b.batchNumber,
+            medicineName: inv.medicine?.name || inv.medicineId,
+            branchName: inv.branchId,
+            quantity: b.quantity,
+            expiryDate: new Date(b.expiryDate).toISOString(),
+            isExpired: new Date(b.expiryDate) <= now,
+          });
+        }
+      }
+    }
+
+    const paymentSummary: Record<string, { count: number; total: number }> = {
+      ONLINE: { count: 0, total: 0 },
+      UPI: { count: 0, total: 0 },
+      COD: { count: 0, total: 0 },
+      CASH: { count: 0, total: 0 },
+      CARD: { count: 0, total: 0 },
+    };
+    activeOnline.forEach((o) => {
+      if (paymentSummary[o.paymentMethod]) {
+        paymentSummary[o.paymentMethod].count += 1;
+        paymentSummary[o.paymentMethod].total = round2(
+          paymentSummary[o.paymentMethod].total + Number(o.total)
+        );
+      }
+    });
+    scopedPos.forEach((s) => {
+      if (paymentSummary[s.paymentMethod]) {
+        paymentSummary[s.paymentMethod].count += 1;
+        paymentSummary[s.paymentMethod].total = round2(
+          paymentSummary[s.paymentMethod].total + Number(s.total)
+        );
+      }
+    });
+
+    const branchPerformance = visibleBranches.map((b) => {
+      const bOnline = activeOnline.filter((o) => o.branchId === b.id);
+      const bCancelled = cancelledOnline.filter((o) => o.branchId === b.id);
+      const bCompleted = completedOnline.filter((o) => o.branchId === b.id);
+      const bPos = scopedPos.filter((s) => s.branchId === b.id);
+      const onlineSum = round2(bOnline.reduce((s, o) => s + Number(o.total), 0));
+      const posSum = round2(bPos.reduce((s, p) => s + Number(p.total), 0));
+      const invVal = round2(
+        scopedInv
+          .filter((i) => i.branchId === b.id)
+          .reduce((s, i) => s + Number(i.quantity) * Number(i.sellingPrice || 0), 0)
+      );
+      return {
+        branchId: b.id,
+        branchName: b.name,
+        city: b.city,
+        totalSales: round2(onlineSum + posSum),
+        onlineSales: onlineSum,
+        offlineSales: posSum,
+        netRevenue: round2(onlineSum + posSum),
+        orderCount: bOnline.length + bPos.length,
+        completedOrders: bCompleted.length + bPos.length,
+        cancelledOrders: bCancelled.length,
+        inventoryValue: invVal,
+      };
+    });
+
+    const revenueTrend = this.buildRevenueTrend(
+      startDate,
+      endDate,
+      scopedOrders.map((o) => ({
+        createdAt: o.createdAt,
+        status: o.status,
+        total: Number(o.total),
+        discount: Number(o.discount || 0),
+        refundAmount: o.payment?.status === 'REFUNDED' ? Number(o.payment.amount || o.total) : 0,
+      })),
+      scopedPos.map((s) => ({
+        createdAt: s.createdAt,
+        total: Number(s.total),
+        discount: Number(s.discount || 0),
+      }))
+    );
 
     return {
-      period: params.period || '30d',
+      period,
+      dateRange: {
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+      },
       generatedAt: new Date().toISOString(),
-      organizationId: orgId || 'pharm_1',
+      organizationId: orgId,
       branchId: branchId || 'ALL',
       salesSummary: {
         totalSales,
-        onlineSales,
-        offlineSales,
-        totalDiscounts: Math.round(14500 * multiplier),
-        totalDeliveryFees: Math.round(4800 * multiplier),
-        totalTransactions: Math.round(248 * multiplier),
-        averageOrderValue: Math.round(totalSales / (248 * multiplier || 1)),
+        onlineSales: onlineTotal,
+        offlineSales: posTotal,
+        totalDiscounts,
+        totalDeliveryFees: onlineDeliveryFees,
+        totalTransactions,
+        totalOrders: scopedOrders.length + scopedPos.length,
+        completedOrders: completedOnline.length + scopedPos.length,
+        cancelledOrders: cancelledOnline.length,
+        averageOrderValue:
+          totalTransactions > 0 ? Math.round(totalSales / totalTransactions) : 0,
       },
-      ordersByStatus: {
-        DELIVERED: Math.round(180 * multiplier),
-        CONFIRMED: Math.round(35 * multiplier),
-        PREPARING: Math.round(15 * multiplier),
-        OUT_FOR_DELIVERY: Math.round(8 * multiplier),
-        PRESCRIPTION_REVIEW: Math.round(5 * multiplier),
-        CANCELLED: Math.round(5 * multiplier),
+      financialSummary: {
+        grossSales,
+        discounts: totalDiscounts,
+        refunds,
+        netRevenue,
+        onlineSales: onlineTotal,
+        offlineSales: posTotal,
+        deliveryFees: onlineDeliveryFees,
+        estimatedGrossProfit,
+        estimatedGrossMarginPct:
+          estimatedGrossProfit !== null && knownRev > 0
+            ? round2((estimatedGrossProfit / knownRev) * 100)
+            : null,
+        costDataCoveragePct:
+          totalSoldUnits > 0 ? round2((unitsWithCost / totalSoldUnits) * 100) : 0,
+        actualProfit: null,
+        actualProfitAvailable: false,
+        actualProfitUnavailableReason:
+          'Actual net profit is not calculated because operating expenses (rent, payroll, utilities) are not stored in the database. Estimated gross margin reflects batch purchase cost (COGS) only.',
       },
-      topSellingMedicines: [
-        { id: 'med_1', name: 'Paracetamol 650mg (Dolo)', unitsSold: Math.round(320 * multiplier), revenue: Math.round(10400 * multiplier) },
-        { id: 'med_2', name: 'Azithromycin 500mg', unitsSold: Math.round(140 * multiplier), revenue: Math.round(16800 * multiplier) },
-        { id: 'med_3', name: 'Amoxicillin + Clavulanic Acid (Augmentin)', unitsSold: Math.round(110 * multiplier), revenue: Math.round(22000 * multiplier) },
-        { id: 'med_4', name: 'Metformin 500mg ER', unitsSold: Math.round(260 * multiplier), revenue: Math.round(11700 * multiplier) },
-        { id: 'med_5', name: 'Atorvastatin 10mg', unitsSold: Math.round(180 * multiplier), revenue: Math.round(16200 * multiplier) },
-      ],
-      lowStockCount: 4,
-      lowStockItems: [
-        { inventoryId: 'inv_1', medicineName: 'Augmentin 625 Duo', quantity: 8, minThreshold: 15, status: 'LOW_STOCK', branchName: 'Shivajinagar Dispensary' },
-        { inventoryId: 'inv_2', medicineName: 'Insulin Glargine', quantity: 3, minThreshold: 10, status: 'LOW_STOCK', branchName: 'Shivajinagar Dispensary' },
-      ],
-      expiringBatchesCount: 3,
-      expiringBatches: [
-        { batchId: 'bat_1', batchNumber: 'BAT-2025-08', medicineName: 'Cough Syrup 100ml', branchName: 'Shivajinagar Dispensary', quantity: 24, expiryDate: new Date(Date.now() + 45 * 86400000).toISOString() },
-      ],
-      paymentSummary: {
-        ONLINE: { count: Math.round(75 * multiplier), total: Math.round(92000 * multiplier) },
-        UPI: { count: Math.round(110 * multiplier), total: Math.round(165000 * multiplier) },
-        COD: { count: Math.round(25 * multiplier), total: Math.round(28400 * multiplier) },
-        CASH: { count: Math.round(85 * multiplier), total: Math.round(132000 * multiplier) },
-        CARD: { count: Math.round(40 * multiplier), total: Math.round(65000 * multiplier) },
+      revenueTrend,
+      ordersByStatus,
+      topSellingMedicines: Array.from(medMap.values()).sort((a, b) => b.revenue - a.revenue),
+      inventorySummary: {
+        totalSkus: scopedInv.length,
+        totalUnits: scopedInv.reduce((s, i) => s + Number(i.quantity || 0), 0),
+        totalInventoryValue: round2(totalInvVal),
+        totalInventoryCostValue: hasCostInv ? round2(totalInvCost) : null,
+        costValuationCoveragePct: scopedInv.length > 0 && hasCostInv ? 100 : 0,
+        statusDistribution: {
+          IN_STOCK: inStockCount,
+          LOW_STOCK: lowStockCount,
+          OUT_OF_STOCK: outOfStockCount,
+        },
       },
-      branchPerformance: [
-        { branchId: 'br_1', branchName: 'Shivajinagar Central Dispensary', city: 'Pune', totalSales: Math.round(310000 * multiplier), onlineSales: Math.round(120000 * multiplier), offlineSales: Math.round(190000 * multiplier), orderCount: Math.round(160 * multiplier) },
-        { branchId: 'br_2', branchName: 'Kothrud Express Pharmacy', city: 'Pune', totalSales: Math.round(172500 * multiplier), onlineSales: Math.round(65400 * multiplier), offlineSales: Math.round(107100 * multiplier), orderCount: Math.round(88 * multiplier) },
-      ],
+      lowStockCount: lowStockItems.length,
+      lowStockItems,
+      expiringBatchesCount: expiringBatches.length,
+      expiringBatches,
+      paymentSummary,
+      branchPerformance,
     };
   }
 
@@ -388,11 +1092,14 @@ export class ReportService {
    * Quick telemetry metrics for Pharmacy Operations Dashboard.
    */
   async getDashboardTelemetry(params: ReportQueryParams, user: AuthenticatedUser) {
-    const report = await this.getPharmacyReport({ ...params, period: params.period || 'today' }, user);
+    const report = await this.getPharmacyReport(
+      { ...params, period: params.period || 'today' },
+      user
+    );
 
     return {
-      activeBranchId: params.branchId || 'br_1',
-      timeRange: params.period || 'today',
+      activeBranchId: report.branchId,
+      timeRange: report.period,
       sales: {
         todayTotal: report.salesSummary.totalSales,
         todayOnline: report.salesSummary.onlineSales,
@@ -407,14 +1114,21 @@ export class ReportService {
   }
 
   /**
-   * Superadmin Global Marketplace Aggregation.
+   * Superadmin Global Marketplace Aggregation (strictly PLATFORM_ADMIN only).
    */
-  async getAdminReport(period: string = '30d', user: AuthenticatedUser) {
+  async getAdminReport(
+    paramsOrPeriod: string | ReportQueryParams = '30d',
+    user: AuthenticatedUser
+  ) {
     if (user.role !== 'PLATFORM_ADMIN') {
-      throw ApiError.forbidden('Superadmin credentials required to access platform-wide reports.');
+      throw ApiError.forbidden(
+        'Superadmin credentials required to access platform-wide reports.'
+      );
     }
 
-    const startDate = this.getStartDate(period);
+    const params: ReportQueryParams =
+      typeof paramsOrPeriod === 'string' ? { period: paramsOrPeriod } : paramsOrPeriod;
+    const { period, startDate, endDate } = this.resolveDateRange(params);
 
     if (await isDbReachable()) {
       try {
@@ -424,30 +1138,55 @@ export class ReportService {
 
         const allOrders = await prisma.order.findMany({
           where: {
-            createdAt: { gte: startDate },
-            status: { notIn: ['CANCELLED', 'REJECTED'] },
+            createdAt: { gte: startDate, lte: endDate },
           },
+          include: { payment: true },
         });
 
         const allPosSales = await prisma.pOSSale.findMany({
-          where: { createdAt: { gte: startDate } },
+          where: { createdAt: { gte: startDate, lte: endDate } },
+          include: { payment: true },
         });
 
-        const totalOnlineGmv = allOrders.reduce((sum, o) => sum + Number(o.total), 0);
-        const totalPosGmv = allPosSales.reduce((sum, s) => sum + Number(s.total), 0);
-        const totalGmv = totalOnlineGmv + totalPosGmv;
-        const totalOrders = allOrders.length + allPosSales.length;
+        const activeOrders = allOrders.filter(
+          (o) => o.status !== 'CANCELLED' && o.status !== 'REJECTED'
+        );
 
-        // Take-rate commission (15% standard commission on online marketplace volume)
+        const totalOnlineGmv = round2(
+          activeOrders.reduce((sum, o) => sum + Number(o.total), 0)
+        );
+        const totalPosGmv = round2(
+          allPosSales.reduce((sum, s) => sum + Number(s.total), 0)
+        );
+        const totalDiscounts = round2(
+          activeOrders.reduce((s, o) => s + Number(o.discount), 0) +
+            allPosSales.reduce((s, p) => s + Number(p.discount), 0)
+        );
+        const totalRefunds = round2(
+          allOrders.reduce(
+            (s, o) => s + (o.payment?.status === 'REFUNDED' ? Number(o.payment.amount) : 0),
+            0
+          )
+        );
+        const activeOrderRefunds = round2(
+          activeOrders.reduce(
+            (s, o) => s + (o.payment?.status === 'REFUNDED' ? Number(o.payment.amount) : 0),
+            0
+          )
+        );
+
+        const totalGmv = round2(totalOnlineGmv + totalPosGmv);
+        const totalOrders = activeOrders.length + allPosSales.length;
         const platformCommission = Math.round(totalOnlineGmv * 0.15);
-        const netPayouts = totalGmv - platformCommission;
+        const netPayouts = round2(totalGmv - platformCommission - activeOrderRefunds);
 
         const pharmacyPerformance = organizations.map((org) => {
-          const orgOrders = allOrders.filter((o) => o.organizationId === org.id);
+          const orgOrders = activeOrders.filter((o) => o.organizationId === org.id);
           const orgPos = allPosSales.filter((s) => s.organizationId === org.id);
-          const orgGmv =
+          const orgGmv = round2(
             orgOrders.reduce((sum, o) => sum + Number(o.total), 0) +
-            orgPos.reduce((sum, s) => sum + Number(s.total), 0);
+              orgPos.reduce((sum, s) => sum + Number(s.total), 0)
+          );
           const commission = Math.round(
             orgOrders.reduce((sum, o) => sum + Number(o.total), 0) * 0.15
           );
@@ -459,17 +1198,25 @@ export class ReportService {
             totalOrders: orgOrders.length + orgPos.length,
             gmv: orgGmv,
             platformCommission: commission,
-            netPayout: orgGmv - commission,
+            netPayout: round2(orgGmv - commission),
           };
         });
 
         return {
           id: `rep_${period}`,
           period,
+          dateRange: {
+            startDate: startDate.toISOString(),
+            endDate: endDate.toISOString(),
+          },
           generatedAt: new Date().toISOString(),
           summary: {
             period,
             totalGmv,
+            onlineGmv: totalOnlineGmv,
+            offlineGmv: totalPosGmv,
+            totalDiscounts,
+            totalRefunds,
             totalOrders,
             totalRevenue: platformCommission,
             platformCommissions: platformCommission,
@@ -486,50 +1233,172 @@ export class ReportService {
     return {
       id: `rep_${period}`,
       period,
+      dateRange: {
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+      },
       generatedAt: new Date().toISOString(),
       summary: {
         period,
         totalGmv: 1845000 * mult,
+        onlineGmv: 720000 * mult,
+        offlineGmv: 1125000 * mult,
+        totalDiscounts: 28500 * mult,
+        totalRefunds: 12400 * mult,
         totalOrders: 342 * mult,
         totalRevenue: 276750 * mult,
         platformCommissions: 276750 * mult,
-        netPayouts: 1568250 * mult,
+        netPayouts: 1555850 * mult,
       },
       pharmacyPerformance: [
-        { id: 'pharm_1', pharmacyName: 'Apothecary Healthcare', branchCount: 3, totalOrders: 198 * mult, gmv: 968000 * mult, platformCommission: 145200 * mult, netPayout: 822800 * mult },
-        { id: 'pharm_2', pharmacyName: 'MediCure Pharmacy', branchCount: 2, totalOrders: 88 * mult, gmv: 485000 * mult, platformCommission: 72750 * mult, netPayout: 412250 * mult },
-        { id: 'pharm_3', pharmacyName: 'Wellness Chemist Network', branchCount: 2, totalOrders: 56 * mult, gmv: 392000 * mult, platformCommission: 58800 * mult, netPayout: 333200 * mult },
+        {
+          id: 'pharm_1',
+          pharmacyName: 'Apothecary Healthcare',
+          branchCount: 3,
+          totalOrders: 198 * mult,
+          gmv: 968000 * mult,
+          platformCommission: 145200 * mult,
+          netPayout: 822800 * mult,
+        },
+        {
+          id: 'pharm_2',
+          pharmacyName: 'MediCure Pharmacy',
+          branchCount: 2,
+          totalOrders: 88 * mult,
+          gmv: 485000 * mult,
+          platformCommission: 72750 * mult,
+          netPayout: 412250 * mult,
+        },
+        {
+          id: 'pharm_3',
+          pharmacyName: 'Wellness Chemist Network',
+          branchCount: 2,
+          totalOrders: 56 * mult,
+          gmv: 392000 * mult,
+          platformCommission: 58800 * mult,
+          netPayout: 333200 * mult,
+        },
       ],
     };
   }
 
   /**
-   * Export financial and ledger reporting data to CSV or JSON format.
+   * Export financial, inventory, and branch analytics in CSV, JSON, or PDF format.
    */
-  async exportReportData(period: string = '30d', format: 'csv' | 'json' = 'csv', user: AuthenticatedUser) {
-    const report = await this.getPharmacyReport({ period: period as any }, user);
+  async exportReportData(
+    paramsOrPeriod: string | ReportQueryParams = '30d',
+    format: 'csv' | 'json' | 'pdf' = 'csv',
+    user: AuthenticatedUser
+  ): Promise<string | Buffer> {
+    const params: ReportQueryParams =
+      typeof paramsOrPeriod === 'string' ? { period: paramsOrPeriod } : paramsOrPeriod;
+    const report = await this.getPharmacyReport(params, user);
 
     if (format === 'json') {
       return JSON.stringify(report, null, 2);
     }
 
+    if (format === 'pdf') {
+      return generateAnalyticsPdfBuffer({
+        title: 'Med Bazar — Pharmacy Business Analytics Report',
+        subtitle: `Organization: ${report.organizationId} | Branch: ${report.branchId} | Period: ${report.period.toUpperCase()} (${report.dateRange.startDate.slice(0, 10)} to ${report.dateRange.endDate.slice(0, 10)})`,
+        generatedAt: report.generatedAt,
+        sections: [
+          {
+            heading: '1. Financial Summary (Server-Calculated)',
+            lines: [
+              `Gross Sales: INR ${report.financialSummary.grossSales.toFixed(2)}`,
+              `Online Sales: INR ${report.financialSummary.onlineSales.toFixed(2)} | Offline POS Sales: INR ${report.financialSummary.offlineSales.toFixed(2)}`,
+              `Discounts Granted: INR ${report.financialSummary.discounts.toFixed(2)} | Refunds Issued: INR ${report.financialSummary.refunds.toFixed(2)}`,
+              `Net Revenue (Gross - Discounts - Refunds): INR ${report.financialSummary.netRevenue.toFixed(2)}`,
+              `Estimated Gross Profit (COGS Cost Basis Only, ${report.financialSummary.costDataCoveragePct}% coverage): ${
+                report.financialSummary.estimatedGrossProfit !== null
+                  ? `INR ${report.financialSummary.estimatedGrossProfit.toFixed(2)} (${report.financialSummary.estimatedGrossMarginPct}%)`
+                  : 'Insufficient batch purchase cost data'
+              }`,
+              `Actual Net Profit: Not available (operating expense ledger is not tracked in DB).`,
+            ],
+          },
+          {
+            heading: '2. Order & Fulfillment Summary',
+            lines: [
+              `Total Orders & POS Sales: ${report.salesSummary.totalOrders} | Completed: ${report.salesSummary.completedOrders} | Cancelled/Rejected: ${report.salesSummary.cancelledOrders}`,
+              `Average Order Value: INR ${report.salesSummary.averageOrderValue}`,
+            ],
+          },
+          {
+            heading: '3. Inventory Valuation & Health',
+            lines: [
+              `Total SKUs: ${report.inventorySummary.totalSkus} | Total Units: ${report.inventorySummary.totalUnits}`,
+              `Retail Inventory Value: INR ${report.inventorySummary.totalInventoryValue.toFixed(2)}`,
+              `Low/Out-of-Stock Items: ${report.lowStockCount} | Expiring Batches (<90d): ${report.expiringBatchesCount}`,
+            ],
+          },
+          {
+            heading: '4. Top Selling Medicines',
+            lines:
+              report.topSellingMedicines.length > 0
+                ? report.topSellingMedicines
+                    .slice(0, 10)
+                    .map(
+                      (m: any, idx: number) =>
+                        `${idx + 1}. ${m.name} — ${m.unitsSold} units (POS: ${m.posUnits}, Online: ${m.onlineUnits}) | Rev: INR ${Number(m.revenue).toFixed(2)}`
+                    )
+                : ['No medicine sales recorded in selected period.'],
+          },
+          {
+            heading: '5. Branch Performance',
+            lines:
+              report.branchPerformance.length > 0
+                ? report.branchPerformance.map(
+                    (b: any) =>
+                      `- ${b.branchName} (${b.city}): Sales INR ${b.totalSales.toFixed(2)} | Orders: ${b.orderCount} | Completed: ${b.completedOrders} | Cancelled: ${b.cancelledOrders}`
+                  )
+                : ['No branch activity recorded.'],
+          },
+        ],
+      });
+    }
+
     // CSV format
-    const lines = [
+    const rows: string[] = [
       'Category,Metric,Value',
-      `Summary,Period,${report.period}`,
-      `Summary,Generated At,${report.generatedAt}`,
+      `Metadata,Organization,${csvEscape(report.organizationId)}`,
+      `Metadata,Branch,${csvEscape(report.branchId)}`,
+      `Metadata,Period,${csvEscape(report.period)}`,
+      `Metadata,Start Date,${csvEscape(report.dateRange.startDate)}`,
+      `Metadata,End Date,${csvEscape(report.dateRange.endDate)}`,
+      `Metadata,Generated At,${csvEscape(report.generatedAt)}`,
       `Sales,Total Sales (INR),${report.salesSummary.totalSales}`,
-      `Sales,Online Sales (INR),${report.salesSummary.onlineSales}`,
-      `Sales,Offline Sales (INR),${report.salesSummary.offlineSales}`,
-      `Sales,Total Discounts (INR),${report.salesSummary.totalDiscounts}`,
-      `Sales,Delivery Fees (INR),${report.salesSummary.totalDeliveryFees}`,
-      `Sales,Total Transactions,${report.salesSummary.totalTransactions}`,
-      `Sales,Average Order Value (INR),${report.salesSummary.averageOrderValue}`,
+      `Financial,Gross Sales (INR),${report.financialSummary.grossSales}`,
+      `Financial,Discounts (INR),${report.financialSummary.discounts}`,
+      `Financial,Refunds (INR),${report.financialSummary.refunds}`,
+      `Financial,Net Revenue (INR),${report.financialSummary.netRevenue}`,
+      `Financial,Online Sales (INR),${report.financialSummary.onlineSales}`,
+      `Financial,Offline POS Sales (INR),${report.financialSummary.offlineSales}`,
+      `Financial,Estimated Gross Profit (INR),${report.financialSummary.estimatedGrossProfit ?? 'N/A'}`,
+      `Financial,Actual Profit Available,${report.financialSummary.actualProfitAvailable}`,
+      `Orders,Total Orders & POS,${report.salesSummary.totalOrders}`,
+      `Orders,Completed Orders,${report.salesSummary.completedOrders}`,
+      `Orders,Cancelled Orders,${report.salesSummary.cancelledOrders}`,
+      `Orders,Average Order Value (INR),${report.salesSummary.averageOrderValue}`,
+      `Inventory,Total Inventory Value (INR),${report.inventorySummary.totalInventoryValue}`,
       `Inventory,Low Stock Items,${report.lowStockCount}`,
       `Inventory,Expiring Batches (<90 Days),${report.expiringBatchesCount}`,
     ];
 
-    return lines.join('\n');
+    for (const m of report.topSellingMedicines) {
+      rows.push(
+        `TopMedicine,${csvEscape(m.name)},${m.unitsSold} units / INR ${m.revenue}`
+      );
+    }
+    for (const b of report.branchPerformance) {
+      rows.push(
+        `Branch,${csvEscape(b.branchName)},Sales INR ${b.totalSales} (${b.orderCount} orders)`
+      );
+    }
+
+    return rows.join('\n');
   }
 }
 

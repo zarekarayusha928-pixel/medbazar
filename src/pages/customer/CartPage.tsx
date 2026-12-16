@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   ShoppingBag,
   Trash2,
@@ -18,6 +19,7 @@ import { useCart } from '@/context/CartContext';
 import { useToast } from '@/components/ui/Toast';
 
 export const CartPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const navigate = useNavigate();
   const { items, updateQuantity, removeFromCart, selectedBranch, subtotal, discount, deliveryFee, total, hasRxItems } = useCart();
   const { showToast } = useToast();
@@ -45,21 +47,21 @@ export const CartPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/customer' }, { label: 'Shopping Cart' }]} />
+      <Breadcrumbs items={[{ label: t('common:navigation.home', 'Home'), href: '/customer' }, { label: t('customer:cart.title', 'Shopping Cart') }]} />
 
       {/* Header */}
       <div className="border-b border-sand-300 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-pine-800">Order Pre-Checkout</span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">Review Your Shopping Cart</h1>
+          <span className="font-mono text-xs uppercase tracking-wider text-pine-800">{t('customer:cart.orderSummary', 'Order Pre-Checkout')}</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{t('customer:cart.title', 'Review Your Shopping Cart')}</h1>
           <p className="text-xs text-gray-500 mt-1">
-            Fulfilling branch: <span className="font-semibold text-gray-800">{selectedBranch.name}</span>
+            {t('customer:dashboard.branchPicker', 'Fulfilling branch')}: <span className="font-semibold text-gray-800">{selectedBranch.name}</span>
           </p>
         </div>
 
         <div className="flex items-center gap-2">
           <Badge variant="brand" size="md">
-            {items.length} {items.length === 1 ? 'Product' : 'Products'}
+            {items.length} {items.length === 1 ? t('customer:dashboard.cartItems', 'Product') : t('customer:dashboard.cartItems', 'Products')}
           </Badge>
         </div>
       </div>
@@ -69,16 +71,16 @@ export const CartPage: React.FC = () => {
           <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg bg-sand-100 text-gray-400 flex items-center justify-center mx-auto">
             <ShoppingBag className="w-8 h-8" aria-hidden="true" />
           </div>
-          <h3 className="text-lg sm:text-xl font-bold text-gray-900">Your shopping cart is empty</h3>
+          <h3 className="text-lg sm:text-xl font-bold text-gray-900">{t('customer:cart.empty', 'Your shopping cart is empty')}</h3>
           <p className="text-xs text-gray-500 max-w-sm mx-auto">
-            Browse our verified pharmacy inventory to add prescribed medicines or daily healthcare supplies.
+            {t('customer:dashboard.heroSubtitle', 'Browse our verified pharmacy inventory to add prescribed medicines or daily healthcare supplies.')}
           </p>
           <div className="pt-2">
             <Link
               to="/customer/medicines"
               className="inline-flex items-center gap-2 bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs px-6 py-3 rounded-lg transition-colors shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <span>Explore Medicine Catalogue</span>
+              <span>{t('customer:cart.startShopping', 'Explore Medicine Catalogue')}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </Link>
           </div>
@@ -92,9 +94,9 @@ export const CartPage: React.FC = () => {
               <div className="p-4 sm:p-5 rounded-lg bg-amber-50/90 border border-amber-200 text-amber-900 flex items-start gap-3">
                 <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs space-y-1">
-                  <p className="font-bold">Prescription (Rx) Required for One or More Items</p>
+                  <p className="font-bold">{t('customer:cart.rxWarning', 'Prescription (Rx) Required for One or More Items')}</p>
                   <p className="text-amber-800">
-                    Your cart contains Schedule H medicines. You will be able to attach an existing uploaded prescription or upload a new photo/PDF at checkout before order confirmation.
+                    {t('customer:medicineDetail.prescriptionWarning', 'Your cart contains Schedule H medicines. You will be able to attach an existing uploaded prescription or upload a new photo/PDF at checkout before order confirmation.')}
                   </p>
                 </div>
               </div>
@@ -105,14 +107,14 @@ export const CartPage: React.FC = () => {
               <div className="flex items-center gap-2 truncate">
                 <MapPin className="w-4 h-4 text-pine-700 shrink-0" aria-hidden="true" />
                 <span className="truncate">
-                  Dispensed by: <strong>{selectedBranch.name}</strong> ({selectedBranch.city})
+                  {t('customer:dashboard.branchPicker', 'Dispensed by')}: <strong>{selectedBranch.name}</strong> ({selectedBranch.city})
                 </span>
               </div>
               <Link
                 to="/customer/pharmacies"
                 className="text-pine-800 font-bold hover:underline shrink-0 text-[11px]"
               >
-                Change Branch
+                {t('common:actions.switch', 'Change Branch')}
               </Link>
             </div>
 
@@ -130,7 +132,7 @@ export const CartPage: React.FC = () => {
                         variant={item.medicine.prescriptionRequired ? 'warning' : 'success'}
                         size="sm"
                       >
-                        {item.medicine.prescriptionRequired ? 'Rx Required' : 'OTC'}
+                        {item.medicine.prescriptionRequired ? t('customer:marketplace.prescriptionRequiredBadge', 'Rx Required') : t('customer:marketplace.otcBadge', 'OTC')}
                       </Badge>
                       <span className="font-mono text-[10px] text-gray-400 uppercase tracking-wider">
                         {item.medicine.dosageForm} • {item.medicine.strength}
@@ -145,11 +147,11 @@ export const CartPage: React.FC = () => {
                     </Link>
 
                     <p className="text-xs text-gray-500 font-sans">
-                      Salt: <span className="text-gray-700">{item.medicine.genericName}</span>
+                      {t('customer:marketplace.genericSalt', 'Salt')}: <span className="text-gray-700">{item.medicine.genericName}</span>
                     </p>
 
                     <p className="font-mono text-[11px] text-gray-400">
-                      ₹{item.unitPrice.toFixed(2)} per unit
+                      ₹{item.unitPrice.toFixed(2)} {t('pharmacy:pos.price', 'per unit')}
                     </p>
                   </div>
 
@@ -190,7 +192,7 @@ export const CartPage: React.FC = () => {
                         className="text-gray-400 hover:text-red-600 text-[11px] font-mono mt-0.5 transition-colors inline-flex items-center gap-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded px-1"
                       >
                         <Trash2 className="w-3 h-3" aria-hidden="true" />
-                        <span>Remove</span>
+                        <span>{t('common:actions.remove', 'Remove')}</span>
                       </button>
                     </div>
                   </div>
@@ -204,7 +206,7 @@ export const CartPage: React.FC = () => {
                 className="text-xs font-semibold text-gray-600 hover:text-pine-800 flex items-center gap-1.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded p-1"
               >
                 <ArrowLeft className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Continue shopping medicines</span>
+                <span>{t('customer:cart.startShopping', 'Continue shopping medicines')}</span>
               </Link>
             </div>
           </div>
@@ -213,7 +215,7 @@ export const CartPage: React.FC = () => {
           <div className="space-y-6">
             <div className="bg-white rounded-lg border border-sand-300 p-5 sm:p-6 space-y-6 shadow-sm">
               <h3 className="text-base font-bold text-gray-900 font-sans border-b border-sand-200 pb-3">
-                Order Summary
+                {t('customer:cart.orderSummary', 'Order Summary')}
               </h3>
 
               {/* Promo Code Form */}
@@ -233,7 +235,7 @@ export const CartPage: React.FC = () => {
                     type="submit"
                     className="px-4 py-2 bg-sand-200 hover:bg-sand-300 text-gray-800 font-semibold text-xs rounded-lg transition-colors font-mono focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                   >
-                    Apply
+                    {t('common:actions.apply', 'Apply')}
                   </button>
                 </div>
                 {appliedCoupon && (
@@ -247,33 +249,33 @@ export const CartPage: React.FC = () => {
               {/* Price Calculations */}
               <div className="space-y-3 text-xs divide-y divide-sand-200 pt-1">
                 <div className="flex justify-between text-gray-600">
-                  <span>Items Subtotal</span>
+                  <span>{t('customer:cart.subtotal', 'Items Subtotal')}</span>
                   <span className="font-mono font-semibold text-gray-900">₹{subtotal.toFixed(2)}</span>
                 </div>
 
                 {finalDiscount > 0 && (
                   <div className="flex justify-between text-emerald-700 pt-2 font-medium">
-                    <span>Discount Savings</span>
+                    <span>{t('pharmacy:pos.discount', 'Discount Savings')}</span>
                     <span className="font-mono font-semibold">-₹{finalDiscount.toFixed(2)}</span>
                   </div>
                 )}
 
                 <div className="flex justify-between text-gray-600 pt-2">
                   <div>
-                    <span>Delivery Fee</span>
+                    <span>{t('customer:cart.deliveryFee', 'Delivery Fee')}</span>
                     {deliveryFee === 0 && (
-                      <span className="text-[10px] text-emerald-700 font-mono block">Free above ₹500</span>
+                      <span className="text-[10px] text-emerald-700 font-mono block">{t('customer:cart.freeDelivery', 'Free above ₹500')}</span>
                     )}
                   </div>
                   <span className="font-mono font-semibold text-gray-900">
-                    {deliveryFee === 0 ? 'FREE' : `₹${deliveryFee.toFixed(2)}`}
+                    {deliveryFee === 0 ? t('common:status.free', 'FREE') : `₹${deliveryFee.toFixed(2)}`}
                   </span>
                 </div>
 
                 <div className="flex justify-between items-baseline pt-3 text-sm">
                   <div>
-                    <span className="font-bold text-gray-900">Final Total</span>
-                    <span className="text-[10px] text-gray-400 font-mono block">Inclusive of GST</span>
+                    <span className="font-bold text-gray-900">{t('customer:cart.total', 'Final Total')}</span>
+                    <span className="text-[10px] text-gray-400 font-mono block">{t('pharmacy:pos.taxGst', 'Inclusive of GST')}</span>
                   </div>
                   <span className="text-2xl font-extrabold text-pine-800 font-sans">
                     ₹{grandTotal.toFixed(2)}
@@ -287,7 +289,7 @@ export const CartPage: React.FC = () => {
                 onClick={() => navigate('/customer/checkout')}
                 className="w-full bg-pine-700 hover:bg-pine-800 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <span>PROCEED TO CHECKOUT</span>
+                <span>{t('customer:cart.proceedToCheckout', 'PROCEED TO CHECKOUT')}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </button>
 
@@ -295,11 +297,11 @@ export const CartPage: React.FC = () => {
               <div className="text-[11px] text-gray-500 space-y-1.5 pt-2 border-t border-sand-200 font-sans">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-pine-700" />
-                  <span>Licensed chemist branch packaging</span>
+                  <span>{t('customer:dashboard.genuineBadge', 'Licensed chemist branch packaging')}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="w-3.5 h-3.5 text-pine-700" />
-                  <span>Doorstep delivery or zero-cost counter pickup</span>
+                  <span>{t('customer:dashboard.fastBadge', 'Doorstep delivery or zero-cost counter pickup')}</span>
                 </div>
               </div>
             </div>

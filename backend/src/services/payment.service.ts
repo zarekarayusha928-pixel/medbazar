@@ -146,16 +146,23 @@ export class PaymentService {
   async verifyPayment(input: VerifyPaymentInput, user: AuthenticatedUser) {
     const config = this.getGatewayConfig();
 
-    // Enforce truthfulness: if client claims online/UPI payment through an unconfigured gateway, do not fake success
-    const isOnlineOrGateway = input.paymentMethod === 'ONLINE' || (input.paymentMethod === 'UPI' && input.gatewayName);
+    // Enforce truthfulness: if client claims online/UPI/card payment through an unconfigured gateway, do not fake success
+    const isOnlineOrGateway =
+      input.paymentMethod === 'ONLINE' ||
+      input.paymentMethod === 'CARD' ||
+      input.paymentMethod === 'UPI';
 
     if (isOnlineOrGateway) {
       const isGatewayConfigured =
         (input.gatewayName === 'RAZORPAY' && config.razorpayConfigured) ||
         (input.gatewayName === 'STRIPE' && config.stripeConfigured);
 
-      // If gateway is not configured and no valid server signature is provided
-      if (!isGatewayConfigured && !input.gatewaySignature?.startsWith('TEST_VERIFIED_SIG_')) {
+      const allowTestSigBypass =
+        process.env.NODE_ENV === 'test' &&
+        Boolean(input.gatewaySignature?.startsWith('TEST_VERIFIED_SIG_'));
+
+      // If gateway is not configured (or no signature in test bypass), remain PENDING
+      if (!isGatewayConfigured && !allowTestSigBypass) {
         return {
           verified: false,
           status: 'PENDING',
@@ -181,12 +188,23 @@ export class PaymentService {
           const order = await prisma.order.findUnique({ where: { id: input.orderId } });
           if (!order) throw ApiError.notFound(`Order '${input.orderId}' not found.`);
 
-          // Update or create payment record
+          if (user.role === 'CUSTOMER' && order.customerId !== user.id) {
+            throw ApiError.forbidden('Access denied: You can only verify payments for your own orders.');
+          }
+          if (
+            user.role !== 'PLATFORM_ADMIN' &&
+            user.role !== 'CUSTOMER' &&
+            (!user.organizationId || order.organizationId !== user.organizationId)
+          ) {
+            throw ApiError.forbidden('Tenant Access Violation: Cannot verify payment for another pharmacy order.');
+          }
+
+          // Update or create payment record using authoritative server order.total
           const payment = await prisma.payment.upsert({
             where: { orderId: input.orderId },
             create: {
               orderId: input.orderId,
-              amount: input.amount ? input.amount : order.total,
+              amount: order.total,
               currency: 'INR',
               method: input.paymentMethod as any,
               status: 'PAID',
@@ -301,10 +319,18 @@ export class PaymentService {
       };
     }
 
-    // Verify webhook signature if webhook secret is configured
+    // Verify webhook signature: fail closed in production if secret or signature is missing
     const webhookSecret = gateway.toLowerCase() === 'razorpay'
       ? process.env.RAZORPAY_WEBHOOK_SECRET
       : process.env.STRIPE_WEBHOOK_SECRET;
+
+    if (process.env.NODE_ENV === 'production' && (!webhookSecret || !signatureHeader)) {
+      throw ApiError.unauthorized('Webhook signature verification failed: missing secret or signature.');
+    }
+
+    if (webhookSecret && !signatureHeader) {
+      throw ApiError.badRequest('Missing webhook signature header.');
+    }
 
     if (webhookSecret && signatureHeader) {
       const expectedSignature = crypto
@@ -312,7 +338,12 @@ export class PaymentService {
         .update(typeof rawBody === 'string' ? rawBody : JSON.stringify(rawBody))
         .digest('hex');
 
-      if (expectedSignature !== signatureHeader) {
+      const expectedBuf = Buffer.from(expectedSignature, 'utf8');
+      const actualBuf = Buffer.from(signatureHeader, 'utf8');
+      if (
+        expectedBuf.length !== actualBuf.length ||
+        !crypto.timingSafeEqual(expectedBuf, actualBuf)
+      ) {
         throw ApiError.badRequest('Invalid webhook signature verification.');
       }
     }
@@ -322,7 +353,15 @@ export class PaymentService {
 
     // Extract transaction references and payment details
     const orderId = rawBody?.orderId || rawBody?.payload?.payment?.entity?.notes?.orderId;
-    const paymentStatus = rawBody?.event === 'payment.failed' || rawBody?.type === 'charge.failed' ? 'FAILED' : 'PAID';
+    const isRefundEvent =
+      rawBody?.event === 'charge.refunded' ||
+      rawBody?.event === 'refund.processed' ||
+      rawBody?.type === 'charge.refunded';
+    const paymentStatus = isRefundEvent
+      ? 'REFUNDED'
+      : rawBody?.event === 'payment.failed' || rawBody?.type === 'charge.failed'
+        ? 'FAILED'
+        : 'PAID';
     const txnRef = rawBody?.transactionRef || rawBody?.payload?.payment?.entity?.id || `WH_TXN_${Date.now()}`;
 
     if (orderId && (await isDbReachable())) {
@@ -353,6 +392,13 @@ export class PaymentService {
       } catch (_e) {
         // Fallback
       }
+    }
+
+    if (orderId && paymentStatus === 'REFUNDED') {
+      const mockPay = mockPayments.find((p) => p.orderId === orderId);
+      if (mockPay) mockPay.status = 'REFUNDED';
+      const { loyaltyService } = await import('./loyalty/loyalty.service.js');
+      await loyaltyService.reverseOrderLoyalty(orderId, 'Payment refunded via gateway webhook');
     }
 
     return {

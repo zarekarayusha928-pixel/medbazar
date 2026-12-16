@@ -12,6 +12,8 @@ export class ReportController {
           organizationId: req.query.organizationId as string,
           branchId: req.query.branchId as string,
           period: req.query.period as any,
+          startDate: req.query.startDate as string,
+          endDate: req.query.endDate as string,
         },
         req.user
       );
@@ -29,6 +31,8 @@ export class ReportController {
           organizationId: req.query.organizationId as string,
           branchId: req.query.branchId as string,
           period: req.query.period as any,
+          startDate: req.query.startDate as string,
+          endDate: req.query.endDate as string,
         },
         req.user
       );
@@ -41,7 +45,14 @@ export class ReportController {
   async getAdminReport(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
       if (!req.user) throw ApiError.unauthorized();
-      const report = await reportService.getAdminReport(req.query.period as string, req.user);
+      const report = await reportService.getAdminReport(
+        {
+          period: req.query.period as string,
+          startDate: req.query.startDate as string,
+          endDate: req.query.endDate as string,
+        },
+        req.user
+      );
       sendSuccess(res, report);
     } catch (err) {
       next(err);
@@ -52,12 +63,40 @@ export class ReportController {
     try {
       if (!req.user) throw ApiError.unauthorized();
       const period = (req.query.period as string) || '30d';
-      const format = ((req.query.format as string) || 'csv') as 'csv' | 'json';
-      const content = await reportService.exportReportData(period, format, req.user);
+      const format = ((req.query.format as string) || 'csv').toLowerCase() as
+        | 'csv'
+        | 'json'
+        | 'pdf';
 
-      if (format === 'csv') {
-        res.setHeader('Content-Type', 'text/csv');
-        res.setHeader('Content-Disposition', `attachment; filename=pharmacy_report_${period}.csv`);
+      if (!['csv', 'json', 'pdf'].includes(format)) {
+        throw ApiError.badRequest("Unsupported export format. Allowed formats: 'csv', 'json', 'pdf'.");
+      }
+
+      const content = await reportService.exportReportData(
+        {
+          organizationId: req.query.organizationId as string,
+          branchId: req.query.branchId as string,
+          period,
+          startDate: req.query.startDate as string,
+          endDate: req.query.endDate as string,
+        },
+        format,
+        req.user
+      );
+
+      if (format === 'pdf') {
+        res.setHeader('Content-Type', 'application/pdf');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename=pharmacy_report_${period}.pdf`
+        );
+        res.status(200).send(content);
+      } else if (format === 'csv') {
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader(
+          'Content-Disposition',
+          `attachment; filename=pharmacy_report_${period}.csv`
+        );
         res.status(200).send(content);
       } else {
         res.setHeader('Content-Type', 'application/json');

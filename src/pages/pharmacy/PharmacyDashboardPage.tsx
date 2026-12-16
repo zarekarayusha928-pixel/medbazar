@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   TrendingUp,
   ShoppingBag,
@@ -19,6 +20,7 @@ import { MOCK_ORDERS, MOCK_INVENTORY, MOCK_PRESCRIPTIONS, MOCK_BRANCHES } from '
 import { reportApi } from '@/services/api/reportApi';
 
 export const PharmacyDashboardPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common']);
   const [timeRange, setTimeRange] = useState<'TODAY' | 'WEEK' | 'MONTH'>('TODAY');
   const [telemetry, setTelemetry] = useState<any>(null);
   const activeBranch = MOCK_BRANCHES[0];
@@ -66,14 +68,14 @@ export const PharmacyDashboardPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Pharmacy Operations Console
+              {t('pharmacy:dashboard.title')}
             </h1>
             <span className="font-mono text-[11px] text-gray-600 bg-sand-200/80 px-2 py-0.5 rounded border border-sand-300">
               Single Stock Mode
             </span>
           </div>
           <p className="text-xs text-gray-600 mt-0.5">
-            Real-time branch telemetry: <span className="font-medium text-gray-900">{activeBranch.name}</span>
+            {t('pharmacy:dashboard.branchSelect')}: <span className="font-medium text-gray-900">{activeBranch.name}</span>
           </p>
         </div>
 
@@ -98,7 +100,7 @@ export const PharmacyDashboardPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
           >
             <Calculator className="w-3.5 h-3.5" />
-            <span>Launch POS</span>
+            <span>{t('pharmacy:dashboard.quickPos')}</span>
           </Link>
         </div>
       </div>
@@ -107,19 +109,19 @@ export const PharmacyDashboardPage: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
         {/* 1. Today's Sales */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block">
-            Today's Sales
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
+            {t('pharmacy:dashboard.todaySales')}
           </span>
           <div className="font-mono text-base font-bold text-gray-900">₹{todayTotalSales.toLocaleString('en-IN')}</div>
           <span className="text-[10px] text-emerald-700 font-mono font-medium block">
-            ↑ 12.4% vs yest.
+            ↑ 12.4%
           </span>
         </div>
 
         {/* 2. Online Sales */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block">
-            Online Sales
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
+            {t('pharmacy:dashboard.onlineShare')}
           </span>
           <div className="font-mono text-base font-bold text-pine-800">₹{todayOnlineSales.toLocaleString('en-IN')}</div>
           <span className="text-[10px] text-gray-500 font-mono block">6 orders (31.5%)</span>
@@ -127,8 +129,8 @@ export const PharmacyDashboardPage: React.FC = () => {
 
         {/* 3. Offline Sales */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block">
-            Offline Sales
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
+            {t('pharmacy:dashboard.offlineShare')}
           </span>
           <div className="font-mono text-base font-bold text-gray-900">₹{todayOfflineSales.toLocaleString('en-IN')}</div>
           <span className="text-[10px] text-gray-500 font-mono block">18 counter sales</span>
@@ -136,8 +138,8 @@ export const PharmacyDashboardPage: React.FC = () => {
 
         {/* 4. Orders */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block">
-            Orders
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
+            {t('common:nav.orders')}
           </span>
           <div className="font-mono text-base font-bold text-gray-900">{totalOrdersCount}</div>
           <span className="text-[10px] text-gray-500 font-mono block">4 fulfillment ready</span>
@@ -145,30 +147,30 @@ export const PharmacyDashboardPage: React.FC = () => {
 
         {/* 5. Pending Prescriptions */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-800 block">
-            Pending Rx
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-800 block truncate">
+            {t('pharmacy:dashboard.activePrescriptions')}
           </span>
           <div className="font-mono text-base font-bold text-amber-700">{pendingRxCount}</div>
-          <Link to="/pharmacy/prescriptions" className="text-[10px] text-pine-800 font-semibold hover:underline block">
-            Review queue →
+          <Link to="/pharmacy/prescriptions" className="text-[10px] text-pine-800 font-semibold hover:underline block truncate">
+            {t('pharmacy:prescriptions.reviewRx')} →
           </Link>
         </div>
 
         {/* 6. Low Stock */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-red-800 block">
-            Low Stock
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-red-800 block truncate">
+            {t('pharmacy:dashboard.lowStockAlerts')}
           </span>
           <div className="font-mono text-base font-bold text-red-600">{lowStockCount}</div>
-          <Link to="/pharmacy/inventory" className="text-[10px] text-pine-800 font-semibold hover:underline block">
-            Reorder items →
+          <Link to="/pharmacy/ai-inventory" className="text-[10px] text-pine-800 font-semibold hover:underline block truncate">
+            {t('pharmacy:aiInventory.navLabel', 'AI Smart Reorder')} →
           </Link>
         </div>
 
         {/* 7. Expiring Soon */}
         <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-800 block">
-            Expiring Soon
+          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-800 block truncate">
+            {t('pharmacy:inventory.expiringFilter')}
           </span>
           <div className="font-mono text-base font-bold text-amber-700">{expiringSoonCount}</div>
           <span className="text-[10px] text-gray-500 font-mono block">&lt; 90 days shelf</span>
@@ -182,7 +184,7 @@ export const PharmacyDashboardPage: React.FC = () => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand-200 pb-3">
             <div>
               <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 font-mono">
-                Sales Velocity Overview
+                {t('pharmacy:dashboard.salesOverview')}
               </h2>
               <p className="text-xs text-gray-500">
                 Single inventory throughput across counter POS and digital marketplace orders
@@ -193,19 +195,19 @@ export const PharmacyDashboardPage: React.FC = () => {
             <div className="flex items-center gap-3 font-mono text-xs">
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-pine-700" />
-                <span className="text-gray-600">Total:</span>
+                <span className="text-gray-600">{t('common:labels.total')}:</span>
                 <span className="font-bold text-gray-900">₹18,450</span>
               </div>
               <span className="text-gray-300">|</span>
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-                <span className="text-gray-600">Online:</span>
+                <span className="text-gray-600">{t('pharmacy:dashboard.onlineShare')}:</span>
                 <span className="font-bold text-gray-900">₹5,820</span>
               </div>
               <span className="text-gray-300">|</span>
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
-                <span className="text-gray-600">Offline:</span>
+                <span className="text-gray-600">{t('pharmacy:dashboard.offlineShare')}:</span>
                 <span className="font-bold text-gray-900">₹12,630</span>
               </div>
             </div>
@@ -281,10 +283,10 @@ export const PharmacyDashboardPage: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between border-b border-sand-200 pb-2">
               <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 font-mono">
-                Prescription Action Queue
+                {t('pharmacy:prescriptions.pendingVerification')}
               </h2>
               <span className="font-mono text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                {pendingRx.length} Pending
+                {pendingRx.length} {t('common:status.pending')}
               </span>
             </div>
 
@@ -302,7 +304,7 @@ export const PharmacyDashboardPage: React.FC = () => {
                       to="/pharmacy/prescriptions"
                       className="text-[11px] font-bold text-pine-700 hover:text-pine-800 hover:underline"
                     >
-                      Review Rx →
+                      {t('pharmacy:prescriptions.reviewRx')} →
                     </Link>
                   </div>
                 </div>
@@ -319,7 +321,7 @@ export const PharmacyDashboardPage: React.FC = () => {
               to="/pharmacy/inventory"
               className="block w-full text-center py-2 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-xs font-semibold text-gray-800 transition-colors"
             >
-              Open Branch Stock Master
+              {t('pharmacy:dashboard.quickInventory')}
             </Link>
           </div>
         </div>
@@ -330,12 +332,12 @@ export const PharmacyDashboardPage: React.FC = () => {
         <div className="flex items-center justify-between border-b border-sand-200 pb-2">
           <div className="flex items-center gap-2">
             <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 font-mono">
-              Live Order Stream (Online & Store POS)
+              {t('pharmacy:dashboard.recentOrders')}
             </h2>
             <span className="text-[10px] font-mono text-gray-500">Showing last 4 transactions</span>
           </div>
           <Link to="/pharmacy/orders" className="text-xs font-bold text-pine-700 hover:underline font-mono">
-            View All Orders →
+            {t('pharmacy:orders.allOrders')} →
           </Link>
         </div>
 
@@ -343,13 +345,13 @@ export const PharmacyDashboardPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/70">
-                <th className="py-2 px-3">Order ID</th>
-                <th className="py-2 px-3">Channel</th>
-                <th className="py-2 px-3">Customer</th>
-                <th className="py-2 px-3">Items Summary</th>
-                <th className="py-2 px-3">Amount</th>
-                <th className="py-2 px-3">Status</th>
-                <th className="py-2 px-3">Timestamp</th>
+                <th className="py-2 px-3">{t('common:labels.orderNumber')}</th>
+                <th className="py-2 px-3">{t('pharmacy:orders.orderType')}</th>
+                <th className="py-2 px-3">{t('common:labels.customer')}</th>
+                <th className="py-2 px-3">{t('pharmacy:orders.itemsList')}</th>
+                <th className="py-2 px-3">{t('common:labels.total')}</th>
+                <th className="py-2 px-3">{t('common:labels.status')}</th>
+                <th className="py-2 px-3">{t('common:labels.date')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200 font-sans">

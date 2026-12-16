@@ -6,8 +6,10 @@ import { useToast } from '@/components/ui/Toast';
 import { MOCK_ORDERS, MOCK_BRANCHES } from '@/services/api/mockData';
 import { orderApi } from '@/services/api/orderApi';
 import { Order, OrderStatus } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyOrdersPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
   const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
   const [search, setSearch] = useState('');
@@ -76,20 +78,20 @@ export const PharmacyOrdersPage: React.FC = () => {
   const getStatusBadge = (status: OrderStatus) => {
     switch (status) {
       case 'DELIVERED':
-        return <Badge variant="success" size="sm">Delivered</Badge>;
+        return <Badge variant="success" size="sm">{t('customer:orderList.statusDelivered', 'Delivered')}</Badge>;
       case 'OUT_FOR_DELIVERY':
-        return <Badge variant="brand" size="sm">Out for Delivery</Badge>;
+        return <Badge variant="brand" size="sm">{t('pharmacy:deliveries.outForDelivery', 'Out for Delivery')}</Badge>;
       case 'READY':
-        return <Badge variant="brand" size="sm">Ready for Dispatch</Badge>;
+        return <Badge variant="brand" size="sm">{t('pharmacy:orders.markReady', 'Ready')}</Badge>;
       case 'PREPARING':
-        return <Badge variant="warning" size="sm">Preparing</Badge>;
+        return <Badge variant="warning" size="sm">{t('customer:orderList.statusProcessing', 'Preparing')}</Badge>;
       case 'CONFIRMED':
-        return <Badge variant="info" size="sm">Confirmed</Badge>;
+        return <Badge variant="info" size="sm">{t('customer:orderList.statusConfirmed', 'Confirmed')}</Badge>;
       case 'PRESCRIPTION_REVIEW':
-        return <Badge variant="warning" size="sm">Prescription Review</Badge>;
+        return <Badge variant="warning" size="sm">{t('pharmacy:prescriptions.title', 'Prescription Review')}</Badge>;
       case 'CANCELLED':
       case 'REJECTED':
-        return <Badge variant="danger" size="sm">Cancelled</Badge>;
+        return <Badge variant="danger" size="sm">{t('customer:orderList.statusCancelled', 'Cancelled')}</Badge>;
       default:
         return <Badge variant="neutral" size="sm">{status}</Badge>;
     }
@@ -102,10 +104,10 @@ export const PharmacyOrdersPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Orders Queue & Fulfillment
+              {t('pharmacy:orders.title', 'Orders Queue & Fulfillment')}
             </h1>
             <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
-              {filteredOrders.length} records
+              {filteredOrders.length} {t('common:nav.orders', 'orders')}
             </span>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
@@ -124,7 +126,7 @@ export const PharmacyOrdersPage: React.FC = () => {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search by ID, customer, item..."
+              placeholder={t('common:actions.search', 'Search by ID, customer, item...')}
               aria-label="Search orders by ID, customer, or medicine"
               className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             />
@@ -138,15 +140,15 @@ export const PharmacyOrdersPage: React.FC = () => {
               aria-label="Filter orders by fulfillment status"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="PRESCRIPTION_REVIEW">Prescription Review</option>
-              <option value="CONFIRMED">Confirmed</option>
-              <option value="PREPARING">Preparing</option>
-              <option value="READY">Ready</option>
-              <option value="OUT_FOR_DELIVERY">Out for Delivery</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="CANCELLED">Cancelled</option>
+              <option value="ALL">{t('common:labels.all', 'All Statuses')}</option>
+              <option value="PENDING">{t('common:status.pending', 'Pending')}</option>
+              <option value="PRESCRIPTION_REVIEW">{t('pharmacy:prescriptions.title', 'Prescription Review')}</option>
+              <option value="CONFIRMED">{t('customer:orderList.statusConfirmed', 'Confirmed')}</option>
+              <option value="PREPARING">{t('customer:orderList.statusProcessing', 'Preparing')}</option>
+              <option value="READY">{t('pharmacy:orders.markReady', 'Ready')}</option>
+              <option value="OUT_FOR_DELIVERY">{t('pharmacy:deliveries.outForDelivery', 'Out for Delivery')}</option>
+              <option value="DELIVERED">{t('customer:orderList.statusDelivered', 'Delivered')}</option>
+              <option value="CANCELLED">{t('customer:orderList.statusCancelled', 'Cancelled')}</option>
             </select>
           </div>
 
@@ -158,7 +160,7 @@ export const PharmacyOrdersPage: React.FC = () => {
               aria-label="Filter orders by pharmacy branch"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             >
-              <option value="ALL">All Branches</option>
+              <option value="ALL">{t('common:labels.all', 'All Branches')}</option>
               {MOCK_BRANCHES.map(b => (
                 <option key={b.id} value={b.id}>
                   {b.name}
@@ -175,8 +177,8 @@ export const PharmacyOrdersPage: React.FC = () => {
               aria-label="Filter orders by creation date"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             >
-              <option value="ALL">All Dates</option>
-              <option value="TODAY">Today Only</option>
+              <option value="ALL">{t('common:labels.all', 'All Dates')}</option>
+              <option value="TODAY">{t('pharmacy:dashboard.todaySales', 'Today Only')}</option>
             </select>
           </div>
         </div>
@@ -188,14 +190,14 @@ export const PharmacyOrdersPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">Order ID</th>
-                <th className="py-2.5 px-3">Customer</th>
-                <th className="py-2.5 px-3">Branch</th>
-                <th className="py-2.5 px-3">Items</th>
-                <th className="py-2.5 px-3">Total</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Date</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3">{t('customer:orderList.orderNumber', 'Order ID')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:orders.customer', 'Customer')}</th>
+                <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
+                <th className="py-2.5 px-3">{t('customer:orderDetail.itemsTitle', 'Items')}</th>
+                <th className="py-2.5 px-3">{t('customer:cart.total', 'Total')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.status', 'Status')}</th>
+                <th className="py-2.5 px-3">{t('customer:orderList.orderDate', 'Date')}</th>
+                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200">
@@ -256,7 +258,7 @@ export const PharmacyOrdersPage: React.FC = () => {
                         onClick={() => setSelectedOrder(ord)}
                         className="px-2.5 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-pine-800 font-semibold text-xs transition-colors"
                       >
-                        Inspect
+                        {t('common:actions.view', 'Inspect')}
                       </button>
                     </td>
                   </tr>
@@ -284,7 +286,7 @@ export const PharmacyOrdersPage: React.FC = () => {
                 onClick={() => setSelectedOrder(null)}
                 className="px-3 py-1.5 rounded border border-sand-300 text-xs font-semibold text-gray-700 bg-white hover:bg-sand-100"
               >
-                Close
+                {t('common:actions.close', 'Close')}
               </button>
             </div>
           }

@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Package, Search, Plus, Edit2, AlertTriangle, ArrowUpDown, Filter, Loader2, RefreshCw, ArrowRightLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Package, Search, Plus, Edit2, AlertTriangle, ArrowUpDown, Filter, Loader2, RefreshCw, ArrowRightLeft, Sparkles } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
@@ -9,8 +10,10 @@ import { pharmacyApi } from '@/services/api/pharmacyApi';
 import { Inventory, Category, Branch } from '@/types';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyInventoryPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
   const [inventory, setInventory] = useState<Inventory[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -262,20 +265,20 @@ export const PharmacyInventoryPage: React.FC = () => {
   const renderStateBadge = (state: ReturnType<typeof getComputedState>) => {
     switch (state) {
       case 'IN_STOCK':
-        return <Badge variant="success" size="sm">In Stock</Badge>;
+        return <Badge variant="success" size="sm">{t('customer:medicineDetail.inStock', 'In Stock')}</Badge>;
       case 'LOW_STOCK':
-        return <Badge variant="warning" size="sm">Low Stock</Badge>;
+        return <Badge variant="warning" size="sm">{t('pharmacy:inventory.lowStockFilter', 'Low Stock')}</Badge>;
       case 'OUT_OF_STOCK':
-        return <Badge variant="danger" size="sm">Out of Stock</Badge>;
+        return <Badge variant="danger" size="sm">{t('customer:medicineDetail.outOfStock', 'Out of Stock')}</Badge>;
       case 'EXPIRING':
-        return <Badge variant="warning" size="sm">Expiring</Badge>;
+        return <Badge variant="warning" size="sm">{t('pharmacy:inventory.expiringFilter', 'Expiring')}</Badge>;
     }
   };
 
   if (isLoading) {
     return (
       <div className="py-12">
-        <LoadingState message="Loading branch stock and inventory..." />
+        <LoadingState message={t('common:status.loading', 'Loading branch stock and inventory...')} />
       </div>
     );
   }
@@ -284,7 +287,7 @@ export const PharmacyInventoryPage: React.FC = () => {
     return (
       <div className="py-12">
         <ErrorState
-          title="Inventory Sync Error"
+          title={t('common:status.error', 'Inventory Sync Error')}
           message={error}
           onRetry={loadData}
         />
@@ -299,7 +302,7 @@ export const PharmacyInventoryPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Branch Stock & Inventory
+              {t('pharmacy:inventory.title', 'Branch Stock & Inventory')}
             </h1>
             <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
               Single Inventory Mode
@@ -311,10 +314,17 @@ export const PharmacyInventoryPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
+          <Link
+            to="/pharmacy/ai-inventory"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-pine-700/30 bg-pine-50 hover:bg-pine-100 text-pine-800 font-semibold text-xs transition-colors"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>{t('pharmacy:aiInventory.navLabel', 'AI Inventory & Reorder')}</span>
+          </Link>
           <button
             type="button"
             onClick={loadData}
-            title="Refresh Inventory"
+            title={t('common:actions.filter', 'Refresh Inventory')}
             className="p-1.5 rounded border border-sand-300 text-gray-600 hover:text-pine-800 hover:bg-sand-100 transition-colors"
           >
             <RefreshCw className="w-4 h-4" />
@@ -325,7 +335,7 @@ export const PharmacyInventoryPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Add Stock Batch</span>
+            <span>{t('pharmacy:inventory.addBatch', 'Add Stock Batch')}</span>
           </button>
         </div>
       </div>
@@ -336,13 +346,13 @@ export const PharmacyInventoryPage: React.FC = () => {
           {/* Search */}
           <div className="relative lg:col-span-1">
             <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
-            <label htmlFor="inventory-search" className="sr-only">Search inventory</label>
+            <label htmlFor="inventory-search" className="sr-only">{t('pharmacy:inventory.search', 'Search inventory')}</label>
             <input
               id="inventory-search"
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search medicine, batch..."
+              placeholder={t('pharmacy:inventory.search', 'Search medicine, batch...')}
               aria-label="Search medicine name, brand, or batch number"
               className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
             />
@@ -350,7 +360,7 @@ export const PharmacyInventoryPage: React.FC = () => {
 
           {/* Branch Filter */}
           <div>
-            <label htmlFor="inventory-branch-filter" className="sr-only">Filter by branch</label>
+            <label htmlFor="inventory-branch-filter" className="sr-only">{t('common:labels.branch', 'Filter by branch')}</label>
             <select
               id="inventory-branch-filter"
               value={branchFilter}
@@ -358,7 +368,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               aria-label="Filter inventory by branch"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <option value="ALL">All Branches</option>
+              <option value="ALL">{t('common:labels.all', 'All Branches')}</option>
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>{b.name.split('-')[1]?.trim() || b.name}</option>
               ))}
@@ -367,7 +377,7 @@ export const PharmacyInventoryPage: React.FC = () => {
 
           {/* Category Filter */}
           <div>
-            <label htmlFor="inventory-category-filter" className="sr-only">Filter by category</label>
+            <label htmlFor="inventory-category-filter" className="sr-only">{t('common:actions.filter', 'Filter by category')}</label>
             <select
               id="inventory-category-filter"
               value={categoryFilter}
@@ -375,7 +385,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               aria-label="Filter inventory by category"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <option value="ALL">All Categories</option>
+              <option value="ALL">{t('common:labels.all', 'All Categories')}</option>
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>{c.name}</option>
               ))}
@@ -384,7 +394,7 @@ export const PharmacyInventoryPage: React.FC = () => {
 
           {/* Stock Filter (In Stock, Low Stock, Out of Stock) */}
           <div>
-            <label htmlFor="inventory-stock-filter" className="sr-only">Filter by stock level</label>
+            <label htmlFor="inventory-stock-filter" className="sr-only">{t('pharmacy:inventory.status', 'Filter by stock level')}</label>
             <select
               id="inventory-stock-filter"
               value={stockFilter}
@@ -392,16 +402,16 @@ export const PharmacyInventoryPage: React.FC = () => {
               aria-label="Filter inventory by stock level"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <option value="ALL">All Stock Levels</option>
-              <option value="IN_STOCK">In Stock</option>
-              <option value="LOW_STOCK">Low Stock</option>
-              <option value="OUT_OF_STOCK">Out of Stock</option>
+              <option value="ALL">{t('common:labels.all', 'All Stock Levels')}</option>
+              <option value="IN_STOCK">{t('customer:medicineDetail.inStock', 'In Stock')}</option>
+              <option value="LOW_STOCK">{t('pharmacy:inventory.lowStockFilter', 'Low Stock')}</option>
+              <option value="OUT_OF_STOCK">{t('customer:medicineDetail.outOfStock', 'Out of Stock')}</option>
             </select>
           </div>
 
           {/* Expiry Filter (Expiring, Valid) */}
           <div>
-            <label htmlFor="inventory-expiry-filter" className="sr-only">Filter by expiry date</label>
+            <label htmlFor="inventory-expiry-filter" className="sr-only">{t('pharmacy:pos.expiry', 'Filter by expiry date')}</label>
             <select
               id="inventory-expiry-filter"
               value={expiryFilter}
@@ -409,9 +419,9 @@ export const PharmacyInventoryPage: React.FC = () => {
               aria-label="Filter inventory by expiry date"
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <option value="ALL">All Expiry Dates</option>
-              <option value="EXPIRING">Expiring &lt; 90 Days</option>
-              <option value="VALID">Valid Shelf Life</option>
+              <option value="ALL">{t('common:labels.all', 'All Expiry Dates')}</option>
+              <option value="EXPIRING">{t('pharmacy:inventory.expiringFilter', 'Expiring < 90 Days')}</option>
+              <option value="VALID">{t('common:status.active', 'Valid Shelf Life')}</option>
             </select>
           </div>
         </div>
@@ -423,15 +433,15 @@ export const PharmacyInventoryPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">Medicine</th>
-                <th className="py-2.5 px-3">Batch</th>
-                <th className="py-2.5 px-3">Branch</th>
-                <th className="py-2.5 px-3">Stock</th>
-                <th className="py-2.5 px-3">Reorder Level</th>
-                <th className="py-2.5 px-3">Expiry</th>
-                <th className="py-2.5 px-3">Price</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.medicine', 'Medicine')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:pos.batch', 'Batch')}</th>
+                <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.currentStock', 'Stock')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.reorderLevel', 'Reorder Level')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:pos.expiry', 'Expiry')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:pos.price', 'Price')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.status', 'Status')}</th>
+                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200 font-sans">
@@ -499,11 +509,11 @@ export const PharmacyInventoryPage: React.FC = () => {
                               setTransferQuantity(Math.min(10, item.quantity));
                               setIsTransferOpen(true);
                             }}
-                            title="Transfer stock to another branch"
+                            title={t('pharmacy:inventory.transferStock', 'Transfer stock to another branch')}
                             className="px-2 py-1 rounded bg-sand-50 hover:bg-sand-200 border border-sand-300 text-gray-700 font-semibold text-xs transition-colors inline-flex items-center gap-1"
                           >
                             <ArrowRightLeft className="w-3 h-3 text-pine-700" />
-                            <span>Transfer</span>
+                            <span>{t('pharmacy:inventory.transferStock', 'Transfer')}</span>
                           </button>
                           <button
                             type="button"
@@ -513,7 +523,7 @@ export const PharmacyInventoryPage: React.FC = () => {
                             }}
                             className="px-2.5 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-pine-800 font-semibold text-xs transition-colors"
                           >
-                            Adjust
+                            {t('pharmacy:inventory.adjustStock', 'Adjust')}
                           </button>
                         </div>
                       </td>

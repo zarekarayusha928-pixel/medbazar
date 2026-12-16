@@ -59,28 +59,26 @@ export class OrganizationService {
           orderBy: { createdAt: 'desc' },
         });
 
-        if (orgs.length > 0) {
-          return orgs.map((org) => ({
-            id: org.id,
-            name: org.name,
-            legalName: org.legalName,
-            licenseNumber: org.licenseNumber,
-            gstNumber: org.gstNumber || undefined,
-            phone: org.phone,
-            email: org.email,
-            ownerName: org.ownerName || undefined,
-            ownerEmail: org.ownerEmail || undefined,
-            ownerPhone: org.ownerPhone || undefined,
-            address: org.address || undefined,
-            city: org.city || undefined,
-            state: org.state || undefined,
-            pincode: org.pincode || undefined,
-            status: org.status,
-            logoUrl: org.logoUrl || undefined,
-            branchCount: org._count.branches,
-            createdAt: org.createdAt.toISOString().split('T')[0],
-          }));
-        }
+        return orgs.map((org) => ({
+          id: org.id,
+          name: org.name,
+          legalName: org.legalName,
+          licenseNumber: org.licenseNumber,
+          gstNumber: org.gstNumber || undefined,
+          phone: org.phone,
+          email: org.email,
+          ownerName: org.ownerName || undefined,
+          ownerEmail: org.ownerEmail || undefined,
+          ownerPhone: org.ownerPhone || undefined,
+          address: org.address || undefined,
+          city: org.city || undefined,
+          state: org.state || undefined,
+          pincode: org.pincode || undefined,
+          status: org.status,
+          logoUrl: org.logoUrl || undefined,
+          branchCount: org._count.branches,
+          createdAt: org.createdAt.toISOString().split('T')[0],
+        }));
       } catch (_err) {
         // Fallback
       }

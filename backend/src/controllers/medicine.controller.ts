@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import { medicineService } from '../services/medicine.service.js';
+import { verificationService } from '../services/verification/verification.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 export class MedicineController {
@@ -49,6 +50,12 @@ export class MedicineController {
 
   async createMedicine(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      if (req.user && req.user.role !== 'PLATFORM_ADMIN' && req.user.organizationId) {
+        await verificationService.assertOrganizationApproved(
+          req.user.organizationId,
+          'publish medicines'
+        );
+      }
       const medicine = await medicineService.createMedicine(req.body);
       sendSuccess(res, medicine, 'Medicine created successfully.', 201);
     } catch (err) {

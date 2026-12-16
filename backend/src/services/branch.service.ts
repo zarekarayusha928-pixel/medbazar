@@ -48,22 +48,20 @@ export class BranchService {
           orderBy: { createdAt: 'desc' },
         });
 
-        if (branches.length > 0) {
-          return branches.map((b) => ({
-            id: b.id,
-            organizationId: b.organizationId,
-            organizationName: b.organization.name,
-            name: b.name,
-            address: b.address,
-            city: b.city,
-            state: b.state,
-            pincode: b.pincode,
-            phone: b.phone,
-            status: b.status,
-            operatingHours: b.operatingHours || undefined,
-            createdAt: b.createdAt.toISOString().split('T')[0],
-          }));
-        }
+        return branches.map((b) => ({
+          id: b.id,
+          organizationId: b.organizationId,
+          organizationName: b.organization.name,
+          name: b.name,
+          address: b.address,
+          city: b.city,
+          state: b.state,
+          pincode: b.pincode,
+          phone: b.phone,
+          status: b.status,
+          operatingHours: b.operatingHours || undefined,
+          createdAt: b.createdAt.toISOString().split('T')[0],
+        }));
       } catch (_err) {
         // Fallback
       }

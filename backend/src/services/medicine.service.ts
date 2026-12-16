@@ -78,7 +78,7 @@ export class MedicineService {
         const categories = await prisma.category.findMany({
           orderBy: { name: 'asc' },
         });
-        if (categories.length > 0) return categories;
+        return categories;
       } catch (_err) {
         // DB offline fallback
       }
@@ -154,7 +154,10 @@ export class MedicineService {
           orderBy: { name: 'asc' },
         });
 
-        if (medicines.length > 0) return medicines;
+        return medicines.map((m) => ({
+          ...m,
+          categoryName: m.category?.name || 'General',
+        }));
       } catch (_err) {
         // DB offline fallback
       }
@@ -198,7 +201,12 @@ export class MedicineService {
           where: { id },
           include: { category: true },
         });
-        if (medicine) return medicine;
+        if (medicine) {
+          return {
+            ...medicine,
+            categoryName: medicine.category?.name || 'General',
+          };
+        }
       } catch (_err) {
         // DB offline fallback
       }

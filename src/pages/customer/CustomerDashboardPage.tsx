@@ -19,11 +19,14 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { Medicine, Category } from '@/types';
 import { medicineService } from '@/services/api/medicineService';
 import { MOCK_BRANCHES, MOCK_INVENTORY, MOCK_PHARMACIES } from '@/services/api/mockData';
+import { SmartSearchBar } from '@/components/search/SmartSearchBar';
 
 export const CustomerDashboardPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common', 'landing']);
   const navigate = useNavigate();
   const { addToCart, selectedBranch, setSelectedBranch } = useCart();
   const { showToast } = useToast();
@@ -69,13 +72,13 @@ export const CustomerDashboardPage: React.FC = () => {
 
   const handleQuickAdd = (medicine: Medicine, price: number) => {
     addToCart(medicine, 1, selectedBranch, price);
-    showToast('Added to Cart', `${medicine.name} added to your cart`, 'success');
+    showToast(t('common:messages.success'), `${medicine.name} ${t('customer:marketplace.addedToCart')}`, 'success');
   };
 
   if (loading) {
     return (
       <div className="py-16 text-center">
-        <LoadingState message="Connecting to verified branch dispensary network..." />
+        <LoadingState message={t('common:messages.loading')} />
       </div>
     );
   }
@@ -96,45 +99,39 @@ export const CustomerDashboardPage: React.FC = () => {
           {/* Small Mono Metadata */}
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sand-200 border border-sand-300 text-pine-800 text-[11px] font-mono tracking-wider uppercase">
             <span className="w-1.5 h-1.5 rounded-full bg-pine-700 animate-pulse" aria-hidden="true" />
-            Verified Dispensary Network • Real-Time Inventory
+            {t('customer:dashboard.networkBadge')}
           </div>
 
           {/* Pharmacy-focused Headline */}
           <h1 className="text-2xl sm:text-4xl lg:text-5xl font-extrabold text-gray-900 tracking-tight leading-[1.15]">
-            Genuine medicines from <span className="text-pine-700">verified local pharmacies</span>.
+            {t('customer:dashboard.heroTitle')}
           </h1>
 
           <p className="text-xs sm:text-base text-gray-600 leading-relaxed max-w-2xl">
-            Med Bazar synchronizes offline pharmacy stock with online availability. 
-            Choose your community branch, upload valid prescriptions, and receive genuine batch-verified medications via fast doorstep delivery or store pickup.
+            {t('customer:dashboard.heroSubtitle')}
           </p>
 
           {/* Integrated Search & Location Bar */}
-          <form
-            onSubmit={handleHeroSearch}
-            role="search"
-            className="bg-white p-2.5 sm:p-3 rounded-lg border border-sand-300 shadow-sm flex flex-col md:flex-row items-stretch gap-2.5 sm:gap-3"
-          >
-            {/* Search Input */}
-            <div className="flex-1 relative flex items-center">
-              <Search className="w-4 h-4 text-gray-400 absolute left-3.5" aria-hidden="true" />
-              <label htmlFor="hero-medicine-search" className="sr-only">Search medicines, brand or salt</label>
-              <input
-                id="hero-medicine-search"
-                type="text"
-                value={heroSearch}
-                onChange={(e) => setHeroSearch(e.target.value)}
-                placeholder="Search by medicine, brand, or salt (e.g. Paracetamol, Augmentin)..."
-                aria-label="Search by medicine, brand, or salt"
-                className="w-full pl-10 pr-3 py-2.5 text-xs sm:text-sm text-gray-900 placeholder-gray-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg font-sans"
+          <div className="bg-white p-2.5 sm:p-3 rounded-xl border border-sand-300 shadow-md flex flex-col md:flex-row items-center gap-3">
+            <div className="flex-1 w-full">
+              <SmartSearchBar
+                branchId={heroBranchId}
+                size="md"
+                onSearchSubmit={(q) => {
+                  const branchMatch = MOCK_BRANCHES.find(b => b.id === heroBranchId);
+                  if (branchMatch && branchMatch.id !== selectedBranch.id) {
+                    setSelectedBranch(branchMatch);
+                  }
+                  navigate(`/customer/medicines?query=${encodeURIComponent(q)}`);
+                }}
               />
             </div>
 
             <div className="h-px md:h-8 md:w-px bg-sand-200 my-auto hidden md:block" />
 
             {/* Location / Branch Selector */}
-            <div className="relative flex items-center w-full md:min-w-[210px]">
-              <MapPin className="w-4 h-4 text-pine-700 absolute left-3.5 shrink-0" aria-hidden="true" />
+            <div className="relative flex items-center w-full md:w-auto md:min-w-[210px] bg-sand-50 rounded-xl px-3 py-2.5 border border-sand-200">
+              <MapPin className="w-4 h-4 text-pine-700 mr-2 shrink-0" aria-hidden="true" />
               <label htmlFor="hero-branch-selector" className="sr-only">Select fulfillment branch</label>
               <select
                 id="hero-branch-selector"
@@ -145,7 +142,7 @@ export const CustomerDashboardPage: React.FC = () => {
                   if (matched) setSelectedBranch(matched);
                 }}
                 aria-label="Select fulfillment branch"
-                className="w-full pl-10 pr-8 py-2.5 text-xs sm:text-sm text-gray-800 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 appearance-none cursor-pointer font-sans truncate"
+                className="w-full text-xs sm:text-sm font-semibold text-gray-800 bg-transparent focus:outline-none appearance-none cursor-pointer font-sans truncate"
               >
                 {MOCK_BRANCHES.map((b) => (
                   <option key={b.id} value={b.id}>
@@ -154,31 +151,22 @@ export const CustomerDashboardPage: React.FC = () => {
                 ))}
               </select>
             </div>
-
-            {/* Primary Pine CTA */}
-            <button
-              type="submit"
-              className="bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs sm:text-sm px-6 py-3 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 shrink-0 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-            >
-              <span>Find Medicines</span>
-              <ArrowRight className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </form>
+          </div>
 
           {/* Quick Shortcuts & Metadata Counters */}
           <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-gray-500 font-sans">
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-pine-700" />
-              <span>100% Licensed Chemists</span>
+              <span>{t('customer:dashboard.genuineBadge')}</span>
             </div>
             <div className="flex items-center gap-2">
               <CheckCircle className="w-4 h-4 text-pine-700" />
-              <span>Real-time Branch Inventory</span>
+              <span>{t('customer:dashboard.fastBadge')}</span>
             </div>
             <div className="flex items-center gap-2">
               <Link to="/customer/prescriptions" className="text-pine-700 font-semibold hover:underline flex items-center gap-1">
                 <Upload className="w-3.5 h-3.5" />
-                <span>Upload Doctor Prescription</span>
+                <span>{t('customer:dashboard.uploadRx')}</span>
               </Link>
             </div>
           </div>
@@ -194,14 +182,14 @@ export const CustomerDashboardPage: React.FC = () => {
       <section className="space-y-5">
         <div className="flex items-end justify-between border-b border-sand-300 pb-3">
           <div>
-            <span className="font-mono text-xs uppercase tracking-wider text-gray-500 block">Therapeutic Categories</span>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">Explore by Health Requirement</h2>
+            <span className="font-mono text-xs uppercase tracking-wider text-gray-500 block">{t('customer:dashboard.categoriesTitle')}</span>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">{t('customer:dashboard.categoriesSubtitle')}</h2>
           </div>
           <Link
             to="/customer/medicines"
             className="text-xs font-semibold text-pine-700 hover:text-pine-900 flex items-center gap-1"
           >
-            <span>View All</span>
+            <span>{t('common:actions.view')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -233,12 +221,12 @@ export const CustomerDashboardPage: React.FC = () => {
       <section className="space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2 border-b border-sand-300 pb-3">
           <div>
-            <span className="font-mono text-xs uppercase tracking-wider text-gray-500 block">Verified Inventory</span>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">Popular Medications & Supplies</h2>
+            <span className="font-mono text-xs uppercase tracking-wider text-gray-500 block">{t('customer:dashboard.featuredTitle')}</span>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">{t('customer:dashboard.featuredSubtitle')}</h2>
           </div>
           <div className="flex items-center gap-2 text-xs text-gray-600 font-mono">
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Dispensing from: <strong>{selectedBranch.name}</strong></span>
+            <span>{t('customer:dashboard.branchPicker')} <strong>{selectedBranch.name}</strong></span>
           </div>
         </div>
 
@@ -263,7 +251,7 @@ export const CustomerDashboardPage: React.FC = () => {
                       variant={med.prescriptionRequired ? 'warning' : 'success'}
                       size="sm"
                     >
-                      {med.prescriptionRequired ? 'Rx Required' : 'Over The Counter'}
+                      {med.prescriptionRequired ? t('customer:marketplace.prescriptionRequiredBadge') : t('customer:marketplace.otcBadge')}
                     </Badge>
                     <span className="font-mono text-[10px] text-gray-500 uppercase tracking-wider">
                       {med.dosageForm} • {med.strength}
@@ -279,7 +267,7 @@ export const CustomerDashboardPage: React.FC = () => {
                       {med.name}
                     </Link>
                     <p className="text-xs text-gray-500 mt-1 line-clamp-1 font-sans">
-                      Salt: <span className="text-gray-700 font-medium">{med.genericName}</span>
+                      {t('customer:marketplace.genericSalt')}: <span className="text-gray-700 font-medium">{med.genericName}</span>
                     </p>
                   </div>
 
@@ -290,7 +278,7 @@ export const CustomerDashboardPage: React.FC = () => {
                       <span>{selectedBranch.name.split('-')[1] || selectedBranch.name}</span>
                     </span>
                     <span className={inStock ? 'text-emerald-700 font-semibold' : 'text-red-600 font-semibold'}>
-                      {inStock ? `In Stock (${inventory?.quantity} units)` : 'Out of Stock'}
+                      {inStock ? `${t('common:status.inStock')} (${inventory?.quantity} ${t('common:labels.qty')})` : t('common:status.outOfStock')}
                     </span>
                   </div>
                 </div>
@@ -311,17 +299,17 @@ export const CustomerDashboardPage: React.FC = () => {
                       to={`/customer/medicines/${med.id}`}
                       className="text-xs font-semibold text-gray-600 hover:text-gray-900 px-3 py-1.5 rounded-lg border border-sand-300 hover:bg-sand-50 transition-colors"
                     >
-                      Details
+                      {t('common:actions.viewDetails')}
                     </Link>
                     <button
                       onClick={() => handleQuickAdd(med, price)}
                       disabled={!inStock}
                       aria-label={`Add ${med.name} to shopping cart`}
                       className="bg-pine-700 hover:bg-pine-800 disabled:bg-sand-200 disabled:text-gray-400 text-white text-xs font-semibold px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      title="Add to shopping cart"
+                      title={t('common:actions.addToCart')}
                     >
                       <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                      <span>Add</span>
+                      <span>{t('common:actions.add')}</span>
                     </button>
                   </div>
                 </div>
@@ -335,17 +323,17 @@ export const CustomerDashboardPage: React.FC = () => {
       <section className="bg-white rounded-lg border border-sand-300 p-5 sm:p-8 space-y-6">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-sand-200 pb-4">
           <div>
-            <span className="font-mono text-xs uppercase tracking-wider text-pine-800 block">Verified Healthcare Network</span>
-            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">Participating Community Pharmacies</h2>
+            <span className="font-mono text-xs uppercase tracking-wider text-pine-800 block">{t('customer:dashboard.networkBadge')}</span>
+            <h2 className="text-xl sm:text-2xl font-bold text-gray-900 mt-0.5">{t('customer:pharmacies.title')}</h2>
             <p className="text-xs text-gray-500 mt-1">
-              Every order is dispensed by licensed pharmacists operating licensed retail establishments.
+              {t('customer:pharmacies.subtitle')}
             </p>
           </div>
           <Link
             to="/customer/pharmacies"
             className="text-xs font-semibold text-pine-700 hover:text-pine-900 flex items-center gap-1 self-start sm:self-auto"
           >
-            <span>Compare All Pharmacies</span>
+            <span>{t('customer:dashboard.viewPharmacies')}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
@@ -361,19 +349,19 @@ export const CustomerDashboardPage: React.FC = () => {
                   <span className="font-mono text-[10px] text-gray-500 uppercase">
                     Reg #{pharm.licenseNumber}
                   </span>
-                  <Badge variant="success" size="sm" dot>Verified</Badge>
+                  <Badge variant="success" size="sm" dot>{t('common:status.verified')}</Badge>
                 </div>
                 <h3 className="font-bold text-gray-900 text-sm mt-2">{pharm.name}</h3>
                 <p className="text-xs text-gray-500 mt-1">{pharm.legalName}</p>
               </div>
 
               <div className="pt-3 border-t border-sand-200 flex items-center justify-between text-xs font-mono text-gray-600">
-                <span>{pharm.branchCount} Active Branches</span>
+                <span>{pharm.branchCount} {t('common:nav.branches')}</span>
                 <Link
                   to="/customer/pharmacies"
                   className="text-pine-700 font-semibold hover:underline"
                 >
-                  View Locations →
+                  {t('customer:pharmacies.viewCatalog')} →
                 </Link>
               </div>
             </div>
@@ -387,9 +375,9 @@ export const CustomerDashboardPage: React.FC = () => {
           <div className="w-9 h-9 rounded-lg bg-sand-100 text-pine-700 flex items-center justify-center">
             <ShieldCheck className="w-5 h-5" aria-hidden="true" />
           </div>
-          <h4 className="font-bold text-gray-900 text-sm">Genuine & Batch Verified</h4>
+          <h4 className="font-bold text-gray-900 text-sm">{t('landing:features.genuine.title')}</h4>
           <p className="text-xs text-gray-500 leading-relaxed">
-            All medicines are procured from certified distributors and maintained with digital batch traceability.
+            {t('landing:features.genuine.desc')}
           </p>
         </div>
 
@@ -397,9 +385,9 @@ export const CustomerDashboardPage: React.FC = () => {
           <div className="w-9 h-9 rounded-lg bg-sand-100 text-pine-700 flex items-center justify-center">
             <Clock className="w-5 h-5" aria-hidden="true" />
           </div>
-          <h4 className="font-bold text-gray-900 text-sm">Fast Prescription Review</h4>
+          <h4 className="font-bold text-gray-900 text-sm">{t('landing:features.pharmacistCare.title')}</h4>
           <p className="text-xs text-gray-500 leading-relaxed">
-            Registered pharmacists review Schedule H prescription uploads within minutes before packing.
+            {t('landing:features.pharmacistCare.desc')}
           </p>
         </div>
 
@@ -407,9 +395,9 @@ export const CustomerDashboardPage: React.FC = () => {
           <div className="w-9 h-9 rounded-lg bg-sand-100 text-pine-700 flex items-center justify-center">
             <Store className="w-5 h-5" aria-hidden="true" />
           </div>
-          <h4 className="font-bold text-gray-900 text-sm">Doorstep Delivery or Pickup</h4>
+          <h4 className="font-bold text-gray-900 text-sm">{t('landing:features.fastDelivery.title')}</h4>
           <p className="text-xs text-gray-500 leading-relaxed">
-            Flexible fulfillment: quick home dispatch from your neighborhood branch or counter pickup at zero fee.
+            {t('landing:features.fastDelivery.desc')}
           </p>
         </div>
       </section>

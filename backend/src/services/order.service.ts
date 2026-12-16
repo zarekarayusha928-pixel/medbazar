@@ -3,6 +3,10 @@ import { ApiError } from '../utils/apiError.js';
 import { AuthenticatedUser } from '../types/index.js';
 import { OrderStatus, OrderType, PaymentMethod, PaymentStatus, StockStatus } from '@prisma/client';
 import { inventoryService } from './inventory.service.js';
+import { notificationService } from './notification.service.js';
+import { verificationService } from './verification/verification.service.js';
+import { branchService } from './branch.service.js';
+import { loyaltyService } from './loyalty/loyalty.service.js';
 
 export interface OrderItemInput {
   medicineId: string;
@@ -20,6 +24,9 @@ export interface CreateOrderData {
   prescriptionId?: string;
   customerName?: string;
   customerPhone?: string;
+  couponCode?: string;
+  redeemPoints?: number;
+  referralCode?: string;
   idempotencyKey?: string;
 }
 
@@ -134,6 +141,15 @@ export class OrderService {
       }
     }
 
+    // Aggregate duplicate medicineId lines to prevent intra-request stock-check bypass
+    const requestedQtyByMedicine = new Map<string, number>();
+    for (const item of data.items) {
+      requestedQtyByMedicine.set(
+        item.medicineId,
+        (requestedQtyByMedicine.get(item.medicineId) || 0) + item.quantity
+      );
+    }
+
     const orderType = data.orderType || 'ONLINE';
     if (orderType === 'ONLINE' && (!data.deliveryAddress || !data.deliveryAddress.trim())) {
       throw ApiError.badRequest('Delivery address is required for online doorstep delivery.');
@@ -175,6 +191,10 @@ export class OrderService {
           }
 
           const targetOrgId = branch.organizationId;
+          await verificationService.assertOrganizationApproved(
+            targetOrgId,
+            'accept customer orders'
+          );
 
           // Check each item's stock in the single branch inventory
           const lineItemsWithDetails: Array<{
@@ -191,6 +211,37 @@ export class OrderService {
 
           let hasRxItems = false;
 
+          const nowDate = new Date();
+          for (const [medicineId, totalNeeded] of requestedQtyByMedicine.entries()) {
+            const inv = await tx.inventory.findUnique({
+              where: {
+                branchId_medicineId: {
+                  branchId: data.branchId,
+                  medicineId,
+                },
+              },
+              include: {
+                medicine: { select: { name: true, brand: true, prescriptionRequired: true } },
+                batches: { where: { quantity: { gt: 0 } } },
+              },
+            });
+
+            if (!inv) {
+              throw ApiError.notFound(`Medicine '${medicineId}' is not stocked at branch '${branch.name}'.`);
+            }
+
+            const expiredQty = inv.batches
+              .filter((b) => new Date(b.expiryDate) <= nowDate)
+              .reduce((sum, b) => sum + b.quantity, 0);
+            const sellableQty = Math.max(0, inv.quantity - expiredQty);
+
+            if (sellableQty < totalNeeded) {
+              throw ApiError.badRequest(
+                `Insufficient stock (unexpired) for '${inv.medicine.name}'. Available: ${sellableQty}, Requested: ${totalNeeded}.`
+              );
+            }
+          }
+
           for (const item of data.items) {
             const inv = await tx.inventory.findUnique({
               where: {
@@ -206,12 +257,6 @@ export class OrderService {
 
             if (!inv) {
               throw ApiError.notFound(`Medicine '${item.medicineId}' is not stocked at branch '${branch.name}'.`);
-            }
-
-            if (inv.quantity < item.quantity) {
-              throw ApiError.badRequest(
-                `Insufficient stock for '${inv.medicine.name}'. Available: ${inv.quantity}, Requested: ${item.quantity}.`
-              );
             }
 
             const unitPrice = Number(inv.sellingPrice);
@@ -239,11 +284,45 @@ export class OrderService {
             );
           }
 
+          if (data.prescriptionId) {
+            const rx = await tx.prescription.findUnique({ where: { id: data.prescriptionId } });
+            if (!rx) {
+              throw ApiError.notFound(`Prescription '${data.prescriptionId}' not found.`);
+            }
+            if (rx.customerId !== customerId || rx.organizationId !== targetOrgId) {
+              throw ApiError.forbidden('Prescription does not belong to this customer or pharmacy organization.');
+            }
+            if (rx.status === 'REJECTED') {
+              throw ApiError.badRequest('Cannot use a rejected prescription for checkout.');
+            }
+          }
+
           const initialStatus: OrderStatus = hasRxItems ? 'PRESCRIPTION_REVIEW' : 'CONFIRMED';
           const subtotal = lineItemsWithDetails.reduce((sum, i) => sum + i.total, 0);
           const deliveryFee = orderType === 'PICKUP' ? 0 : (subtotal >= 500 ? 0 : 50);
-          const discount = 0;
-          const total = Math.round((subtotal - discount + deliveryFee) * 100) / 100;
+
+          const priorDbCount = await tx.order.count({
+            where: { customerId, status: { notIn: ['CANCELLED', 'REJECTED'] } },
+          });
+
+          if (data.referralCode) {
+            await loyaltyService.applyReferralCode(data.referralCode, user, priorDbCount > 0);
+          }
+
+          const rewardEval = await loyaltyService.evaluateCheckoutRewards({
+            userId: customerId,
+            items: lineItemsWithDetails.map((i) => ({
+              medicineId: i.medicineId,
+              total: i.total,
+              prescriptionRequired: i.prescriptionRequired,
+            })),
+            couponCode: data.couponCode,
+            redeemPoints: data.redeemPoints,
+            customerPriorOrderCount: priorDbCount,
+          });
+
+          const discount = rewardEval.totalDiscountInr;
+          const total = Math.round(Math.max(0, subtotal - discount + deliveryFee) * 100) / 100;
           const orderNumber = `MB-ORD-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
 
           // Create Order
@@ -280,31 +359,50 @@ export class OrderService {
               },
             });
 
-            // Deduct stock in branch inventory
-            const newQty = item.currentStock - item.quantity;
-            await tx.inventory.update({
-              where: { id: item.inventoryId },
+            // Atomically deduct stock in branch inventory with conditional gte guard
+            const deducted = await tx.inventory.updateMany({
+              where: { id: item.inventoryId, quantity: { gte: item.quantity } },
               data: {
                 quantity: { decrement: item.quantity },
-                status: calculateStatus(newQty, item.reorderLevel),
               },
             });
+            if (deducted.count === 0) {
+              throw ApiError.badRequest(
+                `Insufficient stock for '${item.medicineName}' due to concurrent orders.`
+              );
+            }
+            const refreshedInv = await tx.inventory.findUnique({
+              where: { id: item.inventoryId },
+              select: { quantity: true, reorderLevel: true },
+            });
+            if (refreshedInv) {
+              await tx.inventory.update({
+                where: { id: item.inventoryId },
+                data: { status: calculateStatus(refreshedInv.quantity, refreshedInv.reorderLevel) },
+              });
+            }
 
-            // Deduct from batches FIFO
+            // Deduct from unexpired batches FEFO
             let remainingToDeduct = item.quantity;
             const batches = await tx.inventoryBatch.findMany({
-              where: { inventoryId: item.inventoryId, quantity: { gt: 0 } },
+              where: {
+                inventoryId: item.inventoryId,
+                quantity: { gt: 0 },
+                expiryDate: { gt: nowDate },
+              },
               orderBy: { expiryDate: 'asc' },
             });
 
             for (const b of batches) {
               if (remainingToDeduct <= 0) break;
               const deduct = Math.min(b.quantity, remainingToDeduct);
-              await tx.inventoryBatch.update({
-                where: { id: b.id },
+              const batchUpdated = await tx.inventoryBatch.updateMany({
+                where: { id: b.id, quantity: { gte: deduct } },
                 data: { quantity: { decrement: deduct } },
               });
-              remainingToDeduct -= deduct;
+              if (batchUpdated.count > 0) {
+                remainingToDeduct -= deduct;
+              }
             }
 
             // Create ONLINE_SALE StockMovement record
@@ -349,17 +447,75 @@ export class OrderService {
             },
           });
 
-          return createdOrder;
+          return { createdOrder, rewardEval };
         });
+
+        if (orderResult.createdOrder) {
+          await loyaltyService.commitOrderRedemptions({
+            userId: customerId,
+            orderId: orderResult.createdOrder.id,
+            orderNumber: orderResult.createdOrder.orderNumber,
+            evaluation: orderResult.rewardEval,
+          });
+          if (
+            orderResult.createdOrder.paymentStatus === 'PAID' &&
+            orderResult.rewardEval.estimatedPointsToEarn > 0
+          ) {
+            await loyaltyService.creditOrderEarnedPoints({
+              userId: customerId,
+              orderId: orderResult.createdOrder.id,
+              orderNumber: orderResult.createdOrder.orderNumber,
+              pointsToCredit: orderResult.rewardEval.estimatedPointsToEarn,
+              eligibleOtcSubtotal: orderResult.rewardEval.eligibleOtcSubtotal,
+            });
+          }
+        }
+
+        const finalDbOrder = orderResult.createdOrder
+          ? {
+              ...orderResult.createdOrder,
+              couponCode: orderResult.rewardEval.couponApplied?.code || null,
+              pointsRedeemed: orderResult.rewardEval.pointsRedeemed,
+              pointsEarned: orderResult.rewardEval.estimatedPointsToEarn,
+              eligibleOtcSubtotal: orderResult.rewardEval.eligibleOtcSubtotal,
+            }
+          : orderResult.createdOrder;
 
         if (data.idempotencyKey) {
           processedOrderKeys.set(data.idempotencyKey, {
-            result: orderResult,
+            result: finalDbOrder,
             expiresAt: now + 60000,
           });
         }
 
-        return orderResult;
+        notificationService
+          .sendEventNotification({
+            event: 'ORDER_PLACED',
+            userId: customerId,
+            recipientPhone:
+              (finalDbOrder as any)?.customer?.phone ||
+              (finalDbOrder as any)?.customerPhone ||
+              data.customerPhone,
+            recipientEmail: (finalDbOrder as any)?.customer?.email || user.email,
+            referenceId: (finalDbOrder as any)?.id,
+            variables: {
+              orderId: (finalDbOrder as any)?.orderNumber || (finalDbOrder as any)?.id,
+              customerName:
+                (finalDbOrder as any)?.customerName ||
+                (finalDbOrder as any)?.customer?.name ||
+                user.name ||
+                'Customer',
+              pharmacyName:
+                (finalDbOrder as any)?.branch?.name ||
+                (finalDbOrder as any)?.branchName ||
+                'Med Bazar Pharmacy',
+              amount: (finalDbOrder as any)?.total || 0,
+              trackingUrl: `/customer/orders/${(finalDbOrder as any)?.id}`,
+            },
+          })
+          .catch(() => {});
+
+        return finalDbOrder;
       } catch (err: any) {
         if (err instanceof ApiError) throw err;
         throw ApiError.internal(err.message || 'Database transaction error processing online order.');
@@ -369,23 +525,59 @@ export class OrderService {
     // ==========================================
     // Offline / Test Fallback
     // ==========================================
+    let resolvedOrgId = data.organizationId;
+    if (!resolvedOrgId) {
+      try {
+        const br = await branchService.getBranchById(data.branchId);
+        resolvedOrgId = br?.organizationId;
+      } catch {
+        // Ignore if branch not in mockBranches
+      }
+    }
     const branchInventory = await inventoryService.getInventory({ branchId: data.branchId });
+    if (!resolvedOrgId && branchInventory.length > 0) {
+      resolvedOrgId = branchInventory[0].organizationId;
+    }
+    if (resolvedOrgId) {
+      await verificationService.assertOrganizationApproved(
+        resolvedOrgId,
+        'accept customer orders'
+      );
+    }
 
     const lineItems: any[] = [];
     let hasRxItems = false;
     const orderId = `ord_${Date.now()}`;
     const orderNumber = `MB-ORD-${Date.now().toString().slice(-6)}-${Math.floor(100 + Math.random() * 900)}`;
 
+    const pendingInvUpdates: Array<{ inv: any; quantity: number }> = [];
+
+    const nowDateMock = new Date();
+    const qtyByMedMock = new Map<string, number>();
+    for (const item of data.items) {
+      qtyByMedMock.set(item.medicineId, (qtyByMedMock.get(item.medicineId) || 0) + item.quantity);
+    }
+
+    for (const [medicineId, totalNeeded] of qtyByMedMock.entries()) {
+      const inv = branchInventory.find((i: any) => i.medicineId === medicineId);
+      if (!inv) {
+        throw ApiError.notFound(`Medicine '${medicineId}' is not stocked at this branch.`);
+      }
+      const expiredQty = (inv.batches || [])
+        .filter((b: any) => new Date(b.expiryDate) <= nowDateMock)
+        .reduce((sum: number, b: any) => sum + (b.quantity || 0), 0);
+      const sellableQty = Math.max(0, inv.quantity - expiredQty);
+      if (sellableQty < totalNeeded) {
+        throw ApiError.badRequest(
+          `Insufficient stock (unexpired) for '${inv.medicine?.name || medicineId}'. Available: ${sellableQty}, Requested: ${totalNeeded}.`
+        );
+      }
+    }
+
     for (const item of data.items) {
       const inv = branchInventory.find((i: any) => i.medicineId === item.medicineId);
       if (!inv) {
         throw ApiError.notFound(`Medicine '${item.medicineId}' is not stocked at this branch.`);
-      }
-
-      if (inv.quantity < item.quantity) {
-        throw ApiError.badRequest(
-          `Insufficient stock for '${inv.medicine?.name || item.medicineId}'. Available: ${inv.quantity}, Requested: ${item.quantity}.`
-        );
       }
 
       const unitPrice = Number(inv.sellingPrice);
@@ -404,24 +596,7 @@ export class OrderService {
         prescriptionRequired: rxReq,
       });
 
-      // Deduct mock stock
-      inv.quantity -= item.quantity;
-      inv.status = calculateStatus(inv.quantity, inv.reorderLevel);
-
-      // Record movement
-      inventoryService.addMockMovement({
-        id: `sm_${Date.now()}_${item.medicineId}`,
-        organizationId: inv.organizationId,
-        branchId: data.branchId,
-        inventoryId: inv.id,
-        movementType: 'ONLINE_SALE',
-        quantity: -item.quantity,
-        referenceType: 'ORDER',
-        referenceId: orderId,
-        notes: `Online Order #${orderNumber}`,
-        createdById: customerId,
-        createdAt: new Date().toISOString(),
-      });
+      pendingInvUpdates.push({ inv, quantity: item.quantity });
     }
 
     if (hasRxItems && !data.prescriptionId) {
@@ -430,15 +605,67 @@ export class OrderService {
       );
     }
 
+    const priorMockCount = await this.getCustomerActiveOrderCount(customerId);
+    if (data.referralCode) {
+      await loyaltyService.applyReferralCode(data.referralCode, user, priorMockCount > 0);
+    }
+
+    const rewardEval = await loyaltyService.evaluateCheckoutRewards({
+      userId: customerId,
+      items: lineItems.map((i) => ({
+        medicineId: i.medicineId,
+        total: i.total,
+        prescriptionRequired: i.prescriptionRequired,
+      })),
+      couponCode: data.couponCode,
+      redeemPoints: data.redeemPoints,
+      customerPriorOrderCount: priorMockCount,
+    });
+
+    // Deduct stock only after all validations (Rx & loyalty compliance) pass
+    for (const upd of pendingInvUpdates) {
+      upd.inv.quantity -= upd.quantity;
+      upd.inv.status = calculateStatus(upd.inv.quantity, upd.inv.reorderLevel);
+
+      if (Array.isArray(upd.inv.batches) && upd.inv.batches.length > 0) {
+        let rem = upd.quantity;
+        const unexpired = upd.inv.batches
+          .filter((b: any) => b.quantity > 0 && new Date(b.expiryDate) > nowDateMock)
+          .sort((a: any, b: any) => new Date(a.expiryDate).getTime() - new Date(b.expiryDate).getTime());
+        for (const b of unexpired) {
+          if (rem <= 0) break;
+          const deduct = Math.min(b.quantity, rem);
+          b.quantity -= deduct;
+          rem -= deduct;
+        }
+      }
+
+      inventoryService.addMockMovement({
+        id: `sm_${Date.now()}_${upd.inv.medicineId}`,
+        organizationId: upd.inv.organizationId,
+        branchId: data.branchId,
+        inventoryId: upd.inv.id,
+        movementType: 'ONLINE_SALE',
+        quantity: -upd.quantity,
+        referenceType: 'ORDER',
+        referenceId: orderId,
+        notes: `Online Order #${orderNumber}`,
+        createdById: customerId,
+        createdAt: new Date().toISOString(),
+      });
+    }
+
     const subtotal = lineItems.reduce((sum, i) => sum + i.total, 0);
     const deliveryFee = orderType === 'PICKUP' ? 0 : (subtotal >= 500 ? 0 : 50);
-    const total = Math.round((subtotal + deliveryFee) * 100) / 100;
+    const discount = rewardEval.totalDiscountInr;
+    const total = Math.round(Math.max(0, subtotal - discount + deliveryFee) * 100) / 100;
     const initialStatus: OrderStatus = hasRxItems ? 'PRESCRIPTION_REVIEW' : 'CONFIRMED';
+    const paymentStatus = data.paymentMethod === 'COD' ? 'PENDING' : 'PAID';
 
     const savedOrder = {
       id: orderId,
       orderNumber,
-      organizationId: 'pharm_1',
+      organizationId: resolvedOrgId || 'pharm_1',
       organizationName: 'Apothecary Healthcare',
       branchId: data.branchId,
       branchName: 'Shivajinagar Central Dispensary',
@@ -447,14 +674,18 @@ export class OrderService {
       customerPhone: '+91 98765 43210',
       orderType,
       status: initialStatus,
-      paymentStatus: data.paymentMethod === 'COD' ? 'PENDING' : 'PAID',
+      paymentStatus,
       paymentMethod: data.paymentMethod || 'ONLINE',
       subtotal,
-      discount: 0,
+      discount,
       deliveryFee,
       total,
       deliveryAddress: data.deliveryAddress || 'Flat 402, Pune',
       prescriptionId: data.prescriptionId,
+      couponCode: rewardEval.couponApplied?.code || null,
+      pointsRedeemed: rewardEval.pointsRedeemed,
+      pointsEarned: rewardEval.estimatedPointsToEarn,
+      eligibleOtcSubtotal: rewardEval.eligibleOtcSubtotal,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       items: lineItems,
@@ -476,10 +707,27 @@ export class OrderService {
         amount: total,
         currency: 'INR',
         method: data.paymentMethod || 'ONLINE',
-        status: data.paymentMethod === 'COD' ? 'PENDING' : 'PAID',
+        status: paymentStatus,
         transactionRef: data.paymentRef || (data.paymentMethod === 'COD' ? `COD-${orderId}` : `TXN-${Date.now()}`),
       },
     };
+
+    await loyaltyService.commitOrderRedemptions({
+      userId: customerId,
+      orderId: savedOrder.id,
+      orderNumber: savedOrder.orderNumber,
+      evaluation: rewardEval,
+    });
+
+    if (paymentStatus === 'PAID' && rewardEval.estimatedPointsToEarn > 0) {
+      await loyaltyService.creditOrderEarnedPoints({
+        userId: customerId,
+        orderId: savedOrder.id,
+        orderNumber: savedOrder.orderNumber,
+        pointsToCredit: rewardEval.estimatedPointsToEarn,
+        eligibleOtcSubtotal: rewardEval.eligibleOtcSubtotal,
+      });
+    }
 
     mockOrders.unshift(savedOrder);
 
@@ -489,6 +737,23 @@ export class OrderService {
         expiresAt: now + 60000,
       });
     }
+
+    notificationService
+      .sendEventNotification({
+        event: 'ORDER_PLACED',
+        userId: customerId,
+        recipientPhone: savedOrder.customerPhone || data.customerPhone,
+        recipientEmail: user.email,
+        referenceId: savedOrder.id,
+        variables: {
+          orderId: savedOrder.orderNumber,
+          customerName: savedOrder.customerName,
+          pharmacyName: savedOrder.branchName,
+          amount: savedOrder.total,
+          trackingUrl: `/customer/orders/${savedOrder.id}`,
+        },
+      })
+      .catch(() => {});
 
     return savedOrder;
   }
@@ -642,6 +907,13 @@ export class OrderService {
       return currentOrder;
     }
 
+    if (['CONFIRMED', 'PREPARING', 'READY', 'OUT_FOR_DELIVERY'].includes(newStatus)) {
+      await verificationService.assertOrganizationApproved(
+        currentOrder.organizationId,
+        'accept or process customer orders'
+      );
+    }
+
     const allowedNextStatuses = VALID_TRANSITIONS[currentStatus] || [];
     if (!allowedNextStatuses.includes(newStatus)) {
       throw ApiError.badRequest(
@@ -654,11 +926,30 @@ export class OrderService {
     if (await isDbReachable()) {
       try {
         const updated = await prisma.$transaction(async (tx) => {
-          const ord = await tx.order.update({
+          // Atomic status transition guard prevents double stock restoration on concurrent cancel/reject
+          const claimed = await tx.order.updateMany({
+            where: { id, status: currentStatus },
+            data: {
+              status: newStatus,
+              ...(isStockRelease && currentOrder.paymentStatus === 'PAID'
+                ? { paymentStatus: 'REFUNDED' }
+                : {}),
+            },
+          });
+
+          if (claimed.count === 0) {
+            throw ApiError.conflict(
+              `Order status changed concurrently. Please refresh before retrying transition to '${newStatus}'.`
+            );
+          }
+
+          const ord = await tx.order.findUnique({
             where: { id },
-            data: { status: newStatus },
             include: { items: true },
           });
+          if (!ord) {
+            throw ApiError.notFound(`Order '${id}' not found.`);
+          }
 
           // If transitioning to CANCELLED or REJECTED, release reserved/deducted stock back to inventory
           if (isStockRelease) {
@@ -673,14 +964,30 @@ export class OrderService {
               });
 
               if (inv) {
-                const restoredQty = inv.quantity + item.quantity;
-                await tx.inventory.update({
+                const updatedInv = await tx.inventory.update({
                   where: { id: inv.id },
                   data: {
                     quantity: { increment: item.quantity },
-                    status: calculateStatus(restoredQty, inv.reorderLevel),
                   },
                 });
+                await tx.inventory.update({
+                  where: { id: inv.id },
+                  data: {
+                    status: calculateStatus(updatedInv.quantity, inv.reorderLevel),
+                  },
+                });
+
+                // Restore to latest unexpired batch if available to maintain batch parity
+                const latestBatch = await tx.inventoryBatch.findFirst({
+                  where: { inventoryId: inv.id, expiryDate: { gt: new Date() } },
+                  orderBy: { expiryDate: 'desc' },
+                });
+                if (latestBatch) {
+                  await tx.inventoryBatch.update({
+                    where: { id: latestBatch.id },
+                    data: { quantity: { increment: item.quantity } },
+                  });
+                }
 
                 // Record compensative RETURN movement
                 await tx.stockMovement.create({
@@ -709,6 +1016,17 @@ export class OrderService {
           return ord;
         });
 
+        if (isStockRelease) {
+          const { deliveryService } = await import('./delivery.service.js');
+          await deliveryService.handleOrderCancelled(
+            id,
+            `Order moved to ${newStatus}`,
+            user
+          );
+        }
+
+        await this.syncOrderStatusLoyalty(updated, newStatus);
+        this.triggerStatusNotification(updated, newStatus);
         return updated;
       } catch (err: any) {
         if (err instanceof ApiError) throw err;
@@ -720,12 +1038,29 @@ export class OrderService {
     currentOrder.updatedAt = new Date().toISOString();
 
     if (isStockRelease) {
+      if (currentOrder.paymentStatus === 'PAID') {
+        currentOrder.paymentStatus = 'REFUNDED';
+      }
+      const branchInv = await inventoryService.getInventory({ branchId: currentOrder.branchId });
       for (const item of currentOrder.items || []) {
+        const inv = branchInv.find((i: any) => i.medicineId === item.medicineId);
+        if (inv) {
+          inv.quantity += item.quantity;
+          inv.status = calculateStatus(inv.quantity, inv.reorderLevel);
+          if (Array.isArray(inv.batches) && inv.batches.length > 0) {
+            const unexpired = inv.batches
+              .filter((b: any) => new Date(b.expiryDate) > new Date())
+              .sort((a: any, b: any) => new Date(b.expiryDate).getTime() - new Date(a.expiryDate).getTime());
+            if (unexpired[0]) {
+              unexpired[0].quantity += item.quantity;
+            }
+          }
+        }
         inventoryService.addMockMovement({
           id: `sm_restore_${Date.now()}_${item.medicineId}`,
           organizationId: currentOrder.organizationId,
           branchId: currentOrder.branchId,
-          inventoryId: `inv_${item.medicineId}`,
+          inventoryId: inv?.id || `inv_${item.medicineId}`,
           movementType: 'RETURN',
           quantity: item.quantity,
           referenceType: 'ORDER',
@@ -735,9 +1070,48 @@ export class OrderService {
           createdAt: new Date().toISOString(),
         });
       }
+
+      const { deliveryService } = await import('./delivery.service.js');
+      await deliveryService.handleOrderCancelled(
+        id,
+        `Order moved to ${newStatus}`,
+        user
+      );
     }
 
+    await this.syncOrderStatusLoyalty(currentOrder, newStatus);
+    this.triggerStatusNotification(currentOrder, newStatus);
     return currentOrder;
+  }
+
+  private triggerStatusNotification(order: any, newStatus: OrderStatus) {
+    const eventMap: Partial<Record<OrderStatus, any>> = {
+      CONFIRMED: 'ORDER_ACCEPTED',
+      PREPARING: 'ORDER_PACKED',
+      READY: 'ORDER_PACKED',
+      OUT_FOR_DELIVERY: 'ORDER_DISPATCHED',
+      DELIVERED: 'DELIVERY_COMPLETED',
+      CANCELLED: 'ORDER_CANCELLED',
+    };
+    const event = eventMap[newStatus];
+    if (event && order && order.customerId) {
+      notificationService
+        .sendEventNotification({
+          event,
+          userId: order.customerId,
+          recipientPhone: order.customer?.phone || order.customerPhone,
+          recipientEmail: order.customer?.email,
+          referenceId: order.id,
+          variables: {
+            orderId: order.orderNumber || order.id,
+            customerName: order.customer?.name || order.customerName || 'Customer',
+            pharmacyName: order.branch?.name || order.branchName || 'Med Bazar Pharmacy',
+            amount: order.total,
+            trackingUrl: `/customer/orders/${order.id}`,
+          },
+        })
+        .catch(() => {});
+    }
   }
 
   /**
@@ -808,11 +1182,67 @@ export class OrderService {
     return this.createOrder(reorderPayload, user);
   }
 
+  async getCustomerActiveOrderCount(customerId: string): Promise<number> {
+    if (await isDbReachable()) {
+      try {
+        return await prisma.order.count({
+          where: {
+            customerId,
+            status: { notIn: ['CANCELLED', 'REJECTED'] },
+          },
+        });
+      } catch {
+        // Fallback below
+      }
+    }
+    return mockOrders.filter(
+      (o) => o.customerId === customerId && o.status !== 'CANCELLED' && o.status !== 'REJECTED'
+    ).length;
+  }
+
+  private async syncOrderStatusLoyalty(order: any, newStatus: OrderStatus) {
+    if (!order) return;
+    if (newStatus === 'CANCELLED' || newStatus === 'REJECTED') {
+      await loyaltyService.reverseOrderLoyalty(order.id, `Order ${newStatus.toLowerCase()}`);
+    } else if (newStatus === 'DELIVERED') {
+      const eligibleOtc = (order.items || [])
+        .filter((i: any) => !i.prescriptionRequired)
+        .reduce((sum: number, i: any) => sum + Number(i.total || 0), 0);
+      const pts =
+        order.pointsEarned && order.pointsEarned > 0
+          ? order.pointsEarned
+          : (
+              await loyaltyService.evaluateCheckoutRewards({
+                userId: order.customerId,
+                items: (order.items || []).map((i: any) => ({
+                  medicineId: i.medicineId,
+                  total: Number(i.total || 0),
+                  prescriptionRequired: Boolean(i.prescriptionRequired),
+                })),
+                customerPriorOrderCount: 1,
+              })
+            ).estimatedPointsToEarn;
+
+      if (pts > 0) {
+        await loyaltyService.creditOrderEarnedPoints({
+          userId: order.customerId,
+          orderId: order.id,
+          orderNumber: order.orderNumber || order.id,
+          pointsToCredit: pts,
+          eligibleOtcSubtotal: eligibleOtc,
+        });
+      }
+    }
+  }
+
   updateMockOrderStatusDirect(orderId: string, status: any) {
     const o = mockOrders.find((ord) => ord.id === orderId);
     if (o) {
       o.status = status;
       o.updatedAt = new Date().toISOString();
+      if (status === 'DELIVERED') {
+        void this.syncOrderStatusLoyalty(o, 'DELIVERED');
+      }
     }
   }
 }

@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { supplierService } from '../services/supplier.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
+import { ApiError } from '../utils/apiError.js';
 
 export class SupplierController {
   async getSuppliers(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -24,7 +25,20 @@ export class SupplierController {
 
   async createSupplier(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const organizationId = req.body.organizationId || req.user?.organizationId || 'pharm_1';
+      const actor = req.user;
+      if (!actor) throw ApiError.unauthorized();
+      const organizationId =
+        actor.role === 'PLATFORM_ADMIN'
+          ? req.body.organizationId || actor.organizationId
+          : actor.organizationId;
+
+      if (!organizationId) {
+        throw ApiError.badRequest('Organization ID is required.');
+      }
+      if (req.body.organizationId && actor.role !== 'PLATFORM_ADMIN' && req.body.organizationId !== actor.organizationId) {
+        throw ApiError.forbidden('Tenant Access Violation: Cannot create suppliers for another pharmacy organization.');
+      }
+
       const supplier = await supplierService.createSupplier({
         ...req.body,
         organizationId,
@@ -37,6 +51,15 @@ export class SupplierController {
 
   async updateSupplier(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
+      const actor = req.user;
+      if (!actor) throw ApiError.unauthorized();
+      const existing = await supplierService.getSupplierById(req.params.id as string);
+      if (
+        actor.role !== 'PLATFORM_ADMIN' &&
+        (!actor.organizationId || existing.organizationId !== actor.organizationId)
+      ) {
+        throw ApiError.forbidden('Tenant Access Violation: Cannot modify suppliers of another pharmacy organization.');
+      }
       const supplier = await supplierService.updateSupplier(req.params.id as string, req.body);
       sendSuccess(res, supplier, 'Supplier updated successfully.');
     } catch (err) {

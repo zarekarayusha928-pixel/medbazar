@@ -2,8 +2,9 @@
 // Database Engine: PostgreSQL
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 generator client {
@@ -127,10 +128,13 @@ enum PrescriptionStatus {
 }
 
 enum DeliveryStatus {
+  READY_FOR_PICKUP
   ASSIGNED
+  PICKED_UP
   OUT_FOR_DELIVERY
   DELIVERED
   FAILED
+  RETURNED
 }
 
 enum PurchaseStatus {
@@ -165,6 +169,7 @@ model User {
   role         UserRole   @default(CUSTOMER)
   status       UserStatus @default(ACTIVE)
   avatarUrl    String?
+  preferredLanguage String?   @default("en")
   createdAt    DateTime   @default(now())
   updatedAt    DateTime   @updatedAt
 
@@ -172,9 +177,11 @@ model User {
   organizationMembers OrganizationMember[]
 
   // Customer Profile & records
-  customerProfile CustomerProfile?
-  orders          Order[]          @relation("CustomerOrders")
-  prescriptions   Prescription[]   @relation("CustomerPrescriptions")
+  customerProfile     CustomerProfile?
+  orders              Order[]              @relation("CustomerOrders")
+  prescriptions       Prescription[]       @relation("CustomerPrescriptions")
+  loyaltyWallet       LoyaltyWallet?
+  loyaltyTransactions LoyaltyTransaction[]
 
   // Operational responsibilities
   reviewedPrescriptions Prescription[]  @relation("PharmacistReviews")
@@ -216,6 +223,7 @@ model Organization {
   orders         Order[]
   posSales       POSSale[]
   prescriptions  Prescription[]
+  deliveries     Delivery[]
   suppliers      Supplier[]
   purchaseOrders PurchaseOrder[]
   stockMovements StockMovement[]
@@ -326,6 +334,8 @@ model Medicine {
   @@index([brand])
   @@index([categoryId])
   @@index([prescriptionRequired])
+  @@index([manufacturer])
+  @@index([status])
   @@map("medicines")
 }
 
@@ -663,21 +673,34 @@ model Payment {
 // ==========================================
 
 model Delivery {
-  id              String         @id @default(cuid())
-  orderId         String         @unique
-  branchId        String
-  deliveryStaffId String?
-  deliveryAddress String
-  status          DeliveryStatus @default(ASSIGNED)
-  assignedTime    DateTime       @default(now())
-  completedTime   DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  id                 String         @id @default(cuid())
+  orderId            String         @unique
+  organizationId     String?
+  branchId           String
+  deliveryStaffId    String?
+  deliveryAddress    String
+  status             DeliveryStatus @default(READY_FOR_PICKUP)
+  assignedTime       DateTime?
+  pickedUpTime       DateTime?
+  outForDeliveryTime DateTime?
+  completedTime      DateTime?
+  failedTime         DateTime?
+  returnedTime       DateTime?
+  dueBy              DateTime?
+  failureReason      String?
+  notes              String?
+  attemptCount       Int            @default(1)
+  proofOfDelivery    Json?
+  statusHistory      Json?
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
 
-  order         Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
-  branch        Branch @relation(fields: [branchId], references: [id], onDelete: Cascade)
-  deliveryStaff User?  @relation("RiderDeliveries", fields: [deliveryStaffId], references: [id], onDelete: SetNull)
+  order         Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  organization  Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  branch        Branch        @relation(fields: [branchId], references: [id], onDelete: Cascade)
+  deliveryStaff User?         @relation("RiderDeliveries", fields: [deliveryStaffId], references: [id], onDelete: SetNull)
 
+  @@index([organizationId])
   @@index([branchId])
   @@index([deliveryStaffId])
   @@index([status])
@@ -741,4 +764,175 @@ model PharmacyActivity {
 
   @@index([organizationId])
   @@map("pharmacy_activities")
+}
+
+// ==========================================
+// LOYALTY, REWARDS & CAMPAIGNS (PHASE 19)
+// ==========================================
+
+enum LoyaltyTransactionType {
+  EARN
+  REDEEM
+  EXPIRE
+  REVERSAL
+  REFUND_RESTORE
+  REFERRAL_BONUS
+}
+
+enum CouponDiscountType {
+  PERCENTAGE
+  FLAT
+}
+
+enum CampaignType {
+  SEASONAL_WELLNESS
+  FIRST_ORDER_WELCOME
+  REFERRAL_PROGRAM
+  BONUS_POINTS_OTC
+}
+
+model LoyaltyConfig {
+  id                           String   @id @default("default")
+  isEnabled                    Boolean  @default(true)
+  earnRatePer100Inr            Int      @default(5)
+  pointValueInr                Decimal  @default(1) @db.Decimal(10, 2)
+  minEligibleOrderAmount       Decimal  @default(100) @db.Decimal(10, 2)
+  maxPointsPerOrder            Int      @default(250)
+  pointsExpiryDays             Int      @default(180)
+  maxRedemptionPercentOfOrder  Int      @default(25)
+  maxRedeemablePointsPerOrder  Int      @default(500)
+  minRedemptionPoints          Int      @default(25)
+  referralBonusPoints          Int      @default(50)
+  referralMinOrderAmount       Decimal  @default(300) @db.Decimal(10, 2)
+  excludePrescriptionMedicines Boolean  @default(true)
+  updatedById                  String?
+  updatedAt                    DateTime @updatedAt
+
+  @@map("loyalty_configs")
+}
+
+model LoyaltyWallet {
+  id                String   @id @default(cuid())
+  userId            String   @unique
+  referralCode      String   @unique
+  referredByUserId  String?
+  availablePoints   Int      @default(0)
+  totalEarned       Int      @default(0)
+  totalRedeemed     Int      @default(0)
+  totalExpired      Int      @default(0)
+  totalReversed     Int      @default(0)
+  totalRestored     Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user         User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  transactions LoyaltyTransaction[]
+
+  @@map("loyalty_wallets")
+}
+
+model LoyaltyTransaction {
+  id              String                 @id @default(cuid())
+  walletId        String
+  userId          String
+  type            LoyaltyTransactionType
+  points          Int
+  remainingPoints Int                    @default(0)
+  referenceType   String?
+  referenceId     String?
+  idempotencyKey  String?                @unique
+  description     String
+  expiresAt       DateTime?
+  expired         Boolean                @default(false)
+  createdAt       DateTime               @default(now())
+
+  wallet LoyaltyWallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, type])
+  @@index([referenceId])
+  @@index([expiresAt])
+  @@map("loyalty_transactions")
+}
+
+model PromotionalCampaign {
+  id              String       @id @default(cuid())
+  name            String
+  description     String
+  campaignType    CampaignType
+  bonusMultiplier Decimal      @default(1) @db.Decimal(4, 2)
+  minOrderAmount  Decimal      @default(0) @db.Decimal(10, 2)
+  firstOrderOnly  Boolean      @default(false)
+  appliesTo       String       @default("OTC_ONLY")
+  startsAt        DateTime
+  endsAt          DateTime
+  active          Boolean      @default(true)
+  createdById     String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  coupons LoyaltyCoupon[]
+
+  @@index([active])
+  @@map("promotional_campaigns")
+}
+
+model LoyaltyCoupon {
+  id                  String             @id @default(cuid())
+  code                String             @unique
+  title               String
+  description         String
+  campaignId          String?
+  discountType        CouponDiscountType
+  discountValue       Decimal            @db.Decimal(10, 2)
+  maxDiscountAmount   Decimal?           @db.Decimal(10, 2)
+  minOrderAmount      Decimal            @default(0) @db.Decimal(10, 2)
+  firstOrderOnly      Boolean            @default(false)
+  appliesTo           String             @default("OTC_ONLY")
+  validFrom           DateTime
+  expiresAt           DateTime
+  maxTotalRedemptions Int?
+  currentRedemptions  Int                @default(0)
+  perCustomerLimit    Int                @default(1)
+  active              Boolean            @default(true)
+  createdById         String?
+  createdAt           DateTime           @default(now())
+  updatedAt           DateTime           @updatedAt
+
+  campaign    PromotionalCampaign? @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  redemptions CouponRedemption[]
+
+  @@index([active])
+  @@index([expiresAt])
+  @@map("loyalty_coupons")
+}
+
+model CouponRedemption {
+  id             String   @id @default(cuid())
+  couponId       String
+  userId         String
+  orderId        String   @unique
+  discountAmount Decimal  @db.Decimal(10, 2)
+  status         String   @default("APPLIED")
+  createdAt      DateTime @default(now())
+
+  coupon LoyaltyCoupon @relation(fields: [couponId], references: [id], onDelete: Cascade)
+
+  @@index([couponId, userId])
+  @@map("coupon_redemptions")
+}
+
+model ReferralRecord {
+  id             String    @id @default(cuid())
+  referrerUserId String
+  refereeUserId  String    @unique
+  referralCode   String
+  status         String    @default("PENDING")
+  bonusPoints    Int       @default(0)
+  orderId        String?
+  completedAt    DateTime?
+  createdAt      DateTime  @default(now())
+
+  @@index([referrerUserId])
+  @@map("referral_records")
 }

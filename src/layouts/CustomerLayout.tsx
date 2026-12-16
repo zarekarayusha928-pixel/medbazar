@@ -17,6 +17,7 @@ import {
   LogIn,
   UserPlus,
   LogOut,
+  Coins,
 } from 'lucide-react';
 import { MOCK_BRANCHES } from '@/services/api/mockData';
 import { useCart } from '@/context/CartContext';
@@ -24,8 +25,12 @@ import { useAuth } from '@/context/AuthContext';
 import { useAuthModal } from '@/context/AuthModalContext';
 import { clsx } from 'clsx';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { SmartSearchBar } from '@/components/search/SmartSearchBar';
+import { useTranslation } from 'react-i18next';
 
 export const CustomerLayout: React.FC = () => {
+  const { t } = useTranslation(['common', 'customer']);
   const location = useLocation();
   const navigate = useNavigate();
   const { cartCount, selectedBranch, setSelectedBranch } = useCart();
@@ -36,12 +41,13 @@ export const CustomerLayout: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const navLinks = [
-    { label: 'Home', path: '/customer', icon: HomeIcon, exact: true },
-    { label: 'Medicines', path: '/customer/medicines', icon: Pill },
-    { label: 'Pharmacies', path: '/customer/pharmacies', icon: Store },
-    { label: 'Orders', path: '/customer/orders', icon: Package },
-    { label: 'Prescriptions', path: '/customer/prescriptions', icon: FileText },
-    { label: 'Profile', path: '/customer/profile', icon: UserIcon },
+    { label: t('common:nav.home'), path: '/customer', icon: HomeIcon, exact: true },
+    { label: t('common:nav.marketplace'), path: '/customer/medicines', icon: Pill },
+    { label: t('common:nav.pharmacies'), path: '/customer/pharmacies', icon: Store },
+    { label: t('common:nav.orders'), path: '/customer/orders', icon: Package },
+    { label: t('common:nav.prescriptions'), path: '/customer/prescriptions', icon: FileText },
+    { label: t('common:nav.wallet', 'Rewards'), path: '/customer/wallet', icon: Coins },
+    { label: t('common:nav.profile'), path: '/customer/profile', icon: UserIcon },
   ];
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -175,29 +181,20 @@ export const CustomerLayout: React.FC = () => {
             )}
           </div>
 
-          {/* Medicine Search Bar */}
-          <form onSubmit={handleSearchSubmit} className="hidden md:flex flex-1 max-w-md relative" role="search">
-            <label htmlFor="desktop-medicine-search" className="sr-only">Search medicines</label>
-            <input
-              id="desktop-medicine-search"
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search medicines, composition, or brand..."
-              aria-label="Search medicines, composition, or brand"
-              className="w-full pl-9 pr-20 py-2 rounded-full border border-sand-300 text-xs font-sans bg-sand-50/70 hover:border-sand-400 focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-all duration-150"
+          {/* Smart Medicine Search Bar */}
+          <div className="hidden md:block flex-1 max-w-md">
+            <SmartSearchBar
+              branchId={selectedBranch.id}
+              size="sm"
+              placeholder={t('landing:hero.searchPlaceholder', 'Search medicines by name, salt, or category...')}
             />
-            <Search className="w-4 h-4 text-gray-400 absolute left-3 top-2.5" aria-hidden="true" />
-            <button
-              type="submit"
-              className="absolute right-1 top-1 bottom-1 px-3 bg-brand-600 text-white rounded-full text-xs font-semibold hover:bg-brand-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 transition-colors duration-150"
-            >
-              Search
-            </button>
-          </form>
+          </div>
 
-          {/* Right Actions: Orders, Cart, Account, Mobile Menu */}
+          {/* Right Actions: Language, Orders, Cart, Account, Mobile Menu */}
           <div className="flex items-center gap-2 sm:gap-3">
+            {/* Global Language Selector */}
+            <LanguageSelector />
+
             {/* Orders link */}
             <Link
               to="/customer/orders"
@@ -209,17 +206,17 @@ export const CustomerLayout: React.FC = () => {
               )}
             >
               <Package className="w-4 h-4" />
-              <span>Orders</span>
+              <span>{t('common:nav.orders')}</span>
             </Link>
 
             {/* Cart Button */}
             <Link
               to="/customer/cart"
               className="relative p-2 sm:px-3 sm:py-1.5 rounded-lg border border-sand-300 text-gray-700 hover:bg-sand-50 hover:border-sand-400 transition-colors duration-150 flex items-center gap-2"
-              title="Shopping Cart"
+              title={t('common:nav.cart')}
             >
               <ShoppingBag className="w-4 h-4 text-gray-700 shrink-0" />
-              <span className="hidden sm:inline text-xs font-semibold text-gray-800">Cart</span>
+              <span className="hidden sm:inline text-xs font-semibold text-gray-800">{t('common:nav.cart')}</span>
               {cartCount > 0 && (
                 <span className="w-5 h-5 bg-brand-600 text-white font-mono text-[10px] font-bold rounded-full flex items-center justify-center shrink-0">
                   {cartCount}
@@ -251,7 +248,7 @@ export const CustomerLayout: React.FC = () => {
                   aria-label="Open login"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  LOGIN
+                  {t('common:nav.signIn')}
                 </button>
                 <button
                   onClick={() => openSignup()}
@@ -259,7 +256,7 @@ export const CustomerLayout: React.FC = () => {
                   aria-label="Open sign up"
                 >
                   <UserPlus className="w-3.5 h-3.5" />
-                  SIGN UP
+                  {t('common:nav.signUp')}
                 </button>
               </div>
             )}
@@ -350,7 +347,7 @@ export const CustomerLayout: React.FC = () => {
                   className="flex items-center gap-1.5 text-red-600 font-semibold hover:underline"
                 >
                   <LogOut className="w-3.5 h-3.5" />
-                  Sign Out
+                  {t('common:nav.logout')}
                 </button>
               ) : (
                 <div className="flex items-center gap-2">
@@ -358,14 +355,14 @@ export const CustomerLayout: React.FC = () => {
                     onClick={() => { openLogin(); setMobileMenuOpen(false); }}
                     className="text-brand-600 font-semibold hover:underline"
                   >
-                    Sign In
+                    {t('common:nav.signIn')}
                   </button>
                   <span className="text-gray-300">·</span>
                   <button
                     onClick={() => { openSignup(); setMobileMenuOpen(false); }}
                     className="text-brand-600 font-semibold hover:underline"
                   >
-                    Create Account
+                    {t('common:nav.signUp')}
                   </button>
                 </div>
               )}
@@ -374,7 +371,7 @@ export const CustomerLayout: React.FC = () => {
                 onClick={() => setMobileMenuOpen(false)}
                 className="text-gray-500 font-mono text-[11px] hover:text-gray-900"
               >
-                Pharmacy Portal →
+                {t('landing:portalLauncher.pharmacy.title')} →
               </Link>
             </div>
           </div>

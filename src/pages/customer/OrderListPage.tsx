@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { Package, ChevronRight, Search, Clock, ArrowRight, Store, MapPin } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -9,6 +10,7 @@ import { orderApi } from '@/services/api/orderApi';
 import { Order } from '@/types';
 
 export const OrderListPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -34,21 +36,21 @@ export const OrderListPage: React.FC = () => {
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'DELIVERED':
-        return <Badge variant="success" dot>Delivered</Badge>;
+        return <Badge variant="success" dot>{t('common:status.delivered', 'Delivered')}</Badge>;
       case 'OUT_FOR_DELIVERY':
-        return <Badge variant="brand" dot>Out for Delivery</Badge>;
+        return <Badge variant="brand" dot>{t('pharmacy:deliveries.outForDelivery', 'Out for Delivery')}</Badge>;
       case 'PREPARING':
         return <Badge variant="brand" dot>Preparing</Badge>;
       case 'READY':
-        return <Badge variant="brand" dot>Ready</Badge>;
+        return <Badge variant="brand" dot>{t('pharmacy:orders.markReady', 'Ready')}</Badge>;
       case 'CONFIRMED':
-        return <Badge variant="info" dot>Confirmed</Badge>;
+        return <Badge variant="info" dot>{t('common:status.confirmed', 'Confirmed')}</Badge>;
       case 'PRESCRIPTION_REVIEW':
-        return <Badge variant="warning" dot>Prescription Review</Badge>;
+        return <Badge variant="warning" dot>{t('pharmacy:orders.reviewRx', 'Prescription Review')}</Badge>;
       case 'PENDING':
-        return <Badge variant="neutral" dot>Order Placed</Badge>;
+        return <Badge variant="neutral" dot>{t('common:status.pending', 'Order Placed')}</Badge>;
       case 'CANCELLED':
-        return <Badge variant="danger" dot>Cancelled</Badge>;
+        return <Badge variant="danger" dot>{t('common:status.cancelled', 'Cancelled')}</Badge>;
       default:
         return <Badge variant="neutral">{status}</Badge>;
     }
@@ -72,20 +74,20 @@ export const OrderListPage: React.FC = () => {
 
   return (
     <div className="space-y-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/customer' }, { label: 'Order History' }]} />
+      <Breadcrumbs items={[{ label: t('common:navigation.home', 'Home'), href: '/customer' }, { label: t('customer:orders.title', 'Order History') }]} />
 
       {/* Header */}
       <div className="border-b border-sand-300 pb-5 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-pine-800">Account Purchases</span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">Your Medicine Orders</h1>
+          <span className="font-mono text-xs uppercase tracking-wider text-pine-800">{t('customer:dashboard.recentOrders', 'Account Purchases')}</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{t('customer:orders.title', 'Your Medicine Orders')}</h1>
           <p className="text-xs text-gray-500 mt-1">
-            Track real-time fulfillment timelines and review past pharmacy purchases.
+            {t('customer:orders.liveStatus', 'Track real-time fulfillment timelines and review past pharmacy purchases.')}
           </p>
         </div>
 
         <div className="font-mono text-xs text-gray-500 bg-sand-100 px-3.5 py-1.5 rounded-lg border border-sand-300">
-          Total: {orders.length} Orders
+          Total: {orders.length} {t('customer:orders.title', 'Orders')}
         </div>
       </div>
 
@@ -106,7 +108,7 @@ export const OrderListPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none font-sans" role="group" aria-label="Order status filter">
-          <span className="text-gray-500 font-medium">Status:</span>
+          <span className="text-gray-500 font-medium">{t('customer:orders.status', 'Status')}:</span>
           {['ALL', 'PRESCRIPTION_REVIEW', 'CONFIRMED', 'DELIVERED'].map((st) => (
             <button
               key={st}
@@ -118,7 +120,7 @@ export const OrderListPage: React.FC = () => {
                   : 'bg-sand-100 text-gray-700 hover:bg-sand-200'
               }`}
             >
-              {st === 'ALL' ? 'All Orders' : st.replace('_', ' ')}
+              {st === 'ALL' ? t('pharmacy:orders.allOrders', 'All Orders') : st.replace('_', ' ')}
             </button>
           ))}
         </div>
@@ -129,20 +131,20 @@ export const OrderListPage: React.FC = () => {
         <table className="w-full text-left text-xs border-collapse">
           <thead>
             <tr className="bg-sand-100 text-gray-700 font-mono text-[11px] uppercase tracking-wider border-b border-sand-300">
-              <th className="py-3.5 px-5 font-bold">Order Number</th>
-              <th className="py-3.5 px-5 font-bold">Pharmacy & Branch</th>
-              <th className="py-3.5 px-5 font-bold">Date Placed</th>
-              <th className="py-3.5 px-5 font-bold">Items Summary</th>
-              <th className="py-3.5 px-5 font-bold">Amount</th>
-              <th className="py-3.5 px-5 font-bold">Status</th>
-              <th className="py-3.5 px-5 font-bold text-right">Details</th>
+              <th className="py-3.5 px-5 font-bold">{t('customer:orders.orderNumber', 'Order Number')}</th>
+              <th className="py-3.5 px-5 font-bold">{t('customer:orders.pharmacy', 'Pharmacy & Branch')}</th>
+              <th className="py-3.5 px-5 font-bold">{t('customer:orders.date', 'Date Placed')}</th>
+              <th className="py-3.5 px-5 font-bold">{t('customer:orders.items', 'Items Summary')}</th>
+              <th className="py-3.5 px-5 font-bold">{t('customer:orders.amount', 'Amount')}</th>
+              <th className="py-3.5 px-5 font-bold">{t('customer:orders.status', 'Status')}</th>
+              <th className="py-3.5 px-5 font-bold text-right">{t('customer:orders.viewDetails', 'Details')}</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-sand-200">
             {filteredOrders.length === 0 ? (
               <tr>
                 <td colSpan={7} className="text-center py-12 text-gray-500 font-sans">
-                  No orders match your filter criteria.
+                  {t('customer:orders.empty', 'No orders match your filter criteria.')}
                 </td>
               </tr>
             ) : (
@@ -207,7 +209,7 @@ export const OrderListPage: React.FC = () => {
                       to={`/customer/orders/${order.id}`}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-pine-800 hover:text-pine-900 bg-sand-100 hover:bg-sand-200 px-3 py-1.5 rounded-lg border border-sand-300 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     >
-                      <span>View</span>
+                      <span>{t('customer:orders.viewDetails', 'View')}</span>
                       <ChevronRight className="w-3.5 h-3.5" />
                     </Link>
                   </td>
@@ -222,7 +224,7 @@ export const OrderListPage: React.FC = () => {
       <div className="md:hidden space-y-4">
         {filteredOrders.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-lg border border-sand-300 text-gray-500">
-            No orders found.
+            {t('customer:orders.empty', 'No orders found.')}
           </div>
         ) : (
           filteredOrders.map((order) => (
@@ -264,7 +266,7 @@ export const OrderListPage: React.FC = () => {
                   to={`/customer/orders/${order.id}`}
                   className="bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs px-3.5 py-1.5 rounded-lg flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                  <span>Details</span>
+                  <span>{t('customer:orders.viewDetails', 'Details')}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>

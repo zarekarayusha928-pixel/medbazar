@@ -1,7 +1,9 @@
+import path from 'node:path';
 import { prisma, isDbReachable } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { AuthenticatedUser } from '../types/index.js';
 import { PrescriptionStatus } from '@prisma/client';
+import { notificationService } from './notification.service.js';
 
 export interface CreatePrescriptionData {
   organizationId: string;
@@ -74,6 +76,20 @@ export class PrescriptionService {
             customer: { select: { id: true, name: true, email: true, phone: true } },
           },
         });
+        notificationService
+          .sendEventNotification({
+            event: 'PRESCRIPTION_SUBMITTED',
+            userId: customerId,
+            referenceId: created.id,
+            variables: {
+              orderId: created.id,
+              customerName: customer.name || 'Customer',
+              pharmacyName: created.organization?.name || 'Med Bazar Pharmacy',
+              trackingUrl: `/customer/prescriptions/${created.id}`,
+            },
+          })
+          .catch(() => {});
+
         return created;
       } catch (err: any) {
         if (err instanceof ApiError) throw err;
@@ -97,6 +113,21 @@ export class PrescriptionService {
     };
 
     mockPrescriptions.unshift(newRx);
+
+    notificationService
+      .sendEventNotification({
+        event: 'PRESCRIPTION_SUBMITTED',
+        userId: customerId,
+        referenceId: newRx.id,
+        variables: {
+          orderId: newRx.id,
+          customerName: customer.name || 'Customer',
+          pharmacyName: 'Shivajinagar Central Dispensary',
+          trackingUrl: `/customer/prescriptions/${newRx.id}`,
+        },
+      })
+      .catch(() => {});
+
     return newRx;
   }
 
@@ -234,6 +265,23 @@ export class PrescriptionService {
           });
         }
 
+        if (data.status === 'APPROVED' || data.status === 'REJECTED') {
+          notificationService
+            .sendEventNotification({
+              event: data.status === 'APPROVED' ? 'PRESCRIPTION_APPROVED' : 'PRESCRIPTION_REJECTED',
+              userId: updated.customerId,
+              referenceId: updated.id,
+              variables: {
+                orderId: updated.id,
+                customerName: updated.customer?.name || 'Customer',
+                pharmacyName: updated.organization?.name || 'Med Bazar Pharmacy',
+                rejectionReason: data.notes || 'Incomplete details or expired prescription',
+                trackingUrl: `/customer/prescriptions/${updated.id}`,
+              },
+            })
+            .catch(() => {});
+        }
+
         return updated;
       } catch (err: any) {
         if (err instanceof ApiError) throw err;
@@ -256,6 +304,23 @@ export class PrescriptionService {
     rx.reviewedAt = new Date().toISOString();
     rx.updatedAt = new Date().toISOString();
 
+    if (data.status === 'APPROVED' || data.status === 'REJECTED') {
+      notificationService
+        .sendEventNotification({
+          event: data.status === 'APPROVED' ? 'PRESCRIPTION_APPROVED' : 'PRESCRIPTION_REJECTED',
+          userId: rx.customerId,
+          referenceId: rx.id,
+          variables: {
+            orderId: rx.id,
+            customerName: rx.customerName || 'Customer',
+            pharmacyName: 'Shivajinagar Central Dispensary',
+            rejectionReason: data.notes || 'Incomplete details or expired prescription',
+            trackingUrl: `/customer/prescriptions/${rx.id}`,
+          },
+        })
+        .catch(() => {});
+    }
+
     return rx;
   }
 
@@ -266,11 +331,13 @@ export class PrescriptionService {
   async getPrescriptionFile(id: string, user: AuthenticatedUser) {
     const rx = await this.getPrescriptionById(id, user);
 
+    const safeFileName = path.basename(rx.fileName || 'prescription.pdf').replace(/[^a-zA-Z0-9._-]/g, '_');
+
     return {
       id: rx.id,
-      fileName: rx.fileName,
+      fileName: safeFileName,
       fileType: rx.fileType,
-      storagePath: `storage/secure_prescriptions/${rx.id}_${rx.fileName}`,
+      storagePath: `storage/secure_prescriptions/${rx.id}_${safeFileName}`,
       mimeType: rx.fileType === 'PDF' ? 'application/pdf' : 'image/jpeg',
       accessGrantedAt: new Date().toISOString(),
       authorizedUserId: user.id || (user as any).userId,

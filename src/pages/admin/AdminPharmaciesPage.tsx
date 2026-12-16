@@ -25,10 +25,12 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/api/adminService';
 import { Pharmacy } from '@/types';
 
 export const AdminPharmaciesPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'pharmacy']);
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -219,9 +221,9 @@ export const AdminPharmaciesPage: React.FC = () => {
               TENANT REGISTRY
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">Pharmacies Management</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:pharmacies.title', 'Pharmacies Management')}</h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Administer retail pharmacy organizations, owners, licenses, and operational status
+            {t('admin:pharmacies.subtitle', 'Administer retail pharmacy organizations, owners, licenses, and operational status')}
           </p>
         </div>
 
@@ -233,14 +235,14 @@ export const AdminPharmaciesPage: React.FC = () => {
             isLoading={loading}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
-            Refresh
+            {t('admin:overview.refresh', 'Refresh')}
           </Button>
           <Button
             size="sm"
             onClick={() => setOnboardModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" />}
           >
-            Onboard New Pharmacy
+            {t('admin:pharmacies.onboardBtn', 'Onboard New Pharmacy')}
           </Button>
         </div>
       </div>
@@ -249,7 +251,7 @@ export const AdminPharmaciesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
         <div className="w-full sm:w-80">
           <SearchInput
-            placeholder="Search by pharmacy, owner, license..."
+            placeholder={t('admin:pharmacies.search', 'Search by pharmacy, owner, license...')}
             value={searchQuery}
             onChange={(val) => {
               setSearchQuery(val);
@@ -260,7 +262,7 @@ export const AdminPharmaciesPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 font-medium whitespace-nowrap">Status:</span>
+          <span className="text-xs text-gray-500 font-medium whitespace-nowrap">{t('admin:pharmacies.colStatus', 'Status')}:</span>
           <div className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-xs font-medium">
             {(['ALL', 'ACTIVE', 'PENDING', 'SUSPENDED'] as const).map((st) => (
               <button
@@ -275,7 +277,7 @@ export const AdminPharmaciesPage: React.FC = () => {
                     : 'text-gray-600 hover:text-gray-900'
                 }`}
               >
-                {st === 'ALL' ? 'All' : st}
+                {st === 'ALL' ? t('admin:pharmacies.filterAll', 'All') : st}
               </button>
             ))}
           </div>
@@ -288,12 +290,12 @@ export const AdminPharmaciesPage: React.FC = () => {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead>Pharmacy</TableHead>
-              <TableHead>Owner</TableHead>
-              <TableHead>Branches</TableHead>
-              <TableHead>Status</TableHead>
-              <TableHead>Joined</TableHead>
-              <TableHead className="text-right">Actions</TableHead>
+              <TableHead>{t('admin:pharmacies.colName', 'Pharmacy')}</TableHead>
+              <TableHead>{t('admin:pharmacies.colOwner', 'Owner')}</TableHead>
+              <TableHead>{t('admin:pharmacies.colBranches', 'Branches')}</TableHead>
+              <TableHead>{t('admin:pharmacies.colStatus', 'Status')}</TableHead>
+              <TableHead>{t('admin:users.colJoined', 'Joined')}</TableHead>
+              <TableHead className="text-right">{t('admin:pharmacies.colActions', 'Actions')}</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>

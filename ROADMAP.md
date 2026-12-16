@@ -95,6 +95,15 @@
 - Mobile testing
 - Compliance review
 
+## Phase 11 — AI Assistant & Multilingual Platform
+
+- Grok / xAI API secure backend integration
+- Trilingual localization: English, Hindi (हिन्दी), Marathi (मराठी)
+- Medical safety protocols & emergency redirection
+- Context-aware retrieval for medicines, pharmacies & orders
+- Interactive 24/7 AI Chatbot component
+- User language preference persistence in database
+
 ---
 
 ## Recommended MVP

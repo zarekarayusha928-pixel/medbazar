@@ -4,8 +4,11 @@ import { Pill, Mail, Phone, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowR
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 
 export const LoginPage: React.FC = () => {
+  const { t } = useTranslation(['auth', 'common']);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirect = searchParams.get('redirect') || '/customer';
@@ -94,7 +97,10 @@ export const LoginPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* Brand Header */}
         <Link
@@ -110,10 +116,10 @@ export const LoginPage: React.FC = () => {
           </span>
         </Link>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
-          Sign In to Your Account
+          {t('auth:signIn.title')}
         </h1>
         <p className="mt-1 text-xs text-gray-600">
-          Access your prescriptions, doorstep orders, and branch pharmacy history
+          {t('auth:signIn.subtitle')}
         </p>
       </div>
 
@@ -137,7 +143,7 @@ export const LoginPage: React.FC = () => {
               className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2.5 animate-fadeIn"
             >
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="font-semibold">Login verified! Redirecting to customer marketplace...</span>
+              <span className="font-semibold">{t('common:messages.success')}</span>
             </div>
           )}
 
@@ -148,7 +154,7 @@ export const LoginPage: React.FC = () => {
                 htmlFor="login-identifier"
                 className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
               >
-                Email Address or Mobile Number <span className="text-red-500" aria-hidden="true">*</span>
+                {t('auth:signIn.emailLabel')} <span className="text-red-500" aria-hidden="true">*</span>
               </label>
 
               <div className="relative rounded-lg shadow-sm">
@@ -171,7 +177,7 @@ export const LoginPage: React.FC = () => {
                     setIdentifier(e.target.value);
                     if (errors.identifier) setErrors((prev) => ({ ...prev, identifier: undefined }));
                   }}
-                  placeholder="e.g. rajesh@example.com or 9876543210"
+                  placeholder={t('auth:signIn.emailPlaceholder')}
                   aria-invalid={Boolean(errors.identifier)}
                   aria-describedby={errors.identifier ? 'identifier-error' : undefined}
                   className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
@@ -197,13 +203,13 @@ export const LoginPage: React.FC = () => {
                   htmlFor="login-password"
                   className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
                 >
-                  Password <span className="text-red-500" aria-hidden="true">*</span>
+                  {t('auth:signIn.passwordLabel')} <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <Link
                   to="/forgot-password"
                   className="text-[11px] font-semibold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                 >
-                  Forgot password?
+                  {t('auth:signIn.forgotPassword')}
                 </Link>
               </div>
 
@@ -261,7 +267,7 @@ export const LoginPage: React.FC = () => {
                   onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 rounded border-sand-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-0 transition-colors"
                 />
-                <span className="text-xs text-gray-600 font-medium">Remember me on this device</span>
+                <span className="text-xs text-gray-600 font-medium">{t('auth:signIn.rememberMe')}</span>
               </label>
             </div>
 
@@ -273,14 +279,14 @@ export const LoginPage: React.FC = () => {
               className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition-all duration-150 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
               rightIcon={!isLoading && <ArrowRight className="w-4 h-4" />}
             >
-              {isSuccess ? 'Verified' : 'Sign In to Med Bazar'}
+              {isSuccess ? t('common:messages.success') : t('auth:signIn.submitBtn')}
             </Button>
           </form>
 
           {/* Quick Demo Pre-fill helper (Frontend testing) */}
           <div className="pt-2 border-t border-sand-200">
             <span className="text-[11px] font-mono text-gray-400 uppercase tracking-wider block mb-2 text-center">
-              Quick Test Autofill
+              {t('auth:signIn.demoCredentials')}
             </span>
             <div className="flex gap-2">
               <button
@@ -288,26 +294,26 @@ export const LoginPage: React.FC = () => {
                 onClick={() => handleQuickFill('email')}
                 className="flex-1 py-1.5 px-2 rounded-lg bg-sand-100 hover:bg-sand-200 border border-sand-300 text-[11px] font-medium text-gray-700 transition-colors"
               >
-                Use Email Demo
+                Customer (Email)
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickFill('phone')}
                 className="flex-1 py-1.5 px-2 rounded-lg bg-sand-100 hover:bg-sand-200 border border-sand-300 text-[11px] font-medium text-gray-700 transition-colors"
               >
-                Use Phone Demo
+                Customer (Phone)
               </button>
             </div>
           </div>
 
           {/* Register Link */}
           <div className="text-center pt-2 border-t border-sand-200 text-xs text-gray-600">
-            Don't have a Med Bazar account?{' '}
+            {t('auth:signIn.noAccount')}{' '}
             <Link
               to="/register"
               className="font-bold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
             >
-              Create an account
+              {t('auth:signIn.signUpLink')}
             </Link>
           </div>
         </div>

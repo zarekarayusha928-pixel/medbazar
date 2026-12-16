@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import { UserRole, UserStatus } from '@prisma/client';
 import { prisma, isDbReachable } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
@@ -170,7 +171,8 @@ export class UserService {
           throw ApiError.conflict('User with this email already exists.');
         }
 
-        const passwordHash = await hashPassword('DemoPassword@2026');
+        const tempPassword = crypto.randomBytes(16).toString('hex');
+        const passwordHash = await hashPassword(tempPassword);
 
         const user = await prisma.user.create({
           data: {
@@ -233,7 +235,7 @@ export class UserService {
       name: data.name,
       email: data.email,
       phone: data.phone || '+91 98000 00000',
-      passwordHash: await hashPassword('DemoPassword@2026'),
+      passwordHash: await hashPassword(crypto.randomBytes(16).toString('hex')),
       role: data.role,
       status: data.status || 'ACTIVE',
       organizationId: data.pharmacyId,
@@ -366,6 +368,26 @@ export class UserService {
       list = list.filter((s) => s.branchId === branchId);
     }
     return list;
+  }
+
+  async updateLanguage(userId: string, language: string) {
+    if (await isDbReachable()) {
+      try {
+        const updated = await prisma.user.update({
+          where: { id: userId },
+          data: { preferredLanguage: language },
+        });
+        return { id: updated.id, preferredLanguage: updated.preferredLanguage };
+      } catch (err: any) {
+        // Fallback
+      }
+    }
+
+    const user = mockUsers.find((u) => u.id === userId);
+    if (user) {
+      (user as any).preferredLanguage = language;
+    }
+    return { id: userId, preferredLanguage: language };
   }
 }
 

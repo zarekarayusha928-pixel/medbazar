@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Pill,
   ShieldAlert,
@@ -24,6 +25,7 @@ import { medicineService } from '@/services/api/medicineService';
 import { MOCK_INVENTORY, MOCK_BRANCHES, MOCK_PHARMACIES } from '@/services/api/mockData';
 
 export const MedicineDetailPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common']);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { addToCart, selectedBranch, setSelectedBranch } = useCart();
@@ -47,8 +49,8 @@ export const MedicineDetailPage: React.FC = () => {
     setActiveBranch(selectedBranch);
   }, [selectedBranch]);
 
-  if (loading) return <LoadingState message="Retrieving medicine monograph & pharmacy stock..." />;
-  if (!medicine) return <ErrorState message="Medicine product not found" onRetry={() => navigate('/customer/medicines')} />;
+  if (loading) return <LoadingState message={t('common:status.loading', 'Retrieving medicine monograph & pharmacy stock...')} />;
+  if (!medicine) return <ErrorState message={t('customer:marketplace.noMedicinesFound', 'Medicine product not found')} onRetry={() => navigate('/customer/medicines')} />;
 
   // Find all inventory items for this medicine across all registered branches
   const inventoriesForMedicine = MOCK_INVENTORY.filter(inv => inv.medicineId === medicine.id);
@@ -62,7 +64,11 @@ export const MedicineDetailPage: React.FC = () => {
 
   const handleAddToCart = () => {
     addToCart(medicine, qty, activeBranch, currentPrice);
-    showToast('Added to Cart', `${qty}x ${medicine.name} added from ${activeBranch.name.split('-')[1] || activeBranch.name}`, 'success');
+    showToast(
+      t('customer:marketplace.addedToCart', 'Added to Cart'),
+      `${qty}x ${medicine.name} (${activeBranch.name.split('-')[1] || activeBranch.name})`,
+      'success'
+    );
   };
 
   const handleSelectBranch = (branchId: string) => {
@@ -70,7 +76,7 @@ export const MedicineDetailPage: React.FC = () => {
     if (b) {
       setActiveBranch(b);
       setSelectedBranch(b);
-      showToast('Branch Switched', `Now dispensing from ${b.name}`, 'info');
+      showToast(t('customer:dashboard.branchPicker', 'Branch Switched'), `${b.name}`, 'info');
     }
   };
 
@@ -78,8 +84,8 @@ export const MedicineDetailPage: React.FC = () => {
     <div className="space-y-8">
       <Breadcrumbs
         items={[
-          { label: 'Home', href: '/customer' },
-          { label: 'Medicines', href: '/customer/medicines' },
+          { label: t('common:navigation.home', 'Home'), href: '/customer' },
+          { label: t('customer:marketplace.title', 'Medicines'), href: '/customer/medicines' },
           { label: medicine.name }
         ]}
       />
@@ -89,7 +95,7 @@ export const MedicineDetailPage: React.FC = () => {
         className="inline-flex items-center gap-1.5 text-xs font-semibold text-gray-500 hover:text-pine-800 transition-colors"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
-        <span>Back to pharmaceutical catalogue</span>
+        <span>{t('customer:medicineDetail.backToMarketplace', 'Back to pharmaceutical catalogue')}</span>
       </Link>
 
       {/* Main Two-Column Editorial Layout */}
@@ -102,7 +108,7 @@ export const MedicineDetailPage: React.FC = () => {
               <div className="space-y-2">
                 <div className="flex items-center gap-2">
                   <Badge variant={medicine.prescriptionRequired ? 'warning' : 'success'}>
-                    {medicine.prescriptionRequired ? 'Prescription (Rx) Required' : 'Over The Counter (OTC)'}
+                    {medicine.prescriptionRequired ? t('customer:marketplace.prescriptionRequiredBadge', 'Prescription (Rx) Required') : t('customer:marketplace.otcBadge', 'Over The Counter (OTC)')}
                   </Badge>
                   <span className="font-mono text-xs text-gray-500 uppercase tracking-wider">
                     {medicine.dosageForm} • {medicine.strength}
@@ -112,7 +118,7 @@ export const MedicineDetailPage: React.FC = () => {
                   {medicine.name}
                 </h1>
                 <p className="text-xs sm:text-sm text-gray-600">
-                  Active Salt / Composition: <span className="font-semibold text-gray-900">{medicine.genericName}</span>
+                  {t('customer:medicineDetail.composition', 'Active Salt / Composition')}: <span className="font-semibold text-gray-900">{medicine.genericName}</span>
                 </p>
               </div>
 
@@ -126,9 +132,9 @@ export const MedicineDetailPage: React.FC = () => {
               <div className="p-4 sm:p-5 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 flex items-start gap-3">
                 <ShieldAlert className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs leading-relaxed space-y-1">
-                  <p className="font-bold">Prescription Review Required Before Dispensing</p>
+                  <p className="font-bold">{t('customer:medicineDetail.warnings', 'Prescription Review Required Before Dispensing')}</p>
                   <p className="text-amber-800">
-                    This medication is governed by Schedule H drug regulations. You will be prompted to upload a valid doctor prescription at checkout. A registered pharmacist at your selected branch will verify the dosage before preparation.
+                    {t('customer:medicineDetail.prescriptionWarning', 'This medication is governed by Schedule H drug regulations. You will be prompted to upload a valid doctor prescription at checkout. A registered pharmacist at your selected branch will verify the dosage before preparation.')}
                   </p>
                 </div>
               </div>
@@ -136,9 +142,9 @@ export const MedicineDetailPage: React.FC = () => {
               <div className="p-4 rounded-lg bg-emerald-50/80 border border-emerald-200 text-emerald-900 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="text-xs leading-relaxed">
-                  <p className="font-bold">Over-The-Counter Medicine (OTC)</p>
+                  <p className="font-bold">{t('customer:marketplace.otcBadge', 'Over-The-Counter Medicine (OTC)')}</p>
                   <p className="text-emerald-800 mt-0.5">
-                    No doctor prescription is required. Genuine sealed pack dispensed directly from licensed store stock.
+                    {t('customer:checkout.noPrescriptionNeeded', 'No doctor prescription is required. Genuine sealed pack dispensed directly from licensed store stock.')}
                   </p>
                 </div>
               </div>
@@ -147,19 +153,19 @@ export const MedicineDetailPage: React.FC = () => {
             {/* Technical Specifications / Composition Breakdown */}
             <div className="border border-sand-300 rounded-lg overflow-hidden text-xs">
               <div className="bg-sand-100 px-4 py-2.5 font-bold text-gray-800 border-b border-sand-300 font-mono uppercase tracking-wider text-[11px]">
-                Technical & Composition Specifications
+                {t('customer:medicineDetail.composition', 'Technical & Composition Specifications')}
               </div>
               <div className="divide-y divide-sand-200 bg-white">
                 <div className="grid grid-cols-3 px-4 py-3">
-                  <span className="text-gray-500 font-medium">Composition</span>
+                  <span className="text-gray-500 font-medium">{t('customer:medicineDetail.composition', 'Composition')}</span>
                   <span className="col-span-2 font-semibold text-gray-900">{medicine.composition || medicine.genericName}</span>
                 </div>
                 <div className="grid grid-cols-3 px-4 py-3">
-                  <span className="text-gray-500 font-medium">Dosage Form</span>
+                  <span className="text-gray-500 font-medium">{t('customer:marketplace.dosageForm', 'Dosage Form')}</span>
                   <span className="col-span-2 font-semibold text-gray-900">{medicine.dosageForm}</span>
                 </div>
                 <div className="grid grid-cols-3 px-4 py-3">
-                  <span className="text-gray-500 font-medium">Strength</span>
+                  <span className="text-gray-500 font-medium">{t('customer:marketplace.strength', 'Strength')}</span>
                   <span className="col-span-2 font-semibold text-gray-900">{medicine.strength}</span>
                 </div>
                 <div className="grid grid-cols-3 px-4 py-3">
@@ -167,11 +173,11 @@ export const MedicineDetailPage: React.FC = () => {
                   <span className="col-span-2 font-semibold text-gray-900">{medicine.brand}</span>
                 </div>
                 <div className="grid grid-cols-3 px-4 py-3">
-                  <span className="text-gray-500 font-medium">Manufacturer</span>
+                  <span className="text-gray-500 font-medium">{t('customer:medicineDetail.manufacturer', 'Manufacturer')}</span>
                   <span className="col-span-2 font-semibold text-gray-900">{medicine.manufacturer}</span>
                 </div>
                 <div className="grid grid-cols-3 px-4 py-3">
-                  <span className="text-gray-500 font-medium">Category</span>
+                  <span className="text-gray-500 font-medium">{t('common:labels.category', 'Category')}</span>
                   <span className="col-span-2 font-semibold text-gray-900">{medicine.categoryName}</span>
                 </div>
                 <div className="grid grid-cols-3 px-4 py-3">
@@ -185,17 +191,17 @@ export const MedicineDetailPage: React.FC = () => {
           {/* Available Pharmacies / Clean Comparison List */}
           <div className="bg-white rounded-lg border border-sand-300 p-5 sm:p-8 space-y-4">
             <div>
-              <span className="font-mono text-xs uppercase tracking-wider text-pine-800 block">Branch Stock Comparison</span>
-              <h3 className="text-lg font-bold text-gray-900 mt-0.5">Available Participating Pharmacies</h3>
+              <span className="font-mono text-xs uppercase tracking-wider text-pine-800 block">{t('customer:dashboard.viewPharmacies', 'Branch Stock Comparison')}</span>
+              <h3 className="text-lg font-bold text-gray-900 mt-0.5">{t('customer:medicineDetail.availableAt', 'Available Participating Pharmacies')}</h3>
               <p className="text-xs text-gray-500">
-                Compare prices and real-time inventory at registered pharmacy locations stocking this item.
+                {t('customer:pharmacies.subtitle', 'Compare prices and real-time inventory at registered pharmacy locations stocking this item.')}
               </p>
             </div>
 
             <div className="border border-sand-300 rounded-lg overflow-hidden divide-y divide-sand-200">
               {inventoriesForMedicine.length === 0 ? (
                 <div className="p-4 text-xs text-gray-500 text-center">
-                  Currently out of stock at registered branches.
+                  {t('customer:medicineDetail.outOfStock', 'Currently out of stock at registered branches.')}
                 </div>
               ) : (
                 inventoriesForMedicine.map((inv) => {
@@ -213,7 +219,7 @@ export const MedicineDetailPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-gray-900">{inv.branchName}</span>
                           {isCurrent && (
-                            <Badge variant="brand" size="sm">Selected</Badge>
+                            <Badge variant="brand" size="sm">{t('common:status.active', 'Selected')}</Badge>
                           )}
                         </div>
                         <p className="text-gray-500 flex items-center gap-1 font-mono text-[11px]">
@@ -221,7 +227,7 @@ export const MedicineDetailPage: React.FC = () => {
                           <span>{branch?.city} • {branch?.address}</span>
                         </p>
                         <p className="text-emerald-700 font-semibold font-mono text-[11px]">
-                          ✓ {inv.quantity} units ready in store
+                          ✓ {inv.quantity} {t('customer:medicineDetail.inStock', 'units ready in store')}
                         </p>
                       </div>
 
@@ -237,7 +243,7 @@ export const MedicineDetailPage: React.FC = () => {
 
                         {isCurrent ? (
                           <span className="px-3 py-1.5 rounded-lg bg-pine-100 text-pine-800 font-semibold text-[11px] font-mono">
-                            Current Branch
+                            {t('customer:dashboard.branchPicker', 'Current Branch')}
                           </span>
                         ) : (
                           <button
@@ -245,7 +251,7 @@ export const MedicineDetailPage: React.FC = () => {
                             onClick={() => handleSelectBranch(inv.branchId)}
                             className="px-3 py-1.5 rounded-lg border border-sand-300 hover:border-pine-700 text-gray-700 hover:text-pine-800 text-[11px] font-semibold transition-colors"
                           >
-                            Switch to this branch
+                            {t('common:actions.switch', 'Switch to this branch')}
                           </button>
                         )}
                       </div>
@@ -261,7 +267,7 @@ export const MedicineDetailPage: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-white rounded-lg border border-sand-300 p-5 sm:p-6 space-y-6 lg:sticky lg:top-24 shadow-sm">
             <div>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-gray-400 block">Dispensing Price</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-gray-400 block">{t('customer:medicineDetail.price', 'Dispensing Price')}</span>
               <div className="flex items-baseline gap-2 mt-1">
                 <span className="text-3xl font-extrabold text-gray-900 font-sans">
                   ₹{currentPrice.toFixed(2)}
@@ -271,29 +277,29 @@ export const MedicineDetailPage: React.FC = () => {
                 </span>
               </div>
               <span className="font-mono text-[11px] text-emerald-700 font-medium block mt-1">
-                Inclusive of all taxes & verified batch tracking
+                {t('pharmacy:pos.taxGst', 'Inclusive of all taxes & verified batch tracking')}
               </span>
             </div>
 
             {/* Selected Branch Fulfillment Box */}
             <div className="p-3.5 rounded-lg bg-sand-100 border border-sand-300 text-xs space-y-2">
               <div className="flex items-center justify-between font-mono text-[11px]">
-                <span className="text-gray-500 uppercase">Dispensing Branch:</span>
+                <span className="text-gray-500 uppercase">{t('customer:dashboard.branchPicker', 'Dispensing Branch')}:</span>
                 <span className="text-emerald-700 font-bold">
-                  {inStock ? 'Available Now' : 'Out of Stock'}
+                  {inStock ? t('customer:medicineDetail.inStock', 'Available Now') : t('customer:medicineDetail.outOfStock', 'Out of Stock')}
                 </span>
               </div>
               <p className="font-bold text-gray-900">{activeBranch.name}</p>
               <p className="text-gray-500 font-mono text-[11px]">{activeBranch.address}, {activeBranch.city}</p>
               <div className="pt-1 flex items-center gap-1.5 text-gray-500 text-[11px]">
                 <Clock className="w-3.5 h-3.5 text-gray-400" />
-                <span>Operating hours: {activeBranch.operatingHours || '08:00 AM - 11:00 PM'}</span>
+                <span>{t('customer:pharmacies.operatingHours', 'Operating hours')}: {activeBranch.operatingHours || '08:00 AM - 11:00 PM'}</span>
               </div>
             </div>
 
             {/* Quantity Selector */}
             <div className="space-y-2">
-              <label className="block text-xs font-semibold text-gray-700">Select Quantity:</label>
+              <label className="block text-xs font-semibold text-gray-700">{t('customer:medicineDetail.quantity', 'Select Quantity')}:</label>
               <div className="flex items-center border border-sand-300 rounded-lg bg-white p-1 w-full justify-between">
                 <button
                   type="button"
@@ -323,7 +329,7 @@ export const MedicineDetailPage: React.FC = () => {
                 disabled={!inStock}
                 className="w-full bg-pine-700 hover:bg-pine-800 disabled:bg-sand-200 disabled:text-gray-400 text-white font-semibold text-sm py-3 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                <span>ADD TO CART</span>
+                <span>{t('customer:medicineDetail.addToCart', 'ADD TO CART')}</span>
                 <span className="font-mono text-xs opacity-80">(₹{(currentPrice * qty).toFixed(2)})</span>
               </button>
 
@@ -331,7 +337,7 @@ export const MedicineDetailPage: React.FC = () => {
                 to="/customer/pharmacies"
                 className="w-full block text-center border border-sand-300 hover:border-sand-400 hover:bg-sand-50 text-gray-700 font-semibold text-xs py-2.5 px-4 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               >
-                VIEW PHARMACY DETAILS
+                {t('customer:dashboard.viewPharmacies', 'VIEW PHARMACY DETAILS')}
               </Link>
             </div>
 
@@ -339,15 +345,15 @@ export const MedicineDetailPage: React.FC = () => {
             <div className="pt-4 border-t border-sand-200 text-[11px] text-gray-500 space-y-2 font-sans">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-pine-700 shrink-0" />
-                <span>Original manufacturer tamper-proof seal</span>
+                <span>{t('customer:dashboard.genuineBadge', 'Original manufacturer tamper-proof seal')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-pine-700 shrink-0" />
-                <span>Stored in regulated temperature conditions</span>
+                <span>{t('customer:dashboard.fastBadge', 'Stored in regulated temperature conditions')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-pine-700 shrink-0" />
-                <span>Complies with Central & State Drug Rules</span>
+                <span>{t('customer:dashboard.pharmacistBadge', 'Complies with Central & State Drug Rules')}</span>
               </div>
             </div>
           </div>

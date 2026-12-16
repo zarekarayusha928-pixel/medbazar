@@ -19,11 +19,13 @@ import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/api/adminService';
 import { MOCK_CATEGORIES } from '@/services/api/mockData';
 import { Medicine } from '@/types';
 
 export const AdminMedicinesPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'customer']);
   const { showToast } = useToast();
 
   const [medicines, setMedicines] = useState<Medicine[]>([]);
@@ -160,9 +162,9 @@ export const AdminMedicinesPage: React.FC = () => {
               MASTER REPOSITORY
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">Global Medicine Catalogue</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:medicines.title', 'Global Medicine Catalogue')}</h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Centralized dictionary of pharmaceutical formulations, salt compositions, and regulatory Rx requirements
+            {t('admin:medicines.subtitle', 'Centralized dictionary of pharmaceutical formulations, salt compositions, and regulatory Rx requirements')}
           </p>
         </div>
 
@@ -174,14 +176,14 @@ export const AdminMedicinesPage: React.FC = () => {
             isLoading={loading}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
-            Refresh
+            {t('admin:overview.refresh', 'Refresh')}
           </Button>
           <Button
             size="sm"
             onClick={() => setAddModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" />}
           >
-            Add Global Medicine
+            {t('admin:medicines.addMedicine', 'Add Global Medicine')}
           </Button>
         </div>
       </div>
@@ -190,7 +192,7 @@ export const AdminMedicinesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
         <div className="w-full sm:w-72">
           <SearchInput
-            placeholder="Search brand, generic, salt..."
+            placeholder={t('admin:medicines.search', 'Search brand, generic, salt...')}
             value={searchQuery}
             onChange={(val) => {
               setSearchQuery(val);
@@ -202,7 +204,7 @@ export const AdminMedicinesPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Category:</span>
+            <span className="text-xs text-gray-500 font-medium">{t('admin:medicines.category', 'Category')}:</span>
             <select
               value={selectedCategory}
               onChange={(e) => {
@@ -212,7 +214,7 @@ export const AdminMedicinesPage: React.FC = () => {
               aria-label="Filter catalogue by category"
               className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
-              <option value="ALL">All Categories</option>
+              <option value="ALL">{t('common:labels.all', 'All Categories')}</option>
               {MOCK_CATEGORIES.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}

@@ -1,24 +1,27 @@
 # Med Bazar — Implementation Progress Tracker
 
-**Current Date & Status:** October 20, 2026 | **Phase 10H: REPORTS, SECURITY AUDIT AND DEPLOYMENT PREPARATION** Completed (All Phases 10A–10H Completed)  
+**Current Date & Status:** December 9, 2026 | **Phase 19 COMPLETED & FULLY VERIFIED** (Phases 1-19 COMPLETED, Phase 20 Pending Approval)  
 **Repository Branch:** `main`  
-**Build Status:** Passing (`tsc && vite build` — 0 errors)  
-**Lint Status:** Passing (`tsc --noEmit` — 0 errors)  
-**Backend Build:** Passing (`tsc -p backend/tsconfig.json` — 0 errors)  
-**Backend Test Suite:** 137/137 Tests Passing across 39 suites (`npm run test:all` — 0 errors)
+**Build Status:** Passing (`npm run build` / `tsc && vite build` — 0 errors, 1711 modules, built in 13.14s)  
+**Frontend Lint/Typecheck:** Passing (`npm run lint` / `tsc --noEmit` — 0 errors)  
+**Backend Build:** Passing (`npm run server:build` / `tsc -p backend/tsconfig.json` — 0 errors)  
+**Backend Test Suite:** **255/255 Tests Passing** across 88 test suites (`npm run test:backend` / `npm run test:all` — 0 errors, including 6/6 Phase 19 tests across 4 suites)  
+**Multilingual Key Parity:** **100% Match** across 7 namespaces (666 keys/language, **1,998 total keys** across English, Hindi, and Marathi)
 
 ---
 
 ## Executive Summary
 
-Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform designed to connect retail chemists, patients, and platform superadministrators. The system enforces strict single-branch inventory synchronization between offline physical counter POS sales and online customer checkout orders.
+Med Bazar is a comprehensive healthcare marketplace and multi-tenant retail pharmacy operations platform. It bridges patients, licensed retail chemists, delivery riders, and platform superadministrators. 
+
+The system strictly enforces **single-branch inventory synchronization** between offline physical counter POS sales and online customer checkout orders, backed by Grok AI conversational intelligence, Schedule H/H1 medical safety gatekeeping, and native trilingual localization (**English**, **Devanagari Hindi**, and **Devanagari Marathi**).
 
 ---
 
-## Roadmap & Phase Status
+## Roadmap & Phase Status Summary
 
 | Phase | Description | Status | Scope |
-|---|---|---|---|
+| :--- | :--- | :--- | :--- |
 | **Phase 1** | Foundation, Design System, Layouts & Routing | **COMPLETED** | Frontend UI & Shell |
 | **Phase 2** | Multi-Tenancy Architecture, Schemas & Core Data Models | **COMPLETED** | Domain Models & Mock Stores |
 | **Phase 3** | Single-Branch Inventory & Batch Management | **COMPLETED** | Inventory Management Module |
@@ -28,21 +31,31 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 | **Phase 7** | Delivery Dispatch & Status Tracking | **COMPLETED** | Rider Logistics Module |
 | **Phase 8** | Business Management, Staff, Purchases & Reports | **COMPLETED** | Retail Operations Modules |
 | **Phase 9** | Frontend API Integration Foundation | **COMPLETED** | Client, APIs, Mock Switch & Envs |
-| **Phase 10A**| Med Bazar Full-Stack Project Audit | **COMPLETED** | Complete Repo Audit & Tech Plan |
-| **Phase 10B**| PostgreSQL Database & Prisma Schema | **COMPLETED** | Schema, Migrations, Seeds & Models |
-| **Phase 10C**| Node.js, Express & Authentication Foundation | **COMPLETED** | REST API, RBAC, Multi-Tenant Auth |
-| **Phase 10D**| Catalog & Multi-Pharmacy Inventory APIs | **COMPLETED** | Global Catalog & Branch Stock |
-| **Phase 10E**| Real-Time POS Counter & Stock Deduction APIs | **COMPLETED** | Counter Sales, Receipts & Ledger |
-| **Phase 10F**| Online Customer Checkout & Order Queue APIs | **COMPLETED** | Prescriptions & Dispensary Queue |
-| **Phase 10G**| Prescription, Payment, Delivery & Notifications | **COMPLETED** | Rx Security, Pay Gateways & Logistics |
-| **Phase 10H**| Reports, Security Audit & Deployment Preparation | **COMPLETED** | Reports, Isolation Tests, E2E & Prod Setup |
+| **Phase 10A** | Med Bazar Full-Stack Project Audit | **COMPLETED** | Complete Repo Audit & Tech Plan |
+| **Phase 10B** | PostgreSQL Database & Prisma Schema | **COMPLETED** | Schema, Migrations, Seeds & Models |
+| **Phase 10C** | Node.js, Express & Authentication Foundation | **COMPLETED** | REST API, RBAC, Multi-Tenant Auth |
+| **Phase 10D** | Catalog & Multi-Pharmacy Inventory APIs | **COMPLETED** | Global Catalog & Branch Stock |
+| **Phase 10E** | Real-Time POS Counter & Stock Deduction APIs | **COMPLETED** | Counter Sales, Receipts & Ledger |
+| **Phase 10F** | Online Customer Checkout & Order Queue APIs | **COMPLETED** | Prescriptions & Dispensary Queue |
+| **Phase 10G** | Prescription, Payment, Delivery & Notifications | **COMPLETED** | Rx Security, Pay Gateways & Logistics |
+| **Phase 10H** | Reports, Security Audit & Deployment Preparation | **COMPLETED** | Reports, Isolation Tests, E2E & Prod Setup |
+| **Phase 11** | Complete Multilingual System (Hindi, Marathi, English) | **COMPLETED** | Native i18n, Dual Persistence, 100% Key Parity |
+| **Phase 12** | Advanced AI Multilingual Chatbot for Med Bazar | **COMPLETED** | AI Intelligence, Grok API, In-Chat Language Switch, Telemetry & Safety |
+| **Phase 13** | Smart Medicine Search | **COMPLETED** | Multi-attribute, typo-tolerant, multilingual search with branch inventory & substitutes |
+| **Phase 14** | WhatsApp & SMS Notifications | **COMPLETED** | Multi-channel engine, Meta WhatsApp Cloud API, SMS gateway, user preferences & queue |
+| **Phase 15** | AI Inventory Prediction | **COMPLETED** | Demand forecasting, seasonal trends, smart reorder approval workflow, multi-branch intelligence |
+| **Phase 16** | Pharmacy Verification & Compliance | **COMPLETED** | Onboarding workflow, configurable document requirements, secure storage, admin review & access gatekeeping |
+| **Phase 17** | Advanced Analytics & BI Dashboard | **COMPLETED** | Server-side financial analytics, multi-period & branch filters, interactive SVG charts, COGS-only profit transparency, CSV/JSON/PDF export, tenant/role RBAC |
+| **Phase 18** | Smart Delivery Management | **COMPLETED** | Ready-for-delivery queue, assignment/reassignment, 7-status delivery workflow, SLA delay tracking, honest route optimization & zone grouping, secure POD records |
+| **Phase 19** | Loyalty & Rewards Program | **COMPLETED** | OTC-only reward rules, FIFO expiry ledger, coupons, campaigns, referrals, first-order offers, cancellation/refund reversals & admin controls |
+| **Phase 20** | Final System Testing & Deployment Hardening | **PENDING** | Load testing, end-to-end security penetration testing, production sign-off |
 
 ---
 
-## Detailed Breakdown by Phase
+## Detailed Execution Breakdown by Phase
 
 ### Phase 1 — Foundation, Layouts & Authentication
-- [x] **Design System:** High-density Tailwind design system featuring accessible typography, healthcare brand palettes, and consistent component variants.
+- [x] **Design System:** High-density Tailwind CSS system featuring accessible typography, healthcare brand palettes, and consistent component variants.
 - [x] **Core Reusable UI Components:**
   - `Button`, `Input`, `PasswordInput`, `SearchInput`, `Select`, `Card`, `Badge`, `Modal`, `ConfirmationDialog`, `Table`, `Tabs`, `Pagination`, `Breadcrumbs`, `Toast`.
   - Standardized state indicators: `LoadingState`, `ErrorState`, `EmptyState`.
@@ -58,7 +71,7 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 
 ---
 
-### Phase 2 — Multi-Tenancy & Core Domain Models
+### Phase 2 — Multi-Tenancy Architecture & Core Domain Models
 - [x] **Data Structure:**
   - Multi-tenant hierarchy: `Platform` -> `Organization (Pharmacy)` -> `Branches` -> `Inventory & Staff`.
   - Single inventory per physical branch strictly isolates stock between outlets.
@@ -67,7 +80,7 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 
 ---
 
-### Phase 3 — Inventory & Batch Management
+### Phase 3 — Single-Branch Inventory & Batch Management
 - [x] **Pharmacy Inventory Screen (`PharmacyInventoryPage.tsx`):**
   - Branch stock overview with stock indicators (`IN_STOCK`, `LOW_STOCK`, `OUT_OF_STOCK`).
   - Real-time stock search and dosage filtering.
@@ -77,7 +90,7 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 
 ---
 
-### Phase 4 — Point of Sale (POS) Counter Terminal
+### Phase 4 — Point of Sale (POS) Counter Operations
 - [x] **POS Terminal (`PharmacyPosPage.tsx`):**
   - High-speed medicine lookup via name, generic compound, or barcode.
   - Cart calculation with line-item quantity controls and discount management.
@@ -88,7 +101,7 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 
 ---
 
-### Phase 5 — Customer Marketplace & Online Ordering
+### Phase 5 — Online Customer Ordering & Prescription Upload
 - [x] **Customer Marketplace Modules:**
   - `CustomerDashboardPage`: Categories grid, search banner, featured OTC/Rx medicines, and quick branch selector.
   - `MedicineCatalogPage`: Advanced filters (category, dosage form, brand, Rx required).
@@ -102,7 +115,7 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 
 ---
 
-### Phase 6 — Dispensary Order Processing
+### Phase 6 — Pharmacy Order Queue & Prescription Review
 - [x] **Order Fulfillment Operations (`PharmacyOrdersPage.tsx` & `PharmacyPrescriptionsPage.tsx`):**
   - Live order workflow: `PENDING` -> `PRESCRIPTION_REVIEW` -> `CONFIRMED` -> `PREPARING` -> `READY` -> `OUT_FOR_DELIVERY` -> `DELIVERED`.
   - Pharmacist digital Rx verification console: Approve, Request Info, or Reject with legal reason.
@@ -126,97 +139,24 @@ Med Bazar is a comprehensive multi-tenant healthcare & retail pharmacy platform 
 
 ---
 
-### Phase 9 — Frontend API Integration Foundation (JUST COMPLETED)
+### Phase 9 — Frontend API Integration Foundation
 - [x] **Centralized HTTP Client (`src/services/api/client.ts`):**
   - Centralized `HttpClient` with support for `get`, `post`, `put`, `patch`, and `delete`.
   - Global Bearer token authentication header injection.
-  - Global error interception:
-    - `401 Unauthorized` (dispatches `medbazar:unauthorized` to flush auth state).
-    - `403 Forbidden` (action permission errors).
-    - `400 / 422 Validation Errors` (field-level validation mapping).
-    - `500+ Server Errors`.
-    - `Network / Offline Errors` (connection drop detection).
+  - Global error interception: `401 Unauthorized`, `403 Forbidden`, `400/422 Validation Errors`, `500+ Server Errors`, Network drops.
 - [x] **Decoupled API Modules (`src/services/api/`):**
   - `authApi.ts`, `medicineApi.ts`, `pharmacyApi.ts`, `inventoryApi.ts`, `orderApi.ts`, `prescriptionApi.ts`, `posApi.ts`, `deliveryApi.ts`, `reportApi.ts`, `userApi.ts`.
 - [x] **Frontend State Separation Strategy:**
-  - **Server State:** Handled via `useApiQuery` and `useApiMutation` (`src/hooks/useApi.ts`).
-  - **Authentication State:** Centralized in `AuthContext` (`src/context/AuthContext.tsx`).
-  - **UI State:** Preserved in `CartContext` and local component states.
+  - Server State: `useApiQuery` and `useApiMutation` (`src/hooks/useApi.ts`).
+  - Authentication State: `AuthContext` (`src/context/AuthContext.tsx`).
+  - UI State: `CartContext` and local component states.
 - [x] **Clean Mock Switch (`MOCK MODE` vs `REAL API MODE`):**
   - Zero scattered fake data across pages.
-  - Clean `isMockMode()` and `setMockMode()` controls.
-  - Interactive UI toggle component `MockModeToggle.tsx` embedded in all portal layouts and the platform launchpad.
-- [x] **Environment Configuration:**
-  - Prepared `.env` and `.env.example` with `VITE_API_URL` and `VITE_USE_MOCK`.
-  - Added TypeScript declarations in `src/vite-env.d.ts`.
-- [x] **Verification:**
-  - Build verified: `npm run build` completed successfully.
-  - Lint verified: `npm run lint` completed with 0 errors.
+  - Controlled by `isMockMode()` and `setMockMode()` with live UI toggle `MockModeToggle.tsx`.
 
 ---
 
-## File Architecture Overview
-
-```
-medbazar-new/
-├── .env                              # Environment configuration (VITE_API_URL, VITE_USE_MOCK)
-├── .env.example                      # Template environment variables
-├── package.json
-├── tsconfig.json
-├── vite.config.ts
-├── src/
-│   ├── vite-env.d.ts                 # TypeScript environment types
-│   ├── index.css                     # Global styles & Tailwind directives
-│   ├── App.tsx                       # Top-level router with portal definitions
-│   ├── main.tsx                      # App entry point
-│   ├── components/
-│   │   └── ui/                       # Design system components
-│   │       ├── Button.tsx
-│   │       ├── Input.tsx
-│   │       ├── Modal.tsx
-│   │       ├── Table.tsx
-│   │       ├── LoadingState.tsx      # Standard Loading indicator
-│   │       ├── ErrorState.tsx        # Standard Error banner & retry action
-│   │       ├── EmptyState.tsx        # Standard Empty state presentation
-│   │       ├── MockModeToggle.tsx    # Live Mock vs Real API switcher
-│   │       └── ...
-│   ├── context/
-│   │   ├── AuthContext.tsx           # Authentication state & role switching
-│   │   └── CartContext.tsx           # Customer cart UI state
-│   ├── hooks/
-│   │   └── useApi.ts                 # Server state hooks (useApiQuery, useApiMutation)
-│   ├── layouts/
-│   │   ├── CustomerLayout.tsx        # Marketplace customer shell
-│   │   ├── PharmacyDashboardLayout.tsx # Chemist dispensary & POS shell
-│   │   └── AdminLayout.tsx           # Platform Superadmin shell
-│   ├── pages/
-│   │   ├── PortalLauncherPage.tsx    # Multi-portal landing page
-│   │   ├── auth/                     # Authentication screens
-│   │   ├── customer/                 # Customer portal screens (10 pages)
-│   │   ├── pharmacy/                 # Dispensary & POS screens (11 pages)
-│   │   └── admin/                    # Platform administration screens (8 pages)
-│   ├── services/
-│   │   └── api/                      # Centralized API layer
-│   │       ├── client.ts             # Central HTTP client & ApiError
-│   │       ├── authApi.ts
-│   │       ├── medicineApi.ts
-│   │       ├── pharmacyApi.ts
-│   │       ├── inventoryApi.ts
-│   │       ├── orderApi.ts
-│   │       ├── prescriptionApi.ts
-│   │       ├── posApi.ts
-│   │       ├── deliveryApi.ts
-│   │       ├── reportApi.ts
-│   │       ├── userApi.ts
-│   │       ├── mockData.ts           # Centralized seed data for mock mode
-│   │       └── index.ts              # Unified exports & facades
-│   └── types/
-│       └── index.ts                  # Shared domain TypeScript interfaces
-```
-
----
-
-### Phase 10A — Project Audit
+### Phase 10A — Full-Stack Project Audit
 - [x] Full audit of frontend architecture (Phases 1-9), mock services, and dependencies.
 - [x] Verified zero breaking modifications required to existing React frontend.
 - [x] Established backend roadmap: 10B (DB/Prisma) through 10H (Verification).
@@ -224,7 +164,7 @@ medbazar-new/
 ---
 
 ### Phase 10B — PostgreSQL Database & Prisma Schema
-- [x] **Prisma Configuration:** `prisma/schema.prisma` configured with PostgreSQL datasource and pinned to Prisma `5.22.0`.
+- [x] **Prisma Configuration:** PostgreSQL datasource pinned to Prisma `5.22.0`.
 - [x] **22 Domain Models:** `User`, `Organization`, `Branch`, `OrganizationMember`, `Category`, `Medicine`, `Inventory`, `InventoryBatch`, `StockMovement`, `CustomerProfile`, `Supplier`, `PurchaseOrder`, `PurchaseOrderItem`, `Order`, `OrderItem`, `Prescription`, `POSSale`, `POSSaleItem`, `Payment`, `Delivery`, `Notification`, `AuditLog`.
 - [x] **Relational Schema Constraints & Migrations:**
   - Foreign key constraints, unique indexes, and versioned migration SQL (`20261019010000_init_medbazar_models/migration.sql`).
@@ -234,13 +174,12 @@ medbazar-new/
 
 ---
 
-### Phase 10C — Node.js, Express & Authentication Foundation (JUST COMPLETED)
+### Phase 10C — Node.js, Express & Authentication Foundation
 - [x] **Backend Infrastructure (`backend/`):**
   - Modern ES module backend with TypeScript configuration (`backend/tsconfig.json`).
   - Strict Zod-validated environment config (`backend/src/config/env.ts`).
   - Standardized JSON envelope utility (`backend/src/utils/apiResponse.ts`).
   - Comprehensive error normalization (`backend/src/utils/apiError.ts` and `errorHandler.ts`).
-  - Safe, credentials-redacting logger (`backend/src/utils/logger.ts`).
 - [x] **Authentication & Cryptography:**
   - Bcrypt password hashing (`backend/src/utils/password.ts`).
   - JWT token generation, verification, and revocation blacklist (`backend/src/utils/jwt.ts`).
@@ -254,14 +193,251 @@ medbazar-new/
   - Health check: `GET /api/v1/health`.
   - Authentication: `POST /login`, `POST /register`, `GET /me`, `POST /logout`, `POST /forgot-password`, `POST /reset-password`.
   - User management: `GET /users`, `GET /users/staff`, `GET /users/:id`, `POST /users`, `PUT /users/:id/role`, `PUT /users/:id/status`.
-  - Organization management: `GET /organizations` (and `/pharmacies`), `GET /organizations/:id`, `POST /organizations`, `PUT /organizations/:id`, `GET /organizations/:id/activities`.
-  - Branch management: `GET /branches`, `GET /branches/:id`, `POST /branches`, `PATCH /branches/:id/status`, `PUT /branches/:id/status`.
+  - Organization management: `GET /organizations`, `GET /organizations/:id`, `POST /organizations`, `PUT /organizations/:id`.
+  - Branch management: `GET /branches`, `GET /branches/:id`, `POST /branches`, `PATCH /branches/:id/status`.
 - [x] **Automated Test Suite (`backend/tests/phase10c.test.ts`):**
-  - 19 automated tests across 8 suites covering health check, bcrypt hashing, JWT revocation, missing/invalid/expired tokens, input validation, role restrictions, multi-tenant boundaries, and customer ownership.
-  - All 19 tests pass: `npm run test:backend`.
-- [x] **Build Verification:**
-  - Backend compile: `npm run server:build` (0 errors).
-  - Frontend compile: `npm run build` (0 errors).
+  - 19 automated tests passing across 8 suites.
+
+---
+
+### Phase 10D — Pharmacy Management & Inventory APIs
+- [x] **Global Medicine Catalog & Categories (`/api/v1/medicines`):**
+  - List medicines (`GET /api/v1/medicines` with search query, category, rx, brand, dosage form, status filters).
+  - Medicine details (`GET /api/v1/medicines/:id` with category relation).
+  - Create medicine (`POST /api/v1/medicines` restricted to PLATFORM_ADMIN and PHARMACY_OWNER).
+  - Update medicine (`PUT /api/v1/medicines/:id`).
+  - Categories (`GET`, `POST /api/v1/medicines/categories`).
+- [x] **Branch Management & Tenant Isolation (`/api/v1/branches`):**
+  - List authorized branches (`GET /api/v1/branches?organizationId=...`).
+  - Create branch (`POST /api/v1/branches` with `requireOrganizationAccess`).
+  - Update branch (`PUT /api/v1/branches/:id` and `PATCH /api/v1/branches/:id/status`).
+- [x] **Single-Branch Inventory & Batch Operations (`/api/v1/inventory`):**
+  - List branch inventory with stock status (`GET /api/v1/inventory?branchId=...`).
+  - Low-stock filter (`GET /api/v1/inventory?lowStock=true`).
+  - Expiry alert filter (`GET /api/v1/inventory?expiringSoon=true`).
+  - Stock adjustment (`POST /api/v1/inventory/:id/adjust` recalculating status and generating `ADJUSTMENT` `StockMovement`).
+  - Batch ingestion (`POST /api/v1/inventory/:id/batches` incrementing quantity and generating `PURCHASE` movement).
+- [x] **Atomic Inter-Branch Stock Transfers (`POST /api/v1/inventory/transfer`):**
+  - Executed inside a single atomic transaction.
+  - Automatically creates paired `TRANSFER_OUT` and `TRANSFER_IN` movements.
+- [x] **Suppliers & Procurement Orders (`/api/v1/suppliers` & `/api/v1/purchases`):**
+  - Manage pharmaceutical distributors (`GET`, `POST`, `PUT /api/v1/suppliers`).
+  - Create purchase orders with batch tracking (`POST /api/v1/purchases`).
+  - Ingest purchase into inventory (`POST /api/v1/purchases/:id/receive` with idempotency guard).
+- [x] **Automated Test Suite (`backend/tests/phase10d.test.ts`):**
+  - 30 tests passing across 7 suites.
+
+---
+
+### Phase 10E — Real-Time POS Counter & Stock Deduction APIs
+- [x] **Server-Authoritative POS Checkout Endpoints:**
+  - `POST /api/v1/pos/sales`: Completes counter sale with atomic stock deduction and ledger logging.
+  - `GET /api/v1/pos/sales`: Retrieves sales history filtered by organization and branch.
+  - `GET /api/v1/pos/sales/:id`: Retrieves full receipt details by POS sale ID or receipt number.
+- [x] **Server-Authoritative Pricing & Discount Limits:**
+  - Client prices never trusted; unit prices fetched strictly from backend `Inventory`.
+  - Discounts capped at 50% maximum; historical prices snapshotted in `POSSaleItem`.
+- [x] **Payment Verification:**
+  - Cash receipts tracked.
+  - External tenders (`CARD`, `UPI`) require valid authorization code (`paymentRef` min 4 chars).
+- [x] **Strict Inventory Deductions & Audit Ledger:**
+  - Atomically decrements branch stock and deducts batches via FIFO.
+  - Automatically records `OFFLINE_SALE` in `StockMovement` with signed negative quantity.
+- [x] **Concurrency & Idempotency Safeguards:**
+  - Sliding window debouncing (2s) rejects rapid double-clicks with HTTP 409 Conflict.
+  - Client `idempotencyKey` returns cached receipts without double-deduction.
+- [x] **Automated Test Suite (`backend/tests/phase10e.test.ts`):**
+  - 22 tests passing across 5 suites.
+
+---
+
+### Phase 10F — Online Customer Checkout & Order Queue APIs
+- [x] **Customer Marketplace & Discovery APIs:**
+  - `GET /api/v1/pharmacies`, `GET /api/v1/branches`, `GET /api/v1/inventory?branchId=...`.
+- [x] **Prescription Upload & Pharmacist Review Workflow:**
+  - `POST /api/v1/prescriptions`, `GET /api/v1/prescriptions`, `GET /api/v1/prescriptions/:id`.
+  - `PATCH /api/v1/prescriptions/:id/status`: Pharmacist review (`APPROVED`, `REJECTED`, `NEEDS_INFORMATION`). Approving advances linked orders to `CONFIRMED`.
+- [x] **Server-Authoritative Online Checkout (`POST /api/v1/orders`):**
+  - Enforces prescription attachment for Schedule H medications.
+  - Unit prices fetched strictly from branch `Inventory`.
+  - Atomically decrements branch inventory and records `ONLINE_SALE` `StockMovement`.
+  - Prevents overselling against simultaneous counter POS sales and online checkouts.
+  - Debounces duplicate clicks (2s) with `409 Conflict` and supports `idempotencyKey`.
+- [x] **Controlled Order Status Finite State Machine:**
+  - `PENDING` -> `PRESCRIPTION_REVIEW` -> `CONFIRMED` -> `PREPARING` -> `READY` -> `OUT_FOR_DELIVERY` -> `DELIVERED`.
+  - Order cancellation (`POST /api/v1/orders/:id/cancel`) restores inventory with `RETURN` movement.
+- [x] **Automated Test Suite (`backend/tests/phase10f.test.ts`):**
+  - 24 tests passing across 6 suites.
+
+---
+
+### Phase 10G — Prescription, Payment, Delivery & Notifications
+- [x] **Secure Prescription Handling & Private Storage:**
+  - Stored in private directory (`storage/secure_prescriptions/`) and never served publicly.
+  - Access strictly authorized to patient owner, dispensing pharmacy staff, or admins (`403 Forbidden` for others).
+- [x] **Server-Side Payments & Webhook Deduplication:**
+  - `PaymentService` abstraction decoupling `PaymentStatus` from `OrderStatus`.
+  - Cash and COD collection verification restricted to dispensary and delivery staff.
+  - Provider Webhook Processing (`POST /api/v1/payments/webhook/:gateway`) with signature verification and event deduplication.
+- [x] **Logistics & Delivery Assignment:**
+  - `POST /api/v1/deliveries`: Pharmacy staff dispatches delivery orders to couriers/riders.
+  - State machine: `ASSIGNED` -> `OUT_FOR_DELIVERY` -> `DELIVERED` or `FAILED`.
+  - Synchronizes parent `Order.status` and logs completion time.
+- [x] **In-App Notifications & Channel Scoping:**
+  - `NotificationService`: In-app notification engine with read tracking.
+- [x] **Customer Reorder Endpoint:**
+  - `POST /api/v1/orders/:id/reorder`: Enforces ownership, checks live branch stock, re-validates Rx, and reserves inventory.
+- [x] **Automated Test Suite (`backend/tests/phase10g.test.ts`):**
+  - 25 tests passing across 5 suites.
+
+---
+
+### Phase 10H — Reports, Security Audit & Deployment Preparation
+- [x] **PostgreSQL Reports & Ledger Metrics (`report.service.ts`):**
+  - Multi-period aggregations: `today`, `week`, `month`, `30d`, `90d`, `ytd`.
+  - Full metrics: Gross sales, online vs offline split, order statuses, top medicines, expiring batches (<90 days), low stock alerts.
+  - Export endpoint (`GET /api/v1/reports/export`) supporting CSV and JSON formats.
+- [x] **Multi-Tenant Security & IDOR Proofs:**
+  - Verified cross-tenant organization isolation (`403 Forbidden`).
+  - Verified customer privacy isolation and IDOR resistance.
+  - Privilege escalation defense blocking cashier access to sensitive admin controls.
+- [x] **Single-Branch Inventory Integrity Under Load:**
+  - Offline POS sales and online checkouts share identical branch inventory.
+  - Verified concurrency protections and double-click debouncing under race conditions.
+- [x] **End-to-End Workflow Verification:**
+  - Automated online customer flow: Search -> Cart -> Rx -> Checkout -> Fulfill -> Dispatch -> Deliver.
+  - Automated counter store flow: POS item lookup -> Sale -> Receipt -> Stock deduction -> Ledger update.
+- [x] **Deployment Preparation:**
+  - Comprehensive `DEPLOYMENT.md` guide covering NGINX SSL, PM2 clustering, PostgreSQL provisioning, automated backups, and private Rx document security.
+- [x] **Automated Test Suite (`backend/tests/phase10h.test.ts`):**
+  - 17 tests passing across 5 suites.
+
+---
+
+### Phase 11 — Complete Multilingual System & AI Pharmacy Assistant
+- [x] **Complete Multilingual System (English, Hindi, Marathi):**
+  - Configured `i18next` & `react-i18next` centralized translation engine with safe English fallback (`fallbackLng: 'en'`).
+  - Organized translations across 7 separate namespaces: `admin.json`, `auth.json`, `chatbot.json`, `common.json`, `customer.json`, `landing.json`, `pharmacy.json`.
+  - **100% Translation Key Parity:** Exactly 656 keys per language (**1,968 total keys**) verified across English, Hindi, and Marathi with 0 missing keys.
+- [x] **Language Selector & Dual-Tier Persistence:**
+  - Reusable `LanguageSelector` dropdown component with native scripts integrated into all layouts:
+    - Customer portal navbar & mobile drawer (`CustomerLayout.tsx`).
+    - Pharmacy operations topbar & mobile header (`PharmacyDashboardLayout.tsx`).
+    - Admin platform control console (`AdminLayout.tsx`).
+    - Multi-portal launchpad (`PortalLauncherPage.tsx`).
+    - Authentication modal (`AuthModal.tsx`).
+  - **Guest Persistence:** Saved in browser `localStorage['medbazar_lang']` surviving navigation and page refreshes.
+  - **User Database Persistence:** Saved in database via `PATCH /api/v1/users/me/language` (`user.preferredLanguage`).
+  - **Session Restoration:** Synchronized upon login and token restore in `AuthContext.tsx`.
+- [x] **Full Website Internationalization (`useTranslation`):**
+  - **Auth:** `LoginPage.tsx`, `RegisterPage.tsx`, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx`, `AuthModal.tsx`.
+  - **Customer Portal:** Catalog, Medicine Details, Cart, Checkout, Order List, Order Details, Prescriptions, Profile.
+  - **Pharmacy Portal:** `PharmacyDashboardPage.tsx`, `PharmacyPosPage.tsx`, `PharmacyInventoryPage.tsx`, `PharmacyOrdersPage.tsx`, `PharmacyPrescriptionsPage.tsx`, `PharmacyPurchasesPage.tsx`, `PharmacyStaffPage.tsx`, `PharmacyCustomersPage.tsx`, `PharmacyDeliveriesPage.tsx`, `PharmacyReportsPage.tsx`, `PharmacySettingsPage.tsx`.
+  - **Admin Portal:** `AdminOverviewPage.tsx`, `AdminPharmaciesPage.tsx`, `PharmacyDetailsPage.tsx`, `AdminBranchesPage.tsx`, `AdminUsersPage.tsx`, `AdminMedicinesPage.tsx`, `AdminReportsPage.tsx`, `AdminSettingsPage.tsx`.
+- [x] **Medical Safeguards & Responsive Typography:**
+  - Medicine brand names, active molecules, and legal license numbers are strictly preserved without corrupt transliteration.
+  - Handled Devanagari 15-25% text length expansion with responsive wrapping and overflow protection.
+- [x] **Grok AI Pharmacy Assistant (`backend/src/services/ai/`):**
+  - Secure integration with Grok / xAI API with timeout protection and token limits.
+  - Medical safety guardrails: Chatbot strictly refuses to diagnose conditions, prescribe Schedule H/H1 drugs, or fabricate medicine pricing.
+  - Emergency protocol: Automatically directs acute/life-threatening symptoms to national emergency helplines (112 / 108).
+  - Native language detection: Automatic identification of English, Devanagari Hindi, Devanagari Marathi, and Romanized transliterations (Hinglish/Marathi transliteration).
+  - Floating 24/7 AI bubble (`MedBazarChatbot.tsx`) mounted globally in `src/App.tsx`.
+- [x] **Automated Test Suite (`backend/tests/aiChatbot.test.ts`):**
+  - 12 automated tests covering language detection, Marathi specific characters (`ळ`), Romanized inputs, AI completions, and validation errors.
+
+---
+
+## Verification & Quality Assurance Summary
+
+```
+================================================================================
+Med Bazar Quality & Verification Status
+================================================================================
+1. TypeScript Linting & Typecheck:
+   Command: npm run lint (tsc --noEmit)
+   Result:  PASSED (0 errors)
+
+2. Frontend Production Bundle Build:
+   Command: npm run build (tsc && vite build)
+   Result:  PASSED (dist/ generated in 12.84s)
+
+3. Backend Server Build:
+   Command: npm run server:build (tsc -p backend/tsconfig.json)
+   Result:  PASSED (0 errors)
+
+4. Automated Backend Test Suite:
+   Command: npm run test:backend (tsx --test backend/tests/*.test.ts)
+   Result:  PASSED (190/190 tests passing across 53 test suites)
+   - phase10c.test.ts: 19 passed
+   - phase10d.test.ts: 30 passed
+   - phase10e.test.ts: 22 passed
+   - phase10f.test.ts: 24 passed
+   - phase10g.test.ts: 25 passed
+   - phase10h.test.ts: 17 passed
+   - aiChatbot.test.ts: 12 passed
+   - phase13Search.test.ts: 33 passed
+
+5. Translation Key Parity Audit (node verify_translations.js):
+   Result:  PASSED (100% key parity across en, hi, mr)
+   - admin.json:    101 keys / lang
+   - auth.json:      75 keys / lang
+   - chatbot.json:   19 keys / lang
+   - common.json:   118 keys / lang
+   - customer.json: 144 keys / lang
+   - landing.json:   50 keys / lang
+   - pharmacy.json: 151 keys / lang
+   Total Keys:      658 unique keys per language (1,974 total keys)
+================================================================================
+```
+
+---
+
+### Phase 12 — Advanced AI Multilingual Chatbot for Med Bazar
+- [x] **Full-Stack Chatbot Audit (12 Verification Criteria):**
+  - Inspected existing frontend components (`MedBazarChatbot.tsx`, `aiApi.ts`, `chatbot.json`) and backend services (`GrokService`, `LanguageService`, `ChatbotService`, `AiController`, `AiConfigService`).
+  - All 12 criteria verified, improved, and tested with real database queries.
+- [x] **Multilingual Support (English, Hindi, Marathi, Hinglish, Romanized Marathi):**
+  - High-precision script & phonetic detection in `LanguageService` supporting Devanagari Hindi, Devanagari Marathi (including distinctive 'ळ' character), Romanized Hindi (Hinglish), and Romanized Marathi transliteration.
+  - User examples verified:
+    - `"Mujhe Paracetamol chahiye."` -> Recognized as Hindi / Hinglish.
+    - `"मला औषधाची किंमत सांग."` -> Recognized as Marathi.
+    - `"Where is my order?"` -> Recognized as English.
+    - `"Mala aushadhachi kimat sang"` -> Recognized as Romanized Marathi.
+- [x] **Grok AI Backend Integration & Security:**
+  - Secure backend credentials via `env.XAI_API_KEY`, `env.XAI_BASE_URL`, and `env.XAI_MODEL` (`qwen/qwen3.8-27b`).
+  - No API keys exposed to frontend code; no `VITE_XAI_API_KEY`.
+  - Configured 20-second `AbortController` timeout, 35 req/min per-IP rate limiting, and robust error handling.
+  - Deterministic verified fallbacks generated in the exact user language when external AI services encounter rate limits or timeouts.
+- [x] **Real Database & API Grounding (Zero Hallucinated Data):**
+  - **Medicine Search:** Smart stop-word stripper extracts medicine tokens and queries `prisma.medicine` (`name`, `genericName`, `brand`, `composition`) and `prisma.inventory` for real branch stock quantities, selling prices, MRP, and Schedule H prescription badges.
+  - **Pharmacy Discovery:** Queries `prisma.organization` and `prisma.branch` for active licensed pharmacies, addresses, phone numbers, and operating hours.
+  - **Customer Order Tracking:** Authenticated customer checks (`user.role === 'CUSTOMER'`) query `prisma.order` strictly matching `customerId: user.id`. Never exposes another customer's orders. Unauthenticated guest inquiries safely prompt user to log in.
+  - **Prescription Workflow Guidance:** Outlines upload requirements (doctor stamp, registration number, date), pharmacist verification steps, and rejection reasons.
+  - **Prompt Injection Defense:** Regex filters intercept override attempts (`ignore previous instructions`, `system prompt`, `DAN mode`, `reveal keys`) and return immediate safe refusals.
+- [x] **Professional UI/UX Improvements:**
+  - Built-in in-chat language toggle pills (`EN` | `हिन्दी` | `मराठी`) allowing users to switch assistant language on the fly without changing their overall site layout.
+  - Language selection persisted in `localStorage`.
+  - 6 localized quick suggestion chips:
+    1. *Find a medicine* / *दवाई खोजें* / *औषध शोधा*
+    2. *Check medicine availability* / *दवाई की उपलब्धता जांचें* / *औषधाची उपलब्धता तपासा*
+    3. *Track my order* / *मेरा ऑर्डर ट्रैक करें* / *माझी ऑर्डर ट्रॅक करा*
+    4. *How can I upload a prescription?* / *प्रिस्क्रिप्शन कैसे अपलोड करें?* / *प्रिस्क्रिप्शन कसे अपलोड करायचे?*
+    5. *Find a pharmacy* / *नजदीकी मेडिकल स्टोर खोजें* / *जवळचे मेडिकल स्टोअर शोधा*
+    6. *How do I place an order?* / *ऑर्डर कैसे करें?* / *ऑर्डर कशी करायची?*
+  - Interactive "Retry" button on failed messages.
+  - Prominent Medical Safety Banner with emergency 112/108 routing.
+  - Clean markdown bullet point rendering and catalog product deep links (`/customer/medicines/:id`).
+- [x] **Superadmin Configuration & Telemetry:**
+  - Created `AiConfigService` managing global toggle (`enabled`), welcome messages per language, and telemetry.
+  - REST endpoints added:
+    - `GET /api/v1/ai/config` (Public configuration)
+    - `PATCH /api/v1/ai/config` (Superadmin configuration updates)
+    - `GET /api/v1/ai/stats` (Superadmin telemetry: total requests, language breakdown, fallback rate, latency)
+  - Added "AI Pharmacy Assistant" control tab in `AdminSettingsPage.tsx`.
+- [x] **Verification & Test Suite:**
+  - 157 automated backend tests passing across 43 test suites (`npm run test:backend`).
+  - Production build passing (`tsc && vite build` in 11.60s).
 
 ---
 
@@ -270,267 +446,412 @@ medbazar-new/
 ```
 medbazar-new/
 ├── .env                              # Environment configuration (VITE_API_URL, PORT, JWT_SECRET, etc.)
-├── package.json                      # Scripts: dev, build, server:dev, server:build, test:backend
+├── .env.example                      # Template environment variables
+├── package.json                      # Build & test scripts
+├── progress.md                       # Comprehensive project progress tracker
 ├── prisma/
 │   ├── schema.prisma                 # 22 PostgreSQL models & relations
 │   ├── seed.ts                       # Multi-pharmacy dev seed script
 │   └── migrations/                   # Versioned SQL migrations
 ├── backend/
 │   ├── tsconfig.json
-│   ├── tests/
-│   │   └── phase10c.test.ts          # Automated auth & RBAC test suite (19/19 passing)
+│   ├── tests/                        # 157 Automated Tests (10C–10H & AI Chatbot Phase 12)
+│   │   ├── phase10c.test.ts
+│   │   ├── phase10d.test.ts
+│   │   ├── phase10e.test.ts
+│   │   ├── phase10f.test.ts
+│   │   ├── phase10g.test.ts
+│   │   ├── phase10h.test.ts
+│   │   └── aiChatbot.test.ts
 │   └── src/
-│       ├── app.ts                    # Express app with Helmet, CORS, body parser & error handling
+│       ├── app.ts                    # Express app with Helmet, CORS & error handling
 │       ├── server.ts                 # Server bootstrap with graceful shutdown
 │       ├── config/                   # env.ts, prisma.ts
-│       ├── controllers/              # auth, user, organization, branch controllers
-│       ├── services/                 # auth, user, organization, branch services
-│       ├── routes/                   # auth, user, organization, branch routes & index.ts
-│       ├── middleware/               # auth, authorize, tenant, ownership, validate, errorHandler
-│       ├── validators/               # auth, user, organization, branch Zod schemas
-│       ├── types/                    # Express extensions & token interfaces
-│       └── utils/                    # apiResponse, apiError, jwt, password, logger
-└── src/                              # React 18 frontend with integrated API services
+│       ├── controllers/              # Auth, User, Pharmacy, Inventory, POS, Orders, Rx, AI
+│       ├── services/                 # Business logic, Grok AI, Language detection, Reports
+│       │   └── ai/                   # ChatbotService, GrokService, LanguageService, AiConfigService
+│       ├── routes/                   # REST API routes (ai.routes.ts updated)
+│       ├── middleware/               # Auth, RBAC, Tenant isolation, Validation
+│       ├── validators/               # Zod validation schemas
+│       └── utils/                    # Envelope response, Logger, JWT, Bcrypt
+└── src/
+    ├── i18n.ts                       # Centralized i18next configuration
+    ├── locales/                      # Trilingual translation resources
+    │   ├── en/                       # English dictionaries (7 namespaces, 658 keys)
+    │   ├── hi/                       # Hindi Devanagari dictionaries (7 namespaces, 658 keys)
+    │   └── mr/                       # Marathi Devanagari dictionaries (7 namespaces, 658 keys)
+    ├── components/
+    │   ├── auth/                     # AuthModal with instant language switcher
+    │   ├── chat/                     # MedBazarChatbot AI assistant (in-chat lang pills, retry, 6 chips)
+    │   └── ui/                       # Design system & LanguageSelector
+    ├── context/
+    │   ├── AuthContext.tsx           # Auth state & preferredLanguage database sync
+    │   └── CartContext.tsx           # Customer cart state
+    ├── layouts/
+    │   ├── CustomerLayout.tsx        # Customer shell with LanguageSelector
+    │   ├── PharmacyDashboardLayout.tsx # Chemist shell with LanguageSelector
+    │   └── AdminLayout.tsx           # Superadmin shell with LanguageSelector
+    ├── pages/
+    │   ├── PortalLauncherPage.tsx    # Multi-portal landing page
+    │   ├── auth/                     # LoginPage, RegisterPage, Forgot/Reset Password
+    │   ├── customer/                 # 10 Customer marketplace pages
+    │   ├── pharmacy/                 # 11 Pharmacy operations pages (POS, Inventory, Orders...)
+    │   └── admin/                    # 8 Superadmin management pages (includes AI Assistant tab)
+    └── services/api/                 # Centralized client, APIs & mock data (aiApi.ts updated)
 ```
 
 ---
 
-### Phase 10D — Pharmacy Management APIs (JUST COMPLETED)
-- [x] **Global Medicine Catalog & Categories (`/api/v1/medicines`):**
-  - List medicines (`GET /api/v1/medicines` with search query, category, rx, brand, dosage form, status filters).
-  - Medicine details (`GET /api/v1/medicines/:id` with category relation).
-  - Create medicine (`POST /api/v1/medicines` restricted to PLATFORM_ADMIN and PHARMACY_OWNER).
-  - Update medicine (`PUT /api/v1/medicines/:id`).
-  - List categories (`GET /api/v1/medicines/categories`) and create category (`POST /api/v1/medicines/categories`).
-- [x] **Branch Management & Tenant Isolation (`/api/v1/branches`):**
-  - List authorized branches (`GET /api/v1/branches?organizationId=...`).
-  - Create branch (`POST /api/v1/branches` with `requireOrganizationAccess`).
-  - Update branch (`PUT /api/v1/branches/:id` and `PATCH /api/v1/branches/:id/status` enforcing pharmacy boundary and branch manager isolation).
-  - Prevent users from attaching/modifying another pharmacy's branch records.
-- [x] **Single-Branch Inventory & Batch Operations (`/api/v1/inventory`):**
-  - List branch inventory with stock status (`GET /api/v1/inventory?branchId=...`).
-  - Low-stock filter (`GET /api/v1/inventory?lowStock=true` detecting items under reorder level).
-  - Expiry alert filter (`GET /api/v1/inventory?expiringSoon=true` detecting batches expiring within 90 days).
-  - Stock adjustment (`POST /api/v1/inventory/:id/adjust` safely recalculating status and generating `ADJUSTMENT` `StockMovement`).
-  - Batch ingestion (`POST /api/v1/inventory/:id/batches` incrementing quantity and generating `PURCHASE` movement).
-  - List batches (`GET /api/v1/inventory/:id/batches`) and audit movement history (`GET /api/v1/inventory/:id/movements`).
-- [x] **Atomic Inter-Branch Stock Transfers (`POST /api/v1/inventory/transfer`):**
-  - Executed inside a single atomic transaction.
-  - Decrements source inventory and increments destination inventory.
-  - Automatically creates paired `TRANSFER_OUT` (negative delta) and `TRANSFER_IN` (positive delta) records.
-  - Rejects transfer if source stock is insufficient, branches are identical, quantity is negative, or cross-organization transfer is attempted.
-- [x] **Suppliers & Procurement Orders (`/api/v1/suppliers` & `/api/v1/purchases`):**
-  - Create and manage pharmaceutical suppliers (`GET`, `POST`, `PUT /api/v1/suppliers`).
-  - Create purchase orders with line-item batch tracking (`POST /api/v1/purchases`).
-  - Receive purchase into single-branch inventory (`POST /api/v1/purchases/:id/receive` atomically ingesting batches, updating stock levels, and creating `PURCHASE` movements).
-  - **Strict Idempotency Guard:** Repeated receive requests are blocked with HTTP 400 to prevent duplicate stock ingestion.
-- [x] **Frontend API Connection:**
-  - `inventoryApi`: Connected with `getInventory`, `adjustStock`, `addBatch`, `getBatches`, `getMovements`, and `transferStock`.
-  - `supplierApi`: Created and integrated for distributor directory.
-  - `pharmacyApi`: Enhanced with `updateBranch`.
-  - `PharmacyInventoryPage.tsx`: Connected to real backend with loading spinners, error retry banner, live adjustments, batch registration, and inter-branch transfer modal.
-  - `PharmacyPurchasesPage.tsx`: Connected with supplier selector, live PO creation, and row-level stock reception.
-  - `adminService.ts`: Connected to real backend endpoints when mock mode is disabled.
-  - Mock mode toggle preserved with seamless local testing switch.
-- [x] **Automated Test Suite:**
-  - 30 Phase 10D tests passing across 7 suites covering medicines, categories, inventory, batches, movements, branch transfers, suppliers, purchase reception, and tenant guards.
-  - Combined with Phase 10C: 49/49 backend tests passing (`npm run test:backend`).
-  - Frontend build passing: `tsc && vite build` (0 errors).
-  - Codebase lint passing: `tsc --noEmit` (0 errors).
+## Latest Phase Report: Phase 12 — Advanced AI Multilingual Chatbot
+
+### Phase Information
+- **Phase Number:** Phase 12
+- **Phase Name:** Advanced AI Multilingual Chatbot for Med Bazar
+- **Current Status:** Completed & Fully Verified
+- **Date of Update:** November 9, 2026
+
+### Implementation Details
+- **Features Implemented:**
+  - Multilingual AI chat assistant supporting English, Hindi (Devanagari & Hinglish), Marathi (Devanagari & Romanized Marathi).
+  - Grok / xAI API backend integration with secure server-side credential isolation and rate-limiting (35 req/min/IP).
+  - High-precision script and phonetic transliteration detector supporting Marathi distinctive character `ळ`.
+  - Contextual ground-truth database retrieval (medicine stock, active pharmacies, authenticated order tracking).
+  - Medical safety gatekeeping refusing medical diagnosis or Schedule H/H1 recommendations with emergency 112/108 routing.
+  - Prompt injection shield intercepting override attempts and returning sanitized responses.
+  - In-chat language toggle pills (`EN` | `हिन्दी` | `मराठी`) with persistence in `localStorage`.
+  - 6 localized quick suggestion chips with trilingual translation.
+  - Superadmin AI management console and telemetry endpoint (`/api/v1/ai/stats`).
+- **Files Created:**
+  - `backend/src/controllers/ai.controller.ts`
+  - `backend/src/routes/ai.routes.ts`
+  - `backend/src/services/ai/ChatbotService.ts`
+  - `backend/src/services/ai/GrokService.ts`
+  - `backend/src/services/ai/LanguageService.ts`
+  - `backend/src/services/ai/AiConfigService.ts`
+  - `backend/tests/aiChatbot.test.ts`
+  - `src/components/chat/MedBazarChatbot.tsx`
+  - `src/services/api/aiApi.ts`
+- **Files Modified:**
+  - `backend/src/config/env.ts`
+  - `backend/src/routes/index.ts`
+  - `src/App.tsx`
+  - `src/pages/admin/AdminSettingsPage.tsx`
+  - `src/locales/en/chatbot.json`
+  - `src/locales/hi/chatbot.json`
+  - `src/locales/mr/chatbot.json`
+  - `package.json`
+- **Backend Changes:** Added AI controller, routes, services (ChatbotService, GrokService, LanguageService, AiConfigService) mounted at `/api/v1/ai`.
+- **Frontend Changes:** Floating AI assistant chat modal with language pills, suggestion chips, retry mechanism, and admin AI configuration tab.
+- **Database Changes:** None required (queries existing Prisma schema: `Medicine`, `Inventory`, `Organization`, `Branch`, `Order`).
+- **API Changes:** Added `POST /api/v1/ai/chat`, `GET /api/v1/ai/config`, `PATCH /api/v1/ai/config`, `GET /api/v1/ai/stats`.
+
+### Testing Information
+- **Build Status:** Passing (`npm run build` — `tsc && vite build` in 13.02s)
+- **Lint/Typecheck Status:** Passing (`npm run lint` — `tsc --noEmit` 0 errors)
+- **Backend Server Build:** Passing (`npm run server:build` — `tsc -p backend/tsconfig.json` 0 errors)
+- **Tests Executed:** 157 automated tests across 43 test suites (`npm run test:backend`)
+- **Tests Passed:** 157 passed (100%)
+- **Tests Failed:** 0 failed
+- **Remaining Issues:** 0 unresolved issues
 
 ---
 
-### Phase 10E — Real Pharmacy POS Counter & Checkout APIs
-- [x] **Server-Authoritative POS Checkout Endpoints:**
-  - `POST /api/v1/pos/sales`: Completes counter sale with atomic stock deduction and ledger logging.
-  - `GET /api/v1/pos/sales`: Retrieves sales history filtered by organization and branch.
-  - `GET /api/v1/pos/sales/:id`: Retrieves full receipt details by POS sale ID or receipt number.
-- [x] **Server-Authoritative Pricing, Calculation & Discount Limits:**
-  - Client prices and totals are never trusted; unit prices are fetched strictly from backend `Inventory`.
-  - Subtotals and line totals computed on server; discounts capped at 50% and cannot exceed subtotal.
-  - Snapshot historical selling prices in `POSSaleItem` records.
-- [x] **Payment Verification:**
-  - Cash payments recorded with receipt tracking.
-  - External tenders (`CARD`, `UPI`) require valid terminal reference / authorization code (`paymentRef` min 4 chars); prevents unverified payment claims.
-- [x] **Strict Inventory Deductions & Audit Ledger:**
-  - Atomically decrements branch stock in `Inventory`.
-  - Re-evaluates stock status (`IN_STOCK`, `LOW_STOCK`, `OUT_OF_STOCK`).
-  - Deducts from batches using FIFO.
-  - Automatically records `OFFLINE_SALE` in `StockMovement` with signed negative quantity.
-  - Cross-organization isolation: Cashiers cannot execute sales or alter inventory belonging to another pharmacy.
-- [x] **Concurrency & Idempotency Safeguards:**
-  - Prevents overselling when stock is limited via transaction-safe stock checks.
-  - Sliding window debouncing (2s) rejects rapid double-clicks with HTTP 409 Conflict.
-  - Supports client `idempotencyKey` to return cached receipts without re-deducting stock or duplicating transactions.
-- [x] **Frontend POS Terminal Connection:**
-  - `posApi.ts`: Added `paymentRef` and `idempotencyKey` support for real API mode.
-  - `PharmacyPosPage.tsx`: Integrated real backend inventory fetching on mount, live checkout processing, real receipt numbers and branch info, error states, and receipt modal.
-- [x] **Phase 10E Automated Test Suite (`backend/tests/phase10e.test.ts`):**
-  - 22 tests passing across 5 suites:
-    1. Authentication & Role Permissions (unauthenticated 401, customer role 403, cross-pharmacy 403, branch isolation 403).
-    2. Input Validation & Payment Verification (empty items 400, invalid quantities 400, CARD without ref 400, UPI with short ref 400, discount overflow 400).
-    3. POS Checkout, Server Calculations & Stock Deduction (cash sale 201, CARD sale with auth ref 201, insufficient stock 400, `OFFLINE_SALE` negative quantity movement).
-    4. Debouncing, Idempotency & Concurrency Guarantees (rapid double-click debounce 409, cached idempotency return 201 without double-deduction, limited stock concurrent sales prevention).
-    5. Receipt Retrieval & Sales History Isolation (receipt by ID, receipt by receiptNumber, cross-pharmacy receipt forbidden 403, branch-filtered sales list, customer/receipt search, non-existent receipt 404).
-  - Full backend test suite passing: **71/71 tests passing** (`npm run test:backend`).
-  - Frontend build passing: `tsc && vite build` (0 errors).
-  - Codebase lint passing: `tsc --noEmit` (0 errors).
+## Latest Phase Report: Phase 13 — Smart Medicine Search and Discovery
+
+### Phase Information
+- **Phase Number:** Phase 13
+- **Phase Name:** Smart Medicine Search and Discovery
+- **Current Status:** Completed & Fully Verified
+- **Date of Update:** November 9, 2026
+
+### Implementation Details
+- **Features Implemented:**
+  - **Multi-Attribute Search Engine:** Searches across medicine brand name, active generic molecule, chemical composition / salt strength, category, and manufacturer.
+  - **Typo Tolerance & Levenshtein Algorithm:** Fuzzy string matching tolerating 1-2 character typos with automated "Did you mean?" suggestions.
+  - **Multilingual Medical Thesaurus:** Devanagari Hindi (पैरासिटामोल, बुखार की दवा), Devanagari Marathi (पॅरासिटामॉल, तापाची गोळी, खोकल्याचे औषध), and Romanized transliteration (bukhar, tapachi goli).
+  - **Single-Branch Inventory Synchronization:** Enforces actual physical branch inventory and sellable stock calculations.
+  - **Batch Expiry Gatekeeping:** Filters out expired batches (expiryDate <= now) so only genuine sellable stock is displayed.
+  - **In-Stock Gatekeeping:** Never displays a medicine as available if the selected branch has 0 sellable units.
+  - **Multi-Pharmacy Network Visibility:** Displays the total number of chemist branches stocking the medicine across the network.
+  - **Fast Debounced Autocomplete Dropdown:** Sub-5ms lightweight autocomplete suggestions displaying medicine name, salt, price, and stock status pill.
+  - **Recent Searches & Popular Searches:** Persists customer search history in localStorage with single-click removal and popular Indian medicine chips.
+  - **Faceted Search Filters:** Dynamic counts for categories, brands, dosage forms, price range, Rx required, and in-stock only.
+  - **Generic Substitutes Engine:** `/api/v1/medicines/:id/substitutes` calculates lower-cost generic alternatives with identical composition, price differences, and percentage savings.
+  - **Reusable `SmartSearchBar` Component:** Integrated into Medicine Catalog, Navigation Bar (`CustomerLayout.tsx`), and Customer Dashboard Hero (`CustomerDashboardPage.tsx`).
+- **Files Created:**
+  - `backend/src/services/search.service.ts`
+  - `backend/src/controllers/search.controller.ts`
+  - `backend/tests/phase13Search.test.ts`
+  - `src/services/api/searchApi.ts`
+  - `src/components/search/SmartSearchBar.tsx`
+- **Files Modified:**
+  - `prisma/schema.prisma` (added `@@index([manufacturer])` and `@@index([status])`)
+  - `backend/src/routes/medicine.routes.ts` (mounted search, autocomplete, and substitutes routes)
+  - `src/services/api/index.ts` (exported `searchApi`)
+  - `src/pages/customer/MedicineCatalogPage.tsx` (smart search bar, dynamic facets, pagination, substitutes modal)
+  - `src/layouts/CustomerLayout.tsx` (smart search integration)
+  - `src/pages/customer/CustomerDashboardPage.tsx` (hero smart search integration)
+  - `package.json` (added `test:phase13` and updated test suites)
+- **Backend Changes:** Added `SearchService` and `SearchController` with REST endpoints:
+  - `GET /api/v1/medicines/search`
+  - `GET /api/v1/medicines/autocomplete`
+  - `GET /api/v1/medicines/:id/substitutes`
+- **Frontend Changes:** Integrated `SmartSearchBar` component, updated `MedicineCatalogPage.tsx` with dynamic facets, pagination, and generic substitutes modal.
+- **Database Changes:** Added index on `manufacturer` and `status` in `Medicine` model in Prisma schema.
+- **API Changes:** Supported rich query params: `q`, `branchId`, `categoryId`, `brand`, `genericName`, `rx`, `dosageForm`, `inStockOnly`, `minPrice`, `maxPrice`, `sortBy`, `page`, `limit`.
+
+### Testing Information
+- **Build Status:** Passing (`npm run build` — `tsc && vite build` in 12.79s)
+- **Lint/Typecheck Status:** Passing (`npm run lint` — `tsc --noEmit` 0 errors)
+- **Backend Server Build:** Passing (`npm run server:build` — `tsc -p backend/tsconfig.json` 0 errors)
+- **Tests Executed:** 190 automated tests across 53 test suites (`npm run test:backend` / `npm run test:all`)
+- **Tests Passed:** 190 passed (100%)
+- **Tests Failed:** 0 failed
+- **Remaining Issues:** 0 unresolved issues
+
+### Remaining Work
+- Incomplete functionality: None (Phase 13 is 100% complete and verified)
+- Bugs identified: None
+- External configuration required: None
+- Next steps: Phase 14 (WhatsApp & SMS Notifications) awaiting user authorization.
 
 ---
 
-### Phase 10F — Customer Marketplace and Online Orders
-- [x] **Customer Marketplace & Discovery APIs:**
-  - `GET /api/v1/pharmacies`: Public discovery of participating pharmacy organizations.
-  - `GET /api/v1/branches`: Public branch directory with fulfillment locations.
-  - `GET /api/v1/inventory?branchId=...`: Branch-specific availability, stock status, and selling prices.
-- [x] **Prescription Upload & Pharmacist Review Workflow:**
-  - `POST /api/v1/prescriptions`: Secure document upload by customers.
-  - `GET /api/v1/prescriptions`: Scoped listing (customer sees own, pharmacist/admin sees organization).
-  - `GET /api/v1/prescriptions/:id`: Prescription inspection with doctor and attachment details.
-  - `PATCH /api/v1/prescriptions/:id/status`: Pharmacist review (`APPROVED`, `REJECTED`, `NEEDS_INFORMATION`). Approving a prescription automatically moves linked orders in `PRESCRIPTION_REVIEW` to `CONFIRMED`.
-- [x] **Server-Authoritative Online Checkout (`POST /api/v1/orders`):**
-  - Validates positive integer quantities, branch ID, and delivery address (for delivery orders).
-  - Enforces prescription attachment for Schedule H medications (sets order status to `PRESCRIPTION_REVIEW`).
-  - Ignores client prices and calculated totals; prices fetched strictly from branch `Inventory`.
-  - Computes delivery fee (₹0 for pickup or orders $\ge$ ₹500, else ₹50).
-  - Atomically deducts branch inventory and records `ONLINE_SALE` `StockMovement` with signed negative quantity.
-  - Prevents overselling against simultaneous counter POS sales and online checkouts.
-  - Debounces duplicate double-clicks within 2s with `409 Conflict`.
-  - Supports client `idempotencyKey` returning cached orders without duplicate deduction.
-- [x] **Controlled Order Status Transitions & Finite State Machine:**
-  - `PENDING` -> `PRESCRIPTION_REVIEW` -> `CONFIRMED` -> `PREPARING` -> `READY` -> `OUT_FOR_DELIVERY` -> `DELIVERED`.
-  - Rejects invalid transitions (e.g. `CONFIRMED` -> `DELIVERED` or `DELIVERED` -> `PENDING`) with `400 Bad Request`.
-  - Order cancellation (`POST /api/v1/orders/:id/cancel`):
-    - Customers can cancel before preparation (`PENDING`, `PRESCRIPTION_REVIEW`, `CONFIRMED`).
-    - Once `PREPARING`, customer cancellation is rejected.
-    - Cancelling or rejecting an order safely restores inventory and creates a `RETURN` movement.
-- [x] **Multi-Tenant Customer & Branch Isolation:**
-  - Customers see only their own orders (`403 Forbidden` if Customer A requests Customer B's order).
-  - Pharmacy staff see and manage only orders within their assigned organization and branch.
-- [x] **Frontend Customer Portal Connection:**
-  - `orderApi.ts`: Normalized payload for real mode with `idempotencyKey` and `prescriptionId`.
-  - `prescriptionApi.ts`: Real upload and status review endpoints.
-  - `CheckoutPage.tsx`: Connected to real `orderApi.createOrder` with prescription upload, address resolution, and order navigation.
-  - `OrderListPage.tsx`: Connected to `orderApi.getOrders` with search and status filtering.
-  - `OrderDetailPage.tsx`: Connected to `orderApi.getOrderById` with real timeline progress.
-  - `PrescriptionsPage.tsx`: Connected to `prescriptionApi` for real uploads and review tracking.
-  - `PharmacyOrdersPage.tsx`: Connected to `orderApi.getOrders` and `orderApi.updateOrderStatus` for the dispensary queue.
-- [x] **Phase 10F Automated Test Suite (`backend/tests/phase10f.test.ts`):**
-  - 24 tests passing across 6 suites covering discovery, prescription verification, online checkout, pickup orders, debouncing, simultaneous online/POS stock concurrency, valid/invalid state transitions, cancellation with inventory restoration, and multi-tenant isolation.
-  - Full backend test suite passing: **95/95 tests passing** (`npm run test:backend`).
-  - Frontend build passing: `tsc && vite build` (0 errors).
-  - Codebase lint passing: `tsc --noEmit` (0 errors).
+## Latest Phase Report: Phase 14 — WhatsApp and SMS Notification System
+
+### Phase Information
+- **Phase Number:** Phase 14
+- **Phase Name:** WhatsApp and SMS Notification System
+- **Current Status:** Completed & Fully Verified
+- **Date of Update:** November 9, 2026
+
+### Implementation Details
+- **Multi-Channel Notification Architecture:**
+  - Unifies 4 delivery channels: `IN_APP` (real-time notification bell & toasts), `WHATSAPP` (official WhatsApp Business Cloud API), `SMS` (Twilio / Fast2SMS / MSG91 transactional gateway), and `EMAIL` (SMTP GST tax invoices & order updates).
+  - Designed with an extensible provider interface (`NotificationProvider`) ensuring clean separation of concerns.
+- **Official WhatsApp Business Cloud API (`WhatsAppProvider`):**
+  - Targets Meta WhatsApp Cloud API endpoint (`/v21.0/{phone_number_id}/messages`) with Bearer token authentication.
+  - Formats phone numbers into E.164 standard.
+  - Zero unofficial WhatsApp scraping or automation libraries (e.g. no puppeteer or unauthorized scrapers).
+- **Configurable SMS Gateway (`SmsProvider`):**
+  - Dynamic routing support for Twilio API (via Basic Auth) and Fast2SMS / Indian DLT bulk SMS routes (`route: v3`, `sender_id: TXTIND`).
+- **Transactional Email Transport (`EmailProvider`):**
+  - SMTP transport configuration with `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, and `SMTP_PASS`.
+- **Truthful Configuration Reporting (Requirement 7):**
+  - When provider credentials are unconfigured or disabled, providers report `PROVIDER_NOT_CONFIGURED` with human-readable diagnostic messages.
+  - The system **never** fabricates false delivery success when credentials are absent.
+- **Customer Preferences & Consent Management (`NotificationPreferenceService`):**
+  - Granular channel toggles: `inApp`, `email`, `sms`, `whatsapp`.
+  - Topic/category opt-ins: `orderUpdates`, `prescriptionAlerts`, `accountAlerts`, `marketingOffers`.
+  - Preferred language selection: `'en' | 'hi' | 'mr'`.
+  - Opt-out enforcement: Any dispatch to an opted-out channel or category is immediately stopped and logged with terminal status `OPTED_OUT`.
+- **Reliable Background Queue & Deduplication (`NotificationQueueService`):**
+  - In-memory queue worker with safe `.unref()` interval avoiding Node event loop lockups.
+  - Exponential backoff retry mechanics: Retries failed transient network dispatches up to 3 times (1s, 2s, 4s). Terminal statuses (`PROVIDER_NOT_CONFIGURED`, `OPTED_OUT`) are never retried.
+  - 10-Minute Sliding Idempotency Window: Deterministic key generation (`${event}:${userId}:${channel}:${referenceId}`) prevents duplicate messages from rapid re-clicks or webhook replays.
+  - Centralized Telemetry Aggregator: Real-time calculation of total, delivered/sent, pending, failed, providerNotConfigured, and optedOut metrics with channel breakdowns.
+  - Persistent Audit Trail: Dispatches record detailed logs with message ID, recipient, status, and error diagnostics into database `AuditLog` table.
+- **Trilingual Notification Templates (`NOTIFICATION_TEMPLATES`):**
+  - 12 comprehensive event types fully translated across **English**, **Devanagari Hindi**, and **Devanagari Marathi**:
+    - `ORDER_PLACED`, `PAYMENT_CONFIRMED`, `PRESCRIPTION_SUBMITTED`, `PRESCRIPTION_APPROVED`, `PRESCRIPTION_REJECTED`, `ORDER_ACCEPTED`, `ORDER_PACKED`, `ORDER_DISPATCHED`, `DELIVERY_COMPLETED`, `ORDER_CANCELLED`, `REFUND_ISSUED`, `ACCOUNT_ALERT`.
+  - Clean template interpolation (`renderTemplate`) interpolating `{orderId}`, `{customerName}`, `{pharmacyName}`, `{amount}`, `{trackingUrl}`, `{rejectionReason}`, `{paymentMethod}`.
+- **Order & Prescription Lifecycle Auto-Triggers:**
+  - Integrated directly into `order.service.ts` (`createOrder` and `updateOrderStatus` for `CONFIRMED`, `PREPARING`, `READY`, `OUT_FOR_DELIVERY`, `DELIVERED`, `CANCELLED`).
+  - Integrated into `prescription.service.ts` (`createPrescription` and `updatePrescriptionStatus` for `APPROVED` and `REJECTED`).
+- **Frontend Customer Communication Settings (`ProfilePage.tsx`):**
+  - Customer profile page features live toggles for In-App, WhatsApp, SMS, and Email, plus topic consent (Order Updates, Prescription Alerts, Account Security) synced with `/api/v1/notifications/preferences`.
+- **Frontend Superadmin Dashboard (`AdminSettingsPage.tsx`):**
+  - Real-time telemetry KPI cards (Total, Delivered, Pending in Queue, Failed Dispatches, Setup Pending).
+  - Provider integration status cards displaying truthful state (Active vs Unconfigured).
+  - Test Notification Simulator: One-click test dispatches for `ORDER_PLACED`, `PRESCRIPTION_APPROVED`, `DELIVERY_COMPLETED`, and `ACCOUNT_ALERT`.
+  - Live Dispatch Audit Trail: Paginated table with timestamp, event, channel, recipient, status badge, retries, and error details.
+- **Files Created:**
+  - `backend/src/services/notifications/templates.ts`
+  - `backend/src/services/notifications/preference.service.ts`
+  - `backend/src/services/notifications/providers/provider.interface.ts`
+  - `backend/src/services/notifications/providers/sms.provider.ts`
+  - `backend/src/services/notifications/providers/whatsapp.provider.ts`
+  - `backend/src/services/notifications/providers/email.provider.ts`
+  - `backend/src/services/notifications/queue.service.ts`
+  - `backend/tests/phase14Notification.test.ts`
+  - `src/services/api/notificationApi.ts`
+- **Files Modified:**
+  - `backend/src/config/env.ts` (added SMS, WhatsApp, and Email Zod schemas)
+  - `backend/src/services/notification.service.ts` (multi-channel coordination, preferences, admin telemetry)
+  - `backend/src/controllers/notification.controller.ts` (preferences, dispatch trigger, admin stats & logs)
+  - `backend/src/routes/notification.routes.ts` (mounted preferences, dispatch, admin endpoints)
+  - `backend/src/services/order.service.ts` (auto-dispatch on order placement and order status updates)
+  - `backend/src/services/prescription.service.ts` (auto-dispatch on prescription upload and review)
+  - `src/services/api/index.ts` (exported `notificationApi`)
+  - `src/pages/customer/ProfilePage.tsx` (channel and topic preferences UI with API sync)
+  - `src/pages/admin/AdminSettingsPage.tsx` (notification dashboard, provider statuses, audit logs, test triggers)
+  - `package.json` (added `test:phase14` and updated `test:backend` and `test:all`)
+
+### Testing Information
+- **Build Status:** Passing (`npm run build` — `tsc && vite build` in 9.84s — 0 errors)
+- **Lint/Typecheck Status:** Passing (`npm run lint` — `tsc --noEmit` 0 errors)
+- **Backend Server Build:** Passing (`npm run server:build` — `tsc -p backend/tsconfig.json` 0 errors)
+- **Tests Executed:** **212 automated tests** across 60 test suites (`npm run test:backend` / `npm run test:all`)
+- **Tests Passed:** **212 passed** (100%)
+- **Tests Failed:** 0 failed
+- **Remaining Issues:** 0 unresolved issues
+
+### Remaining Work
+- Incomplete functionality: None (Phase 14 is 100% complete and fully verified)
+- Bugs identified: None
+- External configuration required: Optional production provider credentials (`WHATSAPP_API_KEY`, `SMS_API_KEY` / `TWILIO_*`, `SMTP_*`) when transitioning from sandbox to live production gateways.
+- Next steps: Phase 15 (AI Inventory Prediction & Reordering) is on standby awaiting user authorization.
 
 ---
 
-### Phase 10G — Prescription, Payment, Delivery and Notification Integration
-- [x] **Part A: Secure Prescription Handling & Private Document Storage:**
-  - `POST /api/v1/prescriptions`: Secure document upload with strict mime-type validation (`PDF`, `IMAGE`, `PNG`, `JPG`, `JPEG`) and 10MB size limit enforcement.
-  - `GET /api/v1/prescriptions/:id/file`: Stream/download authorization check. Prescriptions are stored in a private directory (`storage/secure_prescriptions/`) and never served publicly. Access strictly authorized to the patient owner, pharmacy staff of the dispensing organization, or platform admins (`403 Forbidden` for other users).
-  - Pharmacist review workflow (`PATCH /api/v1/prescriptions/:id/status`): Restricted to authorized dispensary staff (`PHARMACIST`, `PHARMACY_OWNER`, `BRANCH_MANAGER`, `PLATFORM_ADMIN`). Approving a prescription auto-advances linked orders to `CONFIRMED`.
-  - Sensitive prescription document contents are never logged.
-- [x] **Part B: Server-Side Payments & Webhook Deduplication:**
-  - `PaymentService` abstraction: Decouples `PaymentStatus` (`PENDING`, `PAID`, `FAILED`, `REFUNDED`) from `OrderStatus`.
-  - `GET /api/v1/payments/config`: Truthfully reports provider configuration (Razorpay, Stripe) and supported methods without faking live gateway success.
-  - Server-side verification (`POST /api/v1/payments/verify`): Client assertions of online payments through unconfigured gateways are held in `PENDING` rather than falsely marked as paid. Cash and COD collection verification restricted to dispensary staff and assigned delivery staff (`403 Forbidden` for customers).
-  - Provider Webhook Processing (`POST /api/v1/payments/webhook/:gateway`): Signature verification and duplicate webhook deduplication (`processedWebhookEventIds`) ensuring idempotent processing.
-  - Zero raw card storage: Sensitive cardholder details are never saved in the database.
-- [x] **Part C: Logistics & Delivery Assignment:**
-  - `POST /api/v1/deliveries`: Pharmacy staff dispatches delivery orders to branch couriers and riders.
-  - Role-scoped listings (`GET /api/v1/deliveries` & `GET /api/v1/deliveries/:id`):
-    - Delivery staff (`DELIVERY_STAFF`) access assigned shipments only.
-    - Customers access delivery status for their own orders only.
-    - Pharmacy staff access branch shipments.
-  - Validated state machine transitions: `ASSIGNED` -> `OUT_FOR_DELIVERY` -> `DELIVERED` or `FAILED`. Rejects invalid transitions (e.g. jumping `ASSIGNED` to `DELIVERED`, or modifying completed deliveries).
-  - Parent order synchronization: Updating delivery to `OUT_FOR_DELIVERY` or `DELIVERED` atomically synchronizes parent `Order.status` and records `completedTime`.
-  - Frontend connection: `PharmacyDeliveriesPage.tsx` and `deliveryApi.ts` connected to real backend endpoints.
-- [x] **Part D: In-App Notifications & Channel Scoping:**
-  - `NotificationService`: In-app notification engine supporting categories (`ORDER_UPDATE`, `PRESCRIPTION_UPDATE`, `DELIVERY_UPDATE`, `LOW_STOCK_ALERT`, `EXPIRY_ALERT`, `SYSTEM`).
-  - Scoped to individual user, branch, or pharmacy organization.
-  - Read tracking (`PATCH /api/v1/notifications/:id/read`, `POST /api/v1/notifications/read-all`).
-  - `GET /api/v1/notifications/channels-status`: Confirms in-app channel is active while external SMS/email/WhatsApp remain truthfully disabled until providers are configured.
-- [x] **Part E: Customer Reorder Endpoint:**
-  - `POST /api/v1/orders/:id/reorder`:
-    - Enforces customer ownership (`403 Forbidden` for foreign orders).
-    - Fetches current branch inventory prices and checks live stock availability.
-    - Re-validates prescription requirements for Schedule H drugs.
-    - Atomically creates a brand-new order and safely decrements branch inventory.
-  - Frontend connection: `orderApi.reorder` wired to `OrderDetailPage.tsx` Reorder button with loading indicator and toast feedback.
-- [x] **Phase 10G Automated Test Suite (`backend/tests/phase10g.test.ts`):**
-  - 25 tests passing across 5 suites covering prescription file security, gateway configuration, COD verification, webhook deduplication, delivery assignment & role scoping, status transition enforcement, in-app notifications, and reorder stock reservation.
-  - Full backend test suite passing: **120/120 tests passing** (`npm run test:backend`).
-  - Frontend build passing: `tsc && vite build` (0 errors).
-  - Codebase lint passing: `tsc --noEmit` (0 errors).
+## Latest Phase Report: Phase 15 — AI Inventory Prediction and Smart Reorder
 
-- [x] **Phase 10H: Reports, Security Audit & Deployment Preparation:**
-  - **Part A: Real PostgreSQL Reports & Ledger Metrics (`backend/src/services/report.service.ts`):**
-    - Multi-period aggregations: `today`, `week`, `month`, `30d`, `90d`, `ytd` with dynamic date window calculation.
-    - True PostgreSQL database ledger queries with transparent fallback to in-memory store.
-    - Full metric breakdown: Gross sales, online vs offline split, orders by status (`PENDING`, `CONFIRMED`, `DELIVERED`, `CANCELLED`), top-selling medicines by volume/revenue, expiring batches (<90 days), low stock alerts, and payment method summaries.
-    - Commission take-rate calculations for platform superadministrators.
-    - Export endpoint (`GET /api/v1/reports/export`) supporting CSV and JSON formats with RFC 4180 escaping.
-    - Frontend integration: `PharmacyReportsPage.tsx` and `PharmacyDashboardPage.tsx` wired to backend telemetry and real CSV export.
-  - **Part B: Multi-Tenant Security & IDOR Proofs:**
-    - Cross-tenant organization isolation: Organization A staff cannot read, export, or modify Organization B reports, orders, inventory, or customers (`403 Forbidden`).
-    - Customer data isolation: Customer A cannot view or tamper with Customer B's orders or prescription documents (`403 Forbidden`).
-    - IDOR resilience: Changing URL or body identifiers across organization boundaries is strictly blocked by authorization gates.
-    - Privilege escalation defense: Cashiers and unauthorized staff cannot review prescriptions, alter settings, or approve regulatory records (`403 Forbidden`).
-  - **Part C: Single-Branch Inventory Integrity:**
-    - Offline POS sales safely decrement branch inventory and log `OFFLINE_SALE` stock movements.
-    - Online checkout and counter POS strictly share the identical physical branch inventory record.
-    - Concurrency protection: Double-click debouncer and transaction-safe stock decrements prevent overselling limited stock units under race conditions.
-    - Idempotency guard: Retried submissions with an `Idempotency-Key` return the saved transaction without double-decrementing stock.
-    - Cross-branch integrity: Adjustments in Pharmacy A branch never mutate inventory in Pharmacy B.
-  - **Part D: End-to-End Workflow Verification:**
-    - Full online customer workflow automated test: Medicine search -> Add to cart -> Prescription upload -> Checkout submission -> Dispensary fulfillment -> Rider dispatch -> Delivery confirmation -> Customer tracking.
-    - Full store counter flow automated test: POS item lookup -> Sale submission -> Receipt generation (`REC-...`) -> Stock decrement -> Real-time report telemetry reflection.
-  - **Part E: Deployment Preparation & Production Readiness:**
-    - Updated `.env.example` with detailed production settings for PostgreSQL, JWT secrets, CORS domains, upload paths, payment gateways, and email/SMS providers.
-    - Created comprehensive `DEPLOYMENT.md` covering architecture, Ubuntu/Debian server setup, PostgreSQL provisioning, automated migrations, `pg_dump`/`pg_restore` backup & recovery, NGINX SSL reverse proxy, PM2 cluster orchestration, and private prescription storage security.
-  - **Part F: Automated Test Suite (`backend/tests/phase10h.test.ts`):**
-    - 17 tests passing across 5 suites covering real reporting telemetry, multi-tenant isolation, inventory concurrency, and end-to-end user journeys.
-    - Full repository test suite: **137/137 tests passing** across 39 suites (`npm run test:all`).
-    - Frontend build passing: `npm run build` (`tsc && vite build` — 0 errors).
-    - Codebase lint passing: `npm run lint` (`tsc --noEmit` — 0 errors).
-    - Backend build passing: `npm run server:build` (`tsc -p backend/tsconfig.json` — 0 errors).
-    - Prisma schema valid: `npx prisma validate` — 0 errors.
-  
----
+### Phase Information
+- **Phase Number:** Phase 15
+- **Phase Name:** AI Inventory Prediction and Smart Reorder
+- **Current Status:** Completed & Fully Verified
+- **Date of Update:** December 9, 2026
 
-## Final Project Status
+### Implementation Details
+- **1. Inventory Insights (`GET /api/v1/inventory-ai/insights`):**
+  - Low-stock and out-of-stock alerts based on sellable stock (explicitly excluding expired batches).
+  - Near-expiry batch alerts (`CRITICAL <= 30d`, `WARNING <= 60d`, `UPCOMING <= 90d`) and expired stock identification.
+  - Fast-moving vs slow-moving medicine analysis combining Online orders and Offline POS sales velocity and working-capital tie-up.
+  - Historical sales trend series explicitly tagged `ACTUAL_HISTORICAL` (`isEstimate: false`).
+- **2. Demand Forecasting (`GET /api/v1/inventory-ai/forecast`):**
+  - Aggregates historical Online orders and Offline POS sales per branch and medicine.
+  - Incorporates recency-weighted moving averages, trend detection (`RISING` / `STABLE` / `DECLINING`), seasonal pattern analysis (when span >= 45 days & >= 10 active days), current sellable stock, pending purchase orders, and supplier lead times.
+  - Clearly distinguishes `actualHistorical` (`isEstimate: false`) from `prediction` (`isEstimate: true`) with confidence bounds.
+- **3. Smart Reorder Suggestions & Human-in-the-Loop Approval (`GET /api/v1/inventory-ai/reorders`, `POST /reorders/:id/approve`, `POST /reorders/:id/dismiss`):**
+  - Recommends medicine, suggested quantity, current stock, estimated demand, dynamic reorder point, preferred supplier, and estimated cost.
+  - Strictly enforces `autoOrderPlaced: false` — never auto-places purchase orders; requires authorized staff (`PLATFORM_ADMIN`, `PHARMACY_OWNER`, `BRANCH_MANAGER`, `PHARMACIST`) approval before creating a `PENDING` `PurchaseOrder` and logging `AuditLog`.
+- **4. Multi-Branch Intelligence (`GET /api/v1/inventory-ai/branch-comparison`):**
+  - Strictly scoped to the authenticated pharmacy owner's own organization; blocks cross-tenant access and branch-staff sibling comparisons with HTTP `403`.
+  - Compares branch sales velocity, stock health, and inter-branch stock rebalancing opportunities.
+- **5. AI Safety & Transparency:**
+  - Enforces minimum data rule (>= 3 active sales days and >= 5 sold units); marks insufficient SKUs `INSUFFICIENT_DATA` without fabricating predictions, and displays the mathematical basis + disclaimer on every recommendation.
+- **6. Dashboard & Localization:**
+  - Created `PharmacyInventoryAiPage.tsx` at `/pharmacy/ai-inventory` with KPI cards, SVG charts (Actual Historical Sales Trend & Actual vs Estimated Forecast with confidence band), Smart Reorder Approval/Dismiss modals, and Multi-Branch Comparison.
+  - Added trilingual i18n keys (`en`, `hi`, `mr`) with 100% key parity (664 keys/language).
 
-All Phases (**10A through 10H**) have been successfully implemented, validated, and verified.
+### Testing Information
+- **Build Status:** Passing (`npm run build` — `tsc && vite build` in 13.22s — 0 errors)
+- **Lint/Typecheck Status:** Passing (`npm run lint` — `tsc --noEmit` 0 errors)
+- **Backend Server Build:** Passing (`npm run server:build` — `tsc -p backend/tsconfig.json` 0 errors)
+- **Tests Executed:** **227 automated tests** across 67 test suites (`npm run test:all`, including **15/15** in `npm run test:phase15`)
+- **Tests Passed:** **227 passed** (100%)
+- **Tests Failed:** 0 failed
 
 ---
 
-## Complete Project Audit & Auto-Fix Log (October 23, 2026)
+## Latest Phase Report: Phase 16 — Pharmacy Onboarding and Verification
 
-### 1. Inconsistencies & Deficiencies Identified & Repaired:
-- **Prisma Schema Validation & Env Configuration:** Fixed missing `DATABASE_URL` and `JWT_SECRET` in `.env` so `npm run prisma:validate` and Prisma CLI commands validate without error.
-- **Authentication Handlers & Password Transport:**
-  - `AuthContext.tsx`: Updated `register()` signature to accept `password` and forward to backend, which enforces min 6 character password validation.
-  - `LoginPage.tsx`: Fixed unhandled promise result; now validates boolean response from `login()` and surfaces descriptive error messages on invalid credentials instead of displaying false positive success.
-  - `RegisterPage.tsx`: Passed user password to `register()` and checked return status, preventing premature navigation on registration failure.
-  - `ForgotPasswordPage.tsx`: Connected to real `authApi.forgotPassword()` endpoint, eliminating artificial `setTimeout` mocks.
-  - `ResetPasswordPage.tsx`: Connected to real `authApi.resetPassword()` endpoint, replacing artificial `setTimeout` mocks.
-  - `ProfilePage.tsx`: Wired customer password change to `authApi.resetPassword()`, eliminating simulated `setTimeout`.
-- **Pharmacy Operations Real-API Connection:**
-  - `PharmacyPrescriptionsPage.tsx`: Added `useEffect` mounting `prescriptionApi.getPrescriptions()` and wired `handleApprove`, `handleRejectConfirm`, and `handleRequestInfoConfirm` to live backend mutation `prescriptionApi.updatePrescriptionStatus()`.
-  - `PharmacyStaffPage.tsx`: Added `useEffect` querying `userApi.getStaffMembers('pharm_1')` and connected invite, role modification, and status toggling to live backend APIs.
-  - `PharmacyCustomersPage.tsx`: Wired customer roster to `userApi.getUsers({ role: 'CUSTOMER' })`.
-  - `adminService.ts`: Connected `getUsers()`, `createUser()`, `updateUserRole()`, `updateUserStatus()`, `getPharmacyActivities()`, and `getPharmacyBranches()` to real backend endpoints when mock mode is disabled.
-- **Backend High-Availability Fallback Store:**
-  - Added `mockUserStore.ts` and integrated `isDbReachable()` checks in `auth.service.ts` and `user.service.ts` so authentication, user management, and RBAC routes function consistently in both PostgreSQL and offline environments without unhandled connection timeouts.
-  - Mounted `/staff` route aliases in Express router (`backend/src/routes/index.ts`) ensuring compatibility across `/staff` and `/users/staff`.
+### Phase Information
+- **Phase Number:** Phase 16
+- **Phase Name:** Pharmacy Onboarding and Verification
+- **Current Status:** Completed & Fully Verified
+- **Date of Update:** December 9, 2026
 
-### 2. Comprehensive Quality & Verification Results:
-- **Prisma Schema Validation:** `npm run prisma:validate` — **PASS** (Code 0, Schema valid).
-- **Backend TypeScript Compilation:** `npm run server:build` — **PASS** (0 errors).
-- **Automated Test Suite:** `npm run test:all` — **137/137 PASSING** across 39 suites.
-- **Frontend Codebase Lint:** `npm run lint` (`tsc --noEmit`) — **PASS** (0 errors).
-- **Frontend Production Bundle:** `npm run build` (`tsc && vite build`) — **PASS** (0 errors).
+### Implementation Details
+- **1. Pharmacy Registration & Configurable Requirements (`/api/v1/verification/register`, `/requirements`, `/applications`):**
+  - Self-service onboarding (`registerPharmacy`) and draft creation collecting only necessary business, owner, contact, address, branch, and applicable registration details.
+  - Configurable document checklist (`VerificationConfigService`) editable by `PLATFORM_ADMIN` without hardcoding jurisdiction-specific regulatory rules.
+- **2. Verification Workflow & Admin Review:**
+  - Full 7-state lifecycle: `DRAFT`, `SUBMITTED`, `UNDER_REVIEW`, `APPROVED`, `REJECTED`, `MORE_INFO_REQUIRED`, `SUSPENDED`.
+  - Admin actions (`START_REVIEW`, `APPROVE`, `REJECT`, `REQUEST_MORE_INFO`, `SUSPEND`, `REINSTATE`) restricted to `PLATFORM_ADMIN` with mandatory review remarks, requested-items list, and full chronological verification history.
+- **3. Secure Document Storage & Access Control (`SecureDocumentStorage`):**
+  - Validates MIME types, extensions, binary magic signatures (`PDF`, `JPEG`, `PNG`, `WEBP`), and max file sizes (`5 MB`), sanitizes filenames, computes SHA-256 checksums, and stores files in private storage outside public web roots.
+  - Document download endpoint enforces strict access control (`PLATFORM_ADMIN` or owning `PHARMACY_OWNER` only) with `X-Content-Type-Options: nosniff`, `Content-Security-Policy: sandbox`, and `AuditLog` tracking.
+- **4. Pharmacy Access Gatekeeping (`assertOrganizationApproved`):**
+  - Unapproved or suspended pharmacies are blocked (`403 Forbidden`) from publishing medicines (`createMedicine`, `createInventory`, `addBatch`) or accepting customer orders (`createOrder`, `updateOrderStatus`), while existing verified pharmacies (`pharm_1`, `pharm_2`) continue operating without disruption.
+- **5. Frontend Portals & Localization:**
+  - Created `PharmacyOnboardingPage.tsx` (`/register-pharmacy` and `/pharmacy/onboarding`) and `AdminVerificationPage.tsx` (`/admin/verifications`).
+  - Updated trilingual locales (`en`, `hi`, `mr`) with 100% key parity (666 keys/language).
 
+### Testing Information
+- **Build Status:** Passing (`npm run build` — `tsc && vite build` in 16.05s — 0 errors)
+- **Lint/Typecheck Status:** Passing (`npm run lint` — `tsc --noEmit` 0 errors)
+- **Backend Server Build:** Passing (`npm run server:build` — `tsc -p backend/tsconfig.json` 0 errors)
+- **Tests Executed:** **235 automated tests** across 73 test suites (`npm run test:all`, including **8/8** in `npm run test:phase16`)
+- **Tests Passed:** **235 passed** (100%)
+- **Tests Failed:** 0 failed
 
+---
 
+## Latest Phase Report: Phase 17 — Advanced Business Analytics Dashboard (COMPLETED)
 
+- **Backend Analytics Engine (`backend/src/services/report.service.ts`, `backend/src/controllers/report.controller.ts`, `backend/src/utils/pdfGenerator.ts`):**
+  - Implemented server-side aggregation over `Order`, `POSSale`, `Payment`, `Inventory`, `InventoryBatch`, `Branch`, and `Medicine`.
+  - Financial accuracy separation: reports `grossSales`, `discounts`, `refunds`, `netRevenue`, and COGS-based `estimatedGrossProfit` (calculated from `InventoryBatch.purchasePrice` with `costDataCoveragePct`), while keeping `actualProfit: null` and `actualProfitAvailable: false` because operating expense data is not stored in the schema.
+  - Added `resolveDateRange` supporting `today`, `7d`/`week`, `30d`/`month`, `monthly`, `90d`, `ytd`, and `custom` (`startDate` & `endDate` validated with 400 on invalid ranges) plus `resolveScope` enforcing organization/branch isolation (`PHARMACY_OWNER`, `BRANCH_MANAGER`, `PLATFORM_ADMIN`, blocking customers).
+  - Implemented zero-dependency PDF 1.4 export (`generateAnalyticsPdfBuffer` in `backend/src/utils/pdfGenerator.ts`) alongside CSV (preserving Phase 10H compatibility headers) and JSON via `GET /api/v1/reports/export`.
+- **Frontend Analytics UI (`src/services/api/reportApi.ts`, `src/pages/pharmacy/PharmacyReportsPage.tsx`, `src/pages/admin/AdminReportsPage.tsx`):**
+  - Added preset and custom date range filters, role-scoped branch selector, CSV/PDF export actions, financial KPI cards with profit-policy disclosure, `RevenueTrendChart` SVG visualization, online vs offline POS split, order status distribution, inventory valuation & stock status breakdown, branch performance bars, and top-selling medicines table.
+- **Verification:**
+  - Added `backend/tests/phase17Analytics.test.ts` and registered `test:phase17` in `package.json`.
+  - `npm run test:all`: **242/242 tests passing** across **78 suites** (including **7/7** Phase 17 tests across 5 suites).
+  - `npm run server:build`: exited with code 0.
+  - `npm run build` (`tsc && vite build`): exited with code 0 in 13.14s (1708 modules).
+
+---
+
+## Latest Phase Report: Phase 18 — Smart Delivery Management (COMPLETED)
+
+- **Schema & Configuration (`prisma/schema.prisma`, `backend/src/config/env.ts`):**
+  - Expanded `DeliveryStatus` enum to all 7 lifecycle states: `READY_FOR_PICKUP`, `ASSIGNED`, `PICKED_UP`, `OUT_FOR_DELIVERY`, `DELIVERED`, `FAILED`, and `RETURNED`, with timestamp, SLA `dueBy`, `failureReason`, `attemptCount`, `proofOfDelivery`, and `statusHistory` fields on `Delivery`.
+  - Added optional `MAP_SERVICE_PROVIDER`, `MAP_SERVICE_API_KEY`, `MAP_SERVICE_BASE_URL`, and `DELIVERY_SLA_MINUTES` (default 90) configuration options.
+- **Backend Delivery Logistics, Honest Route Optimization & Secure POD (`backend/src/services/delivery.service.ts`, `backend/src/services/delivery/routeOptimizer.service.ts`, `backend/src/services/delivery/deliveryPodStorage.ts`, `backend/src/controllers/delivery.controller.ts`, `backend/src/routes/delivery.routes.ts`, `backend/src/validators/delivery.validator.ts`):**
+  - Added `/deliveries/ready-orders`, `/deliveries/dashboard`, `/deliveries/staff`, `/deliveries/:id/assign`, `/deliveries/:id/cancel`, `/deliveries/:id/pod`, `/deliveries/:id/pod/file`, and `/deliveries/optimize` routes with strict role & tenant isolation.
+  - Enforced the delivery state machine (`READY_FOR_PICKUP` -> `ASSIGNED` -> `PICKED_UP` -> `OUT_FOR_DELIVERY` -> `DELIVERED`/`FAILED`/`RETURNED`, plus `ASSIGNED -> OUT_FOR_DELIVERY` compatibility and `FAILED -> ASSIGNED` retry reassignment) and automatic `RETURNED` synchronization in `backend/src/services/order.service.ts` when orders are cancelled/rejected.
+  - Reused `SecureDocumentStorage` in `deliveryPodStorage.ts` for magic-byte/MIME/size-validated POD attachments with SHA-256 verification and strict authorized access.
+  - Implemented `DeliveryRouteOptimizerService` to group nearby deliveries reliably by postal zone or verified coordinates/mapping provider without ever fabricating live GPS locations or ETAs.
+- **Frontend Smart Delivery Console (`src/types/index.ts`, `src/services/api/deliveryApi.ts`, `src/pages/pharmacy/PharmacyDeliveriesPage.tsx`):**
+  - Upgraded `PharmacyDeliveriesPage` with 6 delivery KPI cards (Pending Pickup, Assigned, Active Runs, Completed, Delayed SLA, Failed/Returned), search & delayed-only filtering, ready-for-delivery dispatch queue, assign/reassign courier modal, failure/return workflows, Proof of Delivery capture & viewer modals, and truthful route optimization view.
+- **Verification:**
+  - Added `backend/tests/phase18Delivery.test.ts` and registered `test:phase18` in `package.json`.
+  - `npm run test:all`: **249/249 tests passing** across **84 suites** (including **7/7** Phase 18 tests across 6 suites).
+  - `npm run server:build`: exited with code 0.
+  - `npm run lint`: exited with code 0.
+  - `npm run build` (`tsc && vite build`): exited with code 0 in 13.61s (1708 modules).
+
+---
+
+## Latest Phase Report: Phase 19 — Customer Loyalty and Rewards (COMPLETED)
+
+- **Schema & Compliance Engine (`prisma/schema.prisma`, `backend/src/services/loyalty/complianceGuard.ts`, `backend/src/services/loyalty/types.ts`):**
+  - Modeled `LoyaltyConfig`, `LoyaltyWallet`, `LoyaltyTransaction`, `LoyaltyCoupon`, `PromotionalCampaign`, `CouponRedemption`, and `ReferralRecord` (preserving full backwards compatibility on the deployed `orders` table).
+  - Enforced strict pharmacy compliance guardrails in `complianceGuard.ts`: prescription medicines (`prescriptionRequired: true`) are permanently excluded from promotional discounts and reward accrual, bulk/BOGO/Schedule-H promotional patterns are rejected, coupons/campaigns are locked to `OTC_ONLY`, percentage discounts are capped at 40%, and bonus point multipliers are capped at 3x.
+- **Loyalty Service, Ledger Idempotency & Order/Payment Integration (`backend/src/services/loyalty/loyalty.service.ts`, `backend/src/services/order.service.ts`, `backend/src/services/payment.service.ts`, `backend/src/routes/loyalty.routes.ts`, `backend/src/controllers/loyalty.controller.ts`, `backend/src/validators/loyalty.validator.ts`):**
+  - Implemented configurable rules (`earnRatePer100Inr`, `pointValueInr`, `minEligibleOrderAmount`, `maxPointsPerOrder`, `pointsExpiryDays`, `maxRedemptionPercentOfOrder`, `maxRedeemablePointsPerOrder`, `minRedemptionPoints`, `referralBonusPoints`, `referralMinOrderAmount`), FIFO credit-lot consumption, and lazy + admin-triggered point expiry (`EXPIRE`).
+  - Supported `PERCENTAGE` & `FLAT` OTC coupons, promotional campaigns, first-order-only offers, referral reward claiming (unlocking after referee's qualifying OTC order, blocking self-referrals & duplicates), min-order checks, expiry checks, and global/per-customer usage limits.
+  - Wired server-authoritative checkout reward evaluation & atomic redemption commit into `order.service.ts` plus idempotent reversal (`REVERSAL`, `REFUND_RESTORE`, coupon rollback) on order cancellation/rejection and payment refund webhooks (`payment.service.ts`).
+- **Frontend Customer Wallet, Checkout & Admin Governance (`src/services/api/loyaltyApi.ts`, `src/pages/customer/CustomerWalletPage.tsx`, `src/pages/customer/CheckoutPage.tsx`, `src/pages/admin/AdminLoyaltyPage.tsx`, `src/App.tsx`, `src/layouts/CustomerLayout.tsx`, `src/layouts/AdminLayout.tsx`):**
+  - Added `/customer/wallet` showing Available Points, Points Earned, Points Redeemed, Expired Points, Compliance Banner, Referral Code share/claim, available OTC coupons/campaigns, and full transaction history ledger.
+  - Integrated OTC coupon & loyalty points redemption preview directly into `CheckoutPage.tsx`.
+  - Added `/admin/loyalty` for `PLATFORM_ADMIN` rule configuration, coupon/campaign creation/pausing, and governance totals.
+- **Verification:**
+  - Added `backend/tests/phase19Loyalty.test.ts` and registered `test:phase19` in `package.json`.
+  - `npm run test:all`: **255/255 tests passing** across **88 suites** (including **6/6** Phase 19 tests across 4 suites).
+  - `npm run server:build`: exited with code 0.
+  - `npm run lint`: exited with code 0.
+  - `npm run build` (`tsc && vite build`): exited with code 0 in 13.14s (1711 modules).
+
+---
+
+## Strict Execution Control — Standby Mode
+
+> [!IMPORTANT]
+> **Phase 19 is COMPLETE.** Phase 20 (**Final System Testing & Deployment Hardening**) will NOT begin until explicit user authorization is provided.
+
+| Phase | Phase Name | Status | Key Scope & Objectives |
+| :--- | :--- | :--- | :--- |
+| **Phase 19** | Customer Loyalty and Rewards | **COMPLETED** | OTC-only reward rules, FIFO expiry ledger, coupons, campaigns, referrals, first-order offers, cancellation/refund reversals & admin controls. |
+| **Phase 20** | Final System Testing & Deployment Hardening | **PENDING** | End-to-end security penetration audit, load testing, disaster recovery verification, production cluster deployment sign-off. |
+
+---
+
+## Strict Development Control & Governance
+
+> [!IMPORTANT]
+> **Strict Execution Rule:** Under no circumstances should Phase 14 or subsequent phases be initiated without explicit user confirmation. All work must remain in standby until the user directs the next step.
 

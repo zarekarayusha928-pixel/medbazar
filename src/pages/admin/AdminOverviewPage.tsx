@@ -22,8 +22,10 @@ import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@
 import { adminService, AdminDashboardMetrics } from '@/services/api/adminService';
 import { Pharmacy, PharmacyActivity } from '@/types';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 
 export const AdminOverviewPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'pharmacy']);
   const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [metrics, setMetrics] = useState<AdminDashboardMetrics>({
@@ -76,13 +78,13 @@ export const AdminOverviewPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
-              SUPERADMIN CONSOLE
+              {t('admin:overview.badge', 'SUPERADMIN CONSOLE')}
             </span>
             <span className="text-xs text-gray-400">System v2.4</span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">Platform Admin Dashboard</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:overview.title', 'Platform Admin Dashboard')}</h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Real-time oversight of multi-tenant pharmacies, physical branches, catalogue, and transactions
+            {t('admin:overview.subtitle', 'Real-time oversight of multi-tenant pharmacies, physical branches, catalogue, and transactions')}
           </p>
         </div>
 
@@ -94,11 +96,11 @@ export const AdminOverviewPage: React.FC = () => {
             isLoading={loading}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
-            Refresh
+            {t('admin:overview.refresh', 'Refresh')}
           </Button>
           <Link to="/admin/pharmacies">
             <Button size="sm" leftIcon={<Plus className="w-3.5 h-3.5" />}>
-              Onboard Pharmacy
+              {t('admin:overview.onboardPharmacy', 'Onboard Pharmacy')}
             </Button>
           </Link>
         </div>
@@ -110,16 +112,16 @@ export const AdminOverviewPage: React.FC = () => {
         <Card className="hover:border-gray-300 transition-colors">
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Total Pharmacies</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:overview.totalPharmacies', 'Total Pharmacies')}</span>
               <Building2 className="w-4 h-4 text-brand-600" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-extrabold text-gray-900">{metrics.totalPharmacies}</span>
-              <span className="text-[11px] text-gray-500">organizations</span>
+              <span className="text-[11px] text-gray-500">{t('admin:overview.organizations', 'organizations')}</span>
             </div>
             <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
               <Link to="/admin/pharmacies" className="text-brand-600 hover:text-brand-800 font-medium inline-flex items-center gap-1">
-                View all <ArrowRight className="w-3 h-3" />
+                {t('admin:overview.viewAll', 'View all')} <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </CardBody>
@@ -129,15 +131,15 @@ export const AdminOverviewPage: React.FC = () => {
         <Card className="hover:border-gray-300 transition-colors">
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Active Pharmacies</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:overview.activePharmacies', 'Active Pharmacies')}</span>
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
               <span className="text-2xl font-extrabold text-emerald-700">{metrics.activePharmacies}</span>
-              <span className="text-[11px] text-emerald-600 font-medium">operational</span>
+              <span className="text-[11px] text-emerald-600 font-medium">{t('admin:overview.operational', 'operational')}</span>
             </div>
             <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px] text-gray-500">
-              <span>{metrics.totalPharmacies - metrics.activePharmacies} pending/inactive</span>
+              <span>{metrics.totalPharmacies - metrics.activePharmacies} {t('admin:overview.pendingInactive', 'pending/inactive')}</span>
             </div>
           </CardBody>
         </Card>
@@ -146,7 +148,7 @@ export const AdminOverviewPage: React.FC = () => {
         <Card className="hover:border-gray-300 transition-colors">
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Branches</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:overview.branches', 'Branches')}</span>
               <GitBranch className="w-4 h-4 text-blue-600" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
@@ -155,7 +157,7 @@ export const AdminOverviewPage: React.FC = () => {
             </div>
             <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
               <Link to="/admin/branches" className="text-blue-600 hover:text-blue-800 font-medium inline-flex items-center gap-1">
-                Directory <ArrowRight className="w-3 h-3" />
+                {t('admin:overview.viewAll', 'Directory')} <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </CardBody>
@@ -165,7 +167,7 @@ export const AdminOverviewPage: React.FC = () => {
         <Card className="hover:border-gray-300 transition-colors">
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Customers</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:overview.customers', 'Customers')}</span>
               <Users2 className="w-4 h-4 text-teal-600" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
@@ -174,7 +176,7 @@ export const AdminOverviewPage: React.FC = () => {
             </div>
             <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
               <Link to="/admin/users" className="text-teal-600 hover:text-teal-800 font-medium inline-flex items-center gap-1">
-                User accounts <ArrowRight className="w-3 h-3" />
+                {t('admin:overview.viewAll', 'User accounts')} <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </CardBody>
@@ -184,7 +186,7 @@ export const AdminOverviewPage: React.FC = () => {
         <Card className="hover:border-gray-300 transition-colors">
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Orders</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:overview.orders', 'Orders')}</span>
               <ShoppingBag className="w-4 h-4 text-purple-600" />
             </div>
             <div className="mt-2 flex items-baseline gap-2">
@@ -193,7 +195,7 @@ export const AdminOverviewPage: React.FC = () => {
             </div>
             <div className="mt-2 pt-2 border-t border-gray-100 flex items-center justify-between text-[11px]">
               <Link to="/admin/reports" className="text-purple-600 hover:text-purple-800 font-medium inline-flex items-center gap-1">
-                Order metrics <ArrowRight className="w-3 h-3" />
+                {t('admin:overview.viewAll', 'Order metrics')} <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </CardBody>
@@ -203,7 +205,7 @@ export const AdminOverviewPage: React.FC = () => {
         <Card className="hover:border-gray-300 transition-colors bg-white">
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase text-brand-900">Platform Sales</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase text-brand-900">{t('admin:overview.platformSales', 'Platform Sales')}</span>
               <IndianRupee className="w-4 h-4 text-brand-700" />
             </div>
             <div className="mt-2">
@@ -214,7 +216,7 @@ export const AdminOverviewPage: React.FC = () => {
             </div>
             <div className="mt-2 pt-2 border-t border-brand-100/80 flex items-center justify-between text-[11px]">
               <Link to="/admin/reports" className="text-brand-700 hover:text-brand-900 font-semibold inline-flex items-center gap-1">
-                View reports <ArrowRight className="w-3 h-3" />
+                {t('admin:overview.viewAll', 'View reports')} <ArrowRight className="w-3 h-3" />
               </Link>
             </div>
           </CardBody>
@@ -240,11 +242,11 @@ export const AdminOverviewPage: React.FC = () => {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Pharmacy</TableHead>
-                  <TableHead>Owner</TableHead>
-                  <TableHead>Branches</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Action</TableHead>
+                  <TableHead>{t('admin:pharmacies.colName', 'Pharmacy')}</TableHead>
+                  <TableHead>{t('admin:pharmacies.colOwner', 'Owner')}</TableHead>
+                  <TableHead>{t('admin:pharmacies.colBranches', 'Branches')}</TableHead>
+                  <TableHead>{t('admin:pharmacies.colStatus', 'Status')}</TableHead>
+                  <TableHead className="text-right">{t('admin:pharmacies.colActions', 'Action')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>

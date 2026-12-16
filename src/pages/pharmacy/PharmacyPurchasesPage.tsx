@@ -8,8 +8,10 @@ import { supplierApi } from '@/services/api/supplierApi';
 import { PurchaseOrder, Supplier } from '@/types';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyPurchasesPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
   const [purchases, setPurchases] = useState<PurchaseOrder[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
@@ -131,10 +133,10 @@ export const PharmacyPurchasesPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Procurement & Purchases
+              {t('pharmacy:purchases.title', 'Procurement & Purchases')}
             </h1>
             <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
-              {filtered.length} purchase orders
+              {filtered.length} {t('common:nav.orders', 'purchase orders')}
             </span>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
@@ -157,7 +159,7 @@ export const PharmacyPurchasesPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>New Purchase Order</span>
+            <span>{t('pharmacy:purchases.newPurchase', 'New Purchase Order')}</span>
           </button>
         </div>
       </div>
@@ -172,7 +174,7 @@ export const PharmacyPurchasesPage: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search supplier, PO number..."
+            placeholder={t('common:actions.search', 'Search supplier, PO number...')}
             className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
           />
         </div>
@@ -184,14 +186,14 @@ export const PharmacyPurchasesPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">PO Number</th>
-                <th className="py-2.5 px-3">Supplier</th>
-                <th className="py-2.5 px-3">Branch</th>
-                <th className="py-2.5 px-3">Items Summary</th>
-                <th className="py-2.5 px-3">Total Value</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Date</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3">{t('pharmacy:purchases.invoiceNo', 'PO Number')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:purchases.supplier', 'Supplier')}</th>
+                <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:purchases.purchaseItems', 'Items Summary')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:purchases.total', 'Total Value')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.status', 'Status')}</th>
+                <th className="py-2.5 px-3">{t('customer:orderList.orderDate', 'Date')}</th>
+                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200 font-sans">

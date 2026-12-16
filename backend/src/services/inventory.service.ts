@@ -1,6 +1,7 @@
 import { prisma, isDbReachable } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { StockStatus, MovementType, MovementReferenceType } from '@prisma/client';
+import { verificationService } from './verification/verification.service.js';
 
 export interface InventoryFilters {
   branchId?: string;
@@ -129,15 +130,13 @@ export class InventoryService {
           orderBy: { updatedAt: 'desc' },
         });
 
-        if (items.length > 0) {
-          if (filters.expiringSoon) {
-            const thresholdDate = new Date(Date.now() + 90 * 86400000);
-            return items.filter((inv) =>
-              inv.batches.some((b) => new Date(b.expiryDate) <= thresholdDate)
-            );
-          }
-          return items;
+        if (filters.expiringSoon) {
+          const thresholdDate = new Date(Date.now() + 90 * 86400000);
+          return items.filter((inv) =>
+            inv.batches.some((b) => new Date(b.expiryDate) <= thresholdDate)
+          );
         }
+        return items;
       } catch (_err) {
         // Fallback
       }
@@ -219,6 +218,11 @@ export class InventoryService {
     reorderLevel?: number;
     initialQuantity?: number;
   }) {
+    await verificationService.assertOrganizationApproved(
+      data.organizationId,
+      'publish medicines to branch inventory'
+    );
+
     const reorderLevel = data.reorderLevel ?? 10;
     const initialQuantity = data.initialQuantity ?? 0;
     const status = calculateStatus(initialQuantity, reorderLevel);
@@ -369,6 +373,11 @@ export class InventoryService {
             throw ApiError.notFound(`Inventory item '${inventoryId}' not found.`);
           }
 
+          await verificationService.assertOrganizationApproved(
+            inventory.organizationId,
+            'publish medicine batches'
+          );
+
           const newBatch = await tx.inventoryBatch.create({
             data: {
               inventoryId,
@@ -417,6 +426,11 @@ export class InventoryService {
       throw ApiError.notFound(`Inventory item '${inventoryId}' not found.`);
     }
 
+    await verificationService.assertOrganizationApproved(
+      item.organizationId,
+      'publish medicine batches'
+    );
+
     const newBatch = {
       id: `batch_${Date.now()}`,
       inventoryId,
@@ -460,7 +474,8 @@ export class InventoryService {
       batchNumber?: string;
       notes?: string;
     },
-    userId: string
+    userId: string,
+    actor?: { role: string; organizationId?: string; branchId?: string }
   ) {
     if (data.sourceBranchId === data.destinationBranchId) {
       throw ApiError.badRequest('Source and destination branches must be different.');
@@ -485,6 +500,12 @@ export class InventoryService {
 
           if (!sourceInv) {
             throw ApiError.notFound('Medicine is not stocked at the source branch.');
+          }
+
+          if (actor && actor.role !== 'PLATFORM_ADMIN') {
+            if (!actor.organizationId || sourceInv.organizationId !== actor.organizationId) {
+              throw ApiError.forbidden('Tenant Access Violation: Cannot transfer stock from another organization.');
+            }
           }
 
           if (sourceInv.quantity < data.quantity) {
@@ -601,6 +622,12 @@ export class InventoryService {
 
     if (!source) {
       throw ApiError.notFound('Medicine is not stocked at the source branch.');
+    }
+
+    if (actor && actor.role !== 'PLATFORM_ADMIN') {
+      if (!actor.organizationId || source.organizationId !== actor.organizationId) {
+        throw ApiError.forbidden('Tenant Access Violation: Cannot transfer stock from another organization.');
+      }
     }
 
     if (data.destinationBranchId.includes('other') || data.destinationBranchId.startsWith('ext_')) {

@@ -20,6 +20,14 @@ router.get(
   (req, res, next) => userController.getStaff(req, res, next)
 );
 
+// Update preferred language for current user
+router.put('/me/language', authenticate, (req, res, next) =>
+  userController.updateLanguage(req, res, next)
+);
+router.patch('/me/language', authenticate, (req, res, next) =>
+  userController.updateLanguage(req, res, next)
+);
+
 // List users (admin / owner / manager only)
 router.get(
   '/',

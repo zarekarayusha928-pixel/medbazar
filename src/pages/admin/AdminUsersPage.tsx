@@ -23,10 +23,12 @@ import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog';
 import { Input } from '@/components/ui/Input';
 import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/api/adminService';
 import { User, UserRole, Pharmacy, Branch } from '@/types';
 
 export const AdminUsersPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'pharmacy']);
   const { showToast } = useToast();
 
   const [users, setUsers] = useState<User[]>([]);
@@ -208,9 +210,9 @@ export const AdminUsersPage: React.FC = () => {
               ACCESS CONTROL
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">Platform Users & Roles</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:users.title', 'Platform Users & Roles')}</h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Directory of administrative, pharmacy operational, staff, and customer accounts
+            {t('admin:users.subtitle', 'Directory of administrative, pharmacy operational, staff, and customer accounts')}
           </p>
         </div>
 
@@ -222,14 +224,14 @@ export const AdminUsersPage: React.FC = () => {
             isLoading={loading}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
-            Refresh
+            {t('admin:overview.refresh', 'Refresh')}
           </Button>
           <Button
             size="sm"
             onClick={() => setAddModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" />}
           >
-            Add User
+            {t('pharmacy:staff.addMember', 'Add User')}
           </Button>
         </div>
       </div>
@@ -238,7 +240,7 @@ export const AdminUsersPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
         <div className="w-full sm:w-72">
           <SearchInput
-            placeholder="Search by name, email, phone..."
+            placeholder={t('admin:users.search', 'Search by name, email, phone...')}
             value={searchQuery}
             onChange={(val) => {
               setSearchQuery(val);
@@ -250,7 +252,7 @@ export const AdminUsersPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Role:</span>
+            <span className="text-xs text-gray-500 font-medium">{t('admin:users.role', 'Role')}:</span>
             <select
               value={selectedRole}
               onChange={(e) => {
@@ -259,7 +261,7 @@ export const AdminUsersPage: React.FC = () => {
               }}
               className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
-              <option value="ALL">All Roles</option>
+              <option value="ALL">{t('admin:users.filterRole', 'All Roles')}</option>
               <option value="PLATFORM_ADMIN">PLATFORM_ADMIN</option>
               <option value="PHARMACY_OWNER">PHARMACY_OWNER</option>
               <option value="BRANCH_MANAGER">BRANCH_MANAGER</option>

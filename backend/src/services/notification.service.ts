@@ -1,6 +1,18 @@
 import { prisma, isDbReachable } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { AuthenticatedUser } from '../types/index.js';
+import {
+  NotificationChannel,
+  NotificationEvent,
+  NotificationLanguage,
+  NOTIFICATION_TEMPLATES,
+  renderTemplate,
+} from './notifications/templates.js';
+import { notificationPreferenceService, UserNotificationPreferences } from './notifications/preference.service.js';
+import { notificationQueueService, NotificationJob } from './notifications/queue.service.js';
+import { smsProvider } from './notifications/providers/sms.provider.js';
+import { whatsAppProvider } from './notifications/providers/whatsapp.provider.js';
+import { emailProvider } from './notifications/providers/email.provider.js';
 
 export type NotificationCategory =
   | 'ORDER_UPDATE'
@@ -29,6 +41,17 @@ export interface MockNotification {
   createdAt: string;
 }
 
+export interface SendEventNotificationInput {
+  event: NotificationEvent;
+  userId: string;
+  recipientPhone?: string;
+  recipientEmail?: string;
+  referenceId?: string;
+  language?: NotificationLanguage;
+  variables: Record<string, string | number | undefined | null>;
+  channels?: NotificationChannel[];
+}
+
 const mockNotifications: MockNotification[] = [
   {
     id: 'notif_1',
@@ -52,21 +75,169 @@ const mockNotifications: MockNotification[] = [
   },
 ];
 
-
-
 export class NotificationService {
   /**
-   * Channel integration status: Truthfully reports that external SMS, Email, and WhatsApp
-   * providers are disabled until credentials are configured.
+   * Channel integration status: Truthfully reports the real configuration state of external channels.
    */
   getChannelsStatus() {
+    const smsInfo = smsProvider.getProviderInfo();
+    const waInfo = whatsAppProvider.getProviderInfo();
+    const emailInfo = emailProvider.getProviderInfo();
+    const stats = notificationQueueService.getStats();
+
     return {
       inApp: { enabled: true, status: 'ACTIVE' },
-      sms: { enabled: false, status: 'UNCONFIGURED', provider: 'Twilio / Fast2SMS' },
-      email: { enabled: false, status: 'UNCONFIGURED', provider: 'SendGrid / AWS SES' },
-      whatsapp: { enabled: false, status: 'UNCONFIGURED', provider: 'Meta WhatsApp Cloud API' },
-      message: 'In-app notifications active. External messaging channels remain disabled until real providers are configured.',
+      sms: {
+        enabled: smsInfo.configured,
+        status: smsInfo.configured ? 'ACTIVE' : 'UNCONFIGURED',
+        provider: smsInfo.provider,
+        description: smsInfo.description,
+      },
+      email: {
+        enabled: emailInfo.configured,
+        status: emailInfo.configured ? 'ACTIVE' : 'UNCONFIGURED',
+        provider: emailInfo.provider,
+        description: emailInfo.description,
+      },
+      whatsapp: {
+        enabled: waInfo.configured,
+        status: waInfo.configured ? 'ACTIVE' : 'UNCONFIGURED',
+        provider: waInfo.provider,
+        description: waInfo.description,
+      },
+      stats: {
+        total: stats.total,
+        sent: stats.sent,
+        delivered: stats.delivered,
+        failed: stats.failed,
+        pending: stats.pending,
+        providerNotConfigured: stats.providerNotConfigured,
+        optedOut: stats.optedOut,
+      },
+      message:
+        'In-app notifications active. External messaging channels truthfully report configured or pending credentials.',
     };
+  }
+
+  /**
+   * Dispatch a notification across multiple channels respecting templates and preferences
+   */
+  async sendEventNotification(input: SendEventNotificationInput): Promise<NotificationJob[]> {
+    const userPrefs = await notificationPreferenceService.getPreferences(input.userId);
+    const lang = input.language || userPrefs.preferredLanguage || 'en';
+    const templates = NOTIFICATION_TEMPLATES[input.event]?.[lang] || NOTIFICATION_TEMPLATES[input.event]?.en;
+
+    if (!templates) {
+      throw ApiError.badRequest(`Unsupported notification event '${input.event}'.`);
+    }
+
+    const title = renderTemplate(templates.title, input.variables);
+    const smsContent = renderTemplate(templates.sms, input.variables);
+    const whatsappContent = renderTemplate(templates.whatsapp, input.variables);
+    const emailSubject = renderTemplate(templates.emailSubject, input.variables);
+    const emailBody = renderTemplate(templates.emailBody, input.variables);
+
+    const channelsToDispatch = input.channels || (['IN_APP', 'WHATSAPP', 'SMS', 'EMAIL'] as NotificationChannel[]);
+    const jobs: NotificationJob[] = [];
+
+    for (const channel of channelsToDispatch) {
+      let content = '';
+      let recipient = input.userId;
+
+      if (channel === 'IN_APP') {
+        content = smsContent; // Compact concise summary for in-app alert
+        recipient = input.userId;
+
+        // Also create the live in-app record for the notification bell
+        await this.createNotification({
+          userId: input.userId,
+          title,
+          message: content,
+          type: this.mapEventTypeToCategory(input.event),
+          linkUrl: input.variables.trackingUrl ? String(input.variables.trackingUrl) : undefined,
+        });
+      } else if (channel === 'SMS') {
+        content = smsContent;
+        recipient = input.recipientPhone || userPrefs.phoneNumber || '+919999999999';
+      } else if (channel === 'WHATSAPP') {
+        content = whatsappContent;
+        recipient = input.recipientPhone || userPrefs.phoneNumber || '+919999999999';
+      } else if (channel === 'EMAIL') {
+        content = `${emailSubject}\n\n${emailBody}`;
+        recipient = input.recipientEmail || userPrefs.emailAddress || 'customer@medbazar.in';
+      }
+
+      const job = await notificationQueueService.enqueue({
+        event: input.event,
+        channel,
+        userId: input.userId,
+        recipient,
+        title,
+        content,
+        referenceId: input.referenceId,
+        metadata: {
+          ...input.variables,
+          language: lang,
+          subject: channel === 'EMAIL' ? emailSubject : undefined,
+        },
+      });
+
+      jobs.push(job);
+    }
+
+    return jobs;
+  }
+
+  private mapEventTypeToCategory(event: NotificationEvent): NotificationCategory {
+    switch (event) {
+      case 'ORDER_PLACED':
+      case 'PAYMENT_CONFIRMED':
+      case 'ORDER_ACCEPTED':
+      case 'ORDER_PACKED':
+      case 'ORDER_CANCELLED':
+      case 'REFUND_ISSUED':
+        return 'ORDER_UPDATE';
+      case 'PRESCRIPTION_SUBMITTED':
+      case 'PRESCRIPTION_APPROVED':
+      case 'PRESCRIPTION_REJECTED':
+        return 'PRESCRIPTION_UPDATE';
+      case 'ORDER_DISPATCHED':
+      case 'DELIVERY_COMPLETED':
+        return 'DELIVERY_UPDATE';
+      case 'ACCOUNT_ALERT':
+      default:
+        return 'SYSTEM';
+    }
+  }
+
+  /**
+   * User preferences methods
+   */
+  async getUserPreferences(userId: string): Promise<UserNotificationPreferences> {
+    return notificationPreferenceService.getPreferences(userId);
+  }
+
+  async updateUserPreferences(
+    userId: string,
+    updates: Partial<Omit<UserNotificationPreferences, 'userId' | 'updatedAt'>>
+  ): Promise<UserNotificationPreferences> {
+    return notificationPreferenceService.updatePreferences(userId, updates);
+  }
+
+  /**
+   * Admin dashboard methods
+   */
+  getAdminStats() {
+    return notificationQueueService.getStats();
+  }
+
+  getAdminLogs(filters?: {
+    channel?: NotificationChannel;
+    status?: any;
+    userId?: string;
+    limit?: number;
+  }) {
+    return notificationQueueService.getLogs(filters);
   }
 
   /**

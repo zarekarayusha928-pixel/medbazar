@@ -6,8 +6,10 @@ import { useToast } from '@/components/ui/Toast';
 import { MOCK_PRESCRIPTIONS } from '@/services/api/mockData';
 import { prescriptionApi } from '@/services/api/prescriptionApi';
 import { Prescription } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyPrescriptionsPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
   const [prescriptions, setPrescriptions] = useState<Prescription[]>(MOCK_PRESCRIPTIONS);
 
@@ -126,14 +128,14 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Prescription Verification Queue
+              {t('pharmacy:prescriptions.title', 'Prescription Verification Queue')}
             </h1>
             <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
               Schedule H / H1 Drugs
             </span>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Mandatory pharmacist clinical review before order confirmation and dispensing
+            {t('pharmacy:prescriptions.pendingVerification', 'Mandatory pharmacist clinical review before order confirmation and dispensing')}
           </p>
         </div>
       </div>
@@ -144,12 +146,12 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">Customer</th>
-                <th className="py-2.5 px-3">Order</th>
-                <th className="py-2.5 px-3">Uploaded Date</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3">Reviewer</th>
-                <th className="py-2.5 px-3 text-right">Action</th>
+                <th className="py-2.5 px-3">{t('pharmacy:prescriptions.patient', 'Customer')}</th>
+                <th className="py-2.5 px-3">{t('common:nav.orders', 'Order')}</th>
+                <th className="py-2.5 px-3">{t('customer:orderList.orderDate', 'Uploaded Date')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:inventory.status', 'Status')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:prescriptions.doctor', 'Reviewer')}</th>
+                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200">
@@ -173,10 +175,10 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
 
                   {/* Status */}
                   <td className="py-2.5 px-3">
-                    {rx.status === 'APPROVED' && <Badge variant="success" size="sm">Approved</Badge>}
-                    {rx.status === 'PENDING_REVIEW' && <Badge variant="warning" size="sm">Pending Review</Badge>}
-                    {rx.status === 'REJECTED' && <Badge variant="danger" size="sm">Rejected</Badge>}
-                    {rx.status === 'NEEDS_INFORMATION' && <Badge variant="info" size="sm">Needs Info</Badge>}
+                    {rx.status === 'APPROVED' && <Badge variant="success" size="sm">{t('customer:orderList.statusDelivered', 'Approved')}</Badge>}
+                    {rx.status === 'PENDING_REVIEW' && <Badge variant="warning" size="sm">{t('pharmacy:prescriptions.pendingVerification', 'Pending Review')}</Badge>}
+                    {rx.status === 'REJECTED' && <Badge variant="danger" size="sm">{t('customer:orderList.statusCancelled', 'Rejected')}</Badge>}
+                    {rx.status === 'NEEDS_INFORMATION' && <Badge variant="info" size="sm">{t('pharmacy:prescriptions.requestInfo', 'Needs Info')}</Badge>}
                   </td>
 
                   {/* Reviewer */}
@@ -196,7 +198,7 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
                         onClick={() => handleView(rx)}
                         className="px-2 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-pine-800 font-semibold text-[11px] transition-colors"
                       >
-                        VIEW
+                        {t('common:actions.view', 'VIEW')}
                       </button>
 
                       {rx.status === 'PENDING_REVIEW' && (
@@ -206,7 +208,7 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
                             onClick={() => handleApprove(rx)}
                             className="px-2 py-1 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-[11px] transition-colors shadow-sm"
                           >
-                            APPROVE
+                            {t('pharmacy:prescriptions.approve', 'APPROVE')}
                           </button>
 
                           <button
@@ -214,7 +216,7 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
                             onClick={() => setRejectingRx(rx)}
                             className="px-2 py-1 rounded bg-white hover:bg-red-50 text-red-700 border border-red-300 font-semibold text-[11px] transition-colors"
                           >
-                            REJECT
+                            {t('pharmacy:prescriptions.reject', 'REJECT')}
                           </button>
 
                           <button
@@ -222,7 +224,7 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
                             onClick={() => setRequestInfoRx(rx)}
                             className="px-2 py-1 rounded bg-white hover:bg-sand-100 text-gray-700 border border-sand-300 font-semibold text-[11px] transition-colors"
                           >
-                            REQUEST INFO
+                            {t('pharmacy:prescriptions.requestInfo', 'REQUEST INFO')}
                           </button>
                         </>
                       )}

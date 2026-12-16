@@ -1,8 +1,10 @@
 import React, { useState } from 'react';
 import { Settings, Building, Store, ShieldCheck, Bell, Save, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacySettingsPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'PROFILE' | 'BRANCH' | 'STAFF' | 'NOTIFICATIONS'>('PROFILE');
 
@@ -44,7 +46,7 @@ export const PharmacySettingsPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
         <div>
           <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-            Pharmacy & Branch Configuration
+            {t('pharmacy:settings.title', 'Pharmacy & Branch Configuration')}
           </h1>
           <p className="text-xs text-gray-500 mt-0.5">
             Manage pharmacy licensing, physical dispensary parameters, staff compliance, and alerts
@@ -57,7 +59,7 @@ export const PharmacySettingsPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>Save All Settings</span>
+          <span>{t('pharmacy:settings.saveSettings', 'Save All Settings')}</span>
         </button>
       </div>
 

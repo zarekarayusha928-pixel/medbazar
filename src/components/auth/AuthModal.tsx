@@ -20,6 +20,8 @@ import { useAuthModal, AuthModalTab } from '@/context/AuthModalContext';
 import { useToast } from '@/components/ui/Toast';
 import { Button } from '@/components/ui/Button';
 import { authApi } from '@/services/api/authApi';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
 // ────────────────────────────────────────────────────────────
 // Helpers
@@ -183,6 +185,7 @@ interface LoginFormProps {
 }
 
 const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) => {
+  const { t } = useTranslation(['auth', 'common']);
   const { login, loginWithGoogle } = useAuth();
   const { showToast } = useToast();
 
@@ -303,12 +306,12 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
 
       <form onSubmit={handleSubmit} noValidate className="space-y-4">
         {/* Email */}
-        <Field id="modal-email" label="Email Address" required error={errors.email}>
+        <Field id="modal-email" label={t('auth:signIn.emailLabel', 'Email Address')} required error={errors.email}>
           <TextInput
             id="modal-email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t('auth:signIn.emailPlaceholder', 'you@example.com')}
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: undefined })); }}
             disabled={isLoading}
@@ -319,15 +322,15 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
         </Field>
 
         {/* Password */}
-        <Field id="modal-password" label="Password" required error={errors.password}>
+        <Field id="modal-password" label={t('auth:signIn.passwordLabel', 'Password')} required error={errors.password}>
           <div className="flex items-center justify-end mb-0.5">
             <a
               href="/forgot-password"
               tabIndex={0}
               className="text-[11px] font-semibold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 rounded"
-              onClick={(e) => { e.preventDefault(); /* Could open forgot password modal */ window.location.href = '/forgot-password'; }}
+              onClick={(e) => { e.preventDefault(); window.location.href = '/forgot-password'; }}
             >
-              Forgot password?
+              {t('auth:signIn.forgotPassword', 'Forgot password?')}
             </a>
           </div>
           <TextInput
@@ -363,7 +366,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
             disabled={isLoading}
             className="w-4 h-4 rounded border-sand-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-0"
           />
-          <span className="text-xs text-gray-600 font-medium">Remember me on this device</span>
+          <span className="text-xs text-gray-600 font-medium">{t('auth:signIn.rememberMe', 'Remember me on this device')}</span>
         </label>
 
         {/* Submit */}
@@ -374,7 +377,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
           className="w-full py-2.5 text-sm"
           rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
         >
-          Sign In to Med Bazar
+          {t('auth:signIn.submitBtn', 'Sign In to Med Bazar')}
         </Button>
       </form>
 
@@ -385,13 +388,13 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
 
       {/* Switch to Signup */}
       <p className="text-center text-xs text-gray-500">
-        New to Med Bazar?{' '}
+        {t('auth:signIn.noAccount', 'New to Med Bazar?')}{' '}
         <button
           type="button"
           onClick={onSwitchToSignup}
           className="font-semibold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 rounded"
         >
-          Create an account
+          {t('auth:signIn.signUpLink', 'Create an account')}
         </button>
       </p>
     </div>
@@ -407,6 +410,7 @@ interface SignupFormProps {
 }
 
 const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) => {
+  const { t } = useTranslation(['auth', 'common']);
   const { register, loginWithGoogle: googleAuth } = useAuth();
   const { showToast } = useToast();
 
@@ -525,12 +529,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3.5">
         {/* Full Name */}
-        <Field id="modal-reg-name" label="Full Name" required error={errors.name}>
+        <Field id="modal-reg-name" label={t('auth:signUp.nameLabel', 'Full Name')} required error={errors.name}>
           <TextInput
             id="modal-reg-name"
             type="text"
             autoComplete="name"
-            placeholder="e.g. Rajesh Sharma"
+            placeholder={t('auth:signUp.namePlaceholder', 'e.g. Rajesh Sharma')}
             value={name}
             onChange={(e) => { setName(e.target.value); if (errors.name) setErrors((p) => ({ ...p, name: undefined })); }}
             disabled={isLoading}
@@ -540,12 +544,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
         </Field>
 
         {/* Email */}
-        <Field id="modal-reg-email" label="Email Address" required error={errors.email}>
+        <Field id="modal-reg-email" label={t('auth:signUp.emailLabel', 'Email Address')} required error={errors.email}>
           <TextInput
             id="modal-reg-email"
             type="email"
             autoComplete="email"
-            placeholder="you@example.com"
+            placeholder={t('auth:signUp.emailPlaceholder', 'you@example.com')}
             value={email}
             onChange={(e) => { setEmail(e.target.value); if (errors.email) setErrors((p) => ({ ...p, email: undefined })); }}
             disabled={isLoading}
@@ -555,12 +559,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
         </Field>
 
         {/* Phone */}
-        <Field id="modal-reg-phone" label="Mobile Number" required error={errors.phone}>
+        <Field id="modal-reg-phone" label={t('auth:signUp.phoneLabel', 'Mobile Number')} required error={errors.phone}>
           <TextInput
             id="modal-reg-phone"
             type="tel"
             autoComplete="tel"
-            placeholder="+91 98765 43210"
+            placeholder={t('auth:signUp.phonePlaceholder', '+91 98765 43210')}
             value={phone}
             onChange={(e) => { setPhone(e.target.value); if (errors.phone) setErrors((p) => ({ ...p, phone: undefined })); }}
             disabled={isLoading}
@@ -570,12 +574,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
         </Field>
 
         {/* Password */}
-        <Field id="modal-reg-password" label="Password" required error={errors.password}>
+        <Field id="modal-reg-password" label={t('auth:signUp.passwordLabel', 'Password')} required error={errors.password}>
           <TextInput
             id="modal-reg-password"
             type={showPassword ? 'text' : 'password'}
             autoComplete="new-password"
-            placeholder="At least 8 characters"
+            placeholder={t('auth:signUp.passwordPlaceholder', 'At least 8 characters')}
             value={password}
             onChange={(e) => { setPassword(e.target.value); if (errors.password) setErrors((p) => ({ ...p, password: undefined })); }}
             disabled={isLoading}
@@ -597,12 +601,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
         </Field>
 
         {/* Confirm Password */}
-        <Field id="modal-reg-confirm" label="Confirm Password" required error={errors.confirmPassword}>
+        <Field id="modal-reg-confirm" label={t('auth:resetPassword.confirmPasswordLabel', 'Confirm Password')} required error={errors.confirmPassword}>
           <TextInput
             id="modal-reg-confirm"
             type={showConfirm ? 'text' : 'password'}
             autoComplete="new-password"
-            placeholder="Re-enter your password"
+            placeholder={t('auth:resetPassword.confirmPasswordPlaceholder', 'Re-enter your password')}
             value={confirmPassword}
             onChange={(e) => { setConfirmPassword(e.target.value); if (errors.confirmPassword) setErrors((p) => ({ ...p, confirmPassword: undefined })); }}
             disabled={isLoading}
@@ -628,9 +632,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
               className="w-4 h-4 mt-0.5 rounded border-sand-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-0"
             />
             <span className="text-xs text-gray-600 leading-relaxed">
-              I agree to Med Bazar's{' '}
-              <span className="font-semibold text-brand-700">Terms of Service</span> and{' '}
-              <span className="font-semibold text-brand-700">Privacy Policy</span>, including prescription handling terms.
+              {t('auth:signUp.agreeTerms', "I agree to Med Bazar's Terms of Service and Privacy Policy.")}
             </span>
           </label>
           {errors.terms && (
@@ -649,7 +651,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
           className="w-full py-2.5 text-sm"
           rightIcon={!isLoading ? <ArrowRight className="w-4 h-4" /> : undefined}
         >
-          Create My Account
+          {t('auth:signUp.submitBtn', 'Create Account')}
         </Button>
       </form>
 
@@ -658,13 +660,13 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
       <GoogleButton onClick={handleGoogleSignup} disabled={isLoading} loading={isGoogleLoading} />
 
       <p className="text-center text-xs text-gray-500">
-        Already have an account?{' '}
+        {t('auth:signUp.hasAccount', 'Already have an account?')}{' '}
         <button
           type="button"
           onClick={onSwitchToLogin}
           className="font-semibold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus-visible:ring-1 focus-visible:ring-brand-500 rounded"
         >
-          Sign in here
+          {t('auth:signUp.signInLink', 'Sign In')}
         </button>
       </p>
     </div>
@@ -675,6 +677,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
 // Main AuthModal
 // ────────────────────────────────────────────────────────────
 export const AuthModal: React.FC = () => {
+  const { t } = useTranslation(['common', 'auth']);
   const { isOpen, defaultTab, redirectAfterAuth, close } = useAuthModal();
   const { user, isAuthenticated } = useAuth();
   const navigate = useNavigate();
@@ -733,8 +736,8 @@ export const AuthModal: React.FC = () => {
   if (!isOpen) return null;
 
   const tabs: { id: AuthModalTab; label: string }[] = [
-    { id: 'login', label: 'LOGIN' },
-    { id: 'signup', label: 'SIGN UP' },
+    { id: 'login', label: t('common:nav.signIn') },
+    { id: 'signup', label: t('common:nav.signUp') },
   ];
 
   return (
@@ -768,20 +771,25 @@ export const AuthModal: React.FC = () => {
             <X className="w-4.5 h-4.5" aria-hidden="true" />
           </button>
 
-          {/* Header / Brand */}
-          <div className="bg-sand-50 border-b border-sand-200 px-6 pt-6 pb-5 text-center">
-            <div className="flex items-center justify-center gap-2 mb-2">
-              <div className="w-9 h-9 rounded-lg bg-brand-600 flex items-center justify-center shadow-sm">
-                <Pill className="w-5 h-5 text-white" aria-hidden="true" />
+          {/* Header / Brand with Language Selector */}
+          <div className="bg-sand-50 border-b border-sand-200 px-6 pt-5 pb-4">
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center shadow-sm">
+                  <Pill className="w-4 h-4 text-white" aria-hidden="true" />
+                </div>
+                <span className="text-lg font-extrabold text-gray-900 tracking-tight">
+                  Med<span className="text-brand-600">Bazar</span>
+                </span>
               </div>
-              <span className="text-xl font-extrabold text-gray-900 tracking-tight">
-                Med<span className="text-brand-600">Bazar</span>
-              </span>
+              <div className="mr-8">
+                <LanguageSelector />
+              </div>
             </div>
-            <p className="text-xs text-gray-500 mt-1 max-w-xs mx-auto">
+            <p className="text-xs text-gray-500 text-center max-w-xs mx-auto">
               {activeTab === 'login'
-                ? 'Welcome back — access your prescriptions, orders and pharmacy history.'
-                : 'Join Med Bazar — verified medicines with doorstep pharmacy delivery.'}
+                ? t('auth:signIn.subtitle')
+                : t('auth:signUp.subtitle')}
             </p>
           </div>
 

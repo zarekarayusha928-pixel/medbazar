@@ -60,6 +60,7 @@ function checkSocket(host: string, port: number, timeoutMs = 250): Promise<boole
 // Connection reachability checker with circuit-breaker cooldown
 let isOnline: boolean | null = null;
 let lastCheckTime = 0;
+const HEALTH_CACHE_MS = 30000; // Keep alive cached for 30s to avoid per-request round-trip overhead
 const RECHECK_COOLDOWN_MS = 15000;
 
 export async function isDbReachable(): Promise<boolean> {
@@ -69,6 +70,9 @@ export async function isDbReachable(): Promise<boolean> {
   }
 
   const now = Date.now();
+  if (isOnline === true && now - lastCheckTime < HEALTH_CACHE_MS) {
+    return true;
+  }
   if (isOnline === false && now - lastCheckTime < RECHECK_COOLDOWN_MS) {
     return false;
   }
@@ -86,7 +90,11 @@ export async function isDbReachable(): Promise<boolean> {
       }
     }
 
-    const socketOpen = await checkSocket(host, port, 250);
+    const isRemote = host !== 'localhost' && host !== '127.0.0.1';
+    const socketTimeout = isRemote ? 4000 : 500;
+    const queryTimeout = isRemote ? 8000 : 1500;
+
+    const socketOpen = await checkSocket(host, port, socketTimeout);
     if (!socketOpen) {
       isOnline = false;
       lastCheckTime = now;
@@ -95,7 +103,7 @@ export async function isDbReachable(): Promise<boolean> {
 
     await Promise.race([
       prisma.$queryRaw`SELECT 1`,
-      new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), 1000)),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('DB Timeout')), queryTimeout)),
     ]);
     isOnline = true;
     lastCheckTime = now;

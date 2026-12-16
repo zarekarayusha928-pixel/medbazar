@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   MapPin,
   Truck,
@@ -13,7 +14,9 @@ import {
   FileText,
   AlertCircle,
   ArrowLeft,
-  Plus
+  Plus,
+  Coins,
+  Tag
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -22,8 +25,14 @@ import { useCart } from '@/context/CartContext';
 import { MOCK_CUSTOMERS, MOCK_PRESCRIPTIONS } from '@/services/api/mockData';
 import { orderApi } from '@/services/api/orderApi';
 import { prescriptionApi } from '@/services/api/prescriptionApi';
+import {
+  CheckoutRewardEvaluation,
+  loyaltyApi,
+  LoyaltyWalletSummary,
+} from '@/services/api/loyaltyApi';
 
 export const CheckoutPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const navigate = useNavigate();
   const { items, selectedBranch, subtotal, discount, deliveryFee, total, hasRxItems, clearCart } = useCart();
   const { showToast } = useToast();
@@ -46,32 +55,88 @@ export const CheckoutPage: React.FC = () => {
   const [newPrescriptionFile, setNewPrescriptionFile] = useState<File | null>(null);
   const [newDoctorName, setNewDoctorName] = useState('Dr. S. K. Joshi (MD Medicine)');
 
+  // Loyalty & coupon state
+  const [wallet, setWallet] = useState<LoyaltyWalletSummary | null>(null);
+  const [couponInput, setCouponInput] = useState('');
+  const [appliedCoupon, setAppliedCoupon] = useState<string | undefined>(undefined);
+  const [redeemPointsInput, setRedeemPointsInput] = useState<number>(0);
+  const [rewardPreview, setRewardPreview] = useState<CheckoutRewardEvaluation | null>(null);
+
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    loyaltyApi.getMyWallet().then(setWallet).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    loyaltyApi
+      .previewRewards({
+        items: items.map((i) => ({
+          medicineId: i.medicine.id,
+          total: i.quantity * i.unitPrice,
+          prescriptionRequired: Boolean(i.medicine.prescriptionRequired),
+        })),
+        couponCode: appliedCoupon,
+        redeemPoints: redeemPointsInput,
+      })
+      .then(setRewardPreview)
+      .catch(() => {});
+  }, [items, appliedCoupon, redeemPointsInput]);
 
   // If cart is empty, redirect back
   if (items.length === 0) {
     return (
       <div className="text-center py-16 sm:py-20 bg-white rounded-lg border border-sand-300 max-w-lg mx-auto p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg sm:text-xl font-bold text-gray-900">Your cart is empty</h3>
-        <p className="text-xs text-gray-500">Please add items to your cart before proceeding to checkout.</p>
+        <h3 className="text-lg sm:text-xl font-bold text-gray-900">{t('customer:cart.empty', 'Your cart is empty')}</h3>
+        <p className="text-xs text-gray-500">{t('customer:cart.startShopping', 'Please add items to your cart before proceeding to checkout.')}</p>
         <Link
           to="/customer/medicines"
           className="inline-block bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs px-6 py-3 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
-          Browse Medicines
+          {t('customer:cart.startShopping', 'Browse Medicines')}
         </Link>
       </div>
     );
   }
 
+  const effectiveDiscount = rewardPreview ? rewardPreview.totalDiscountInr : discount;
   const effectiveDeliveryFee = fulfillmentType === 'PICKUP' ? 0 : deliveryFee;
-  const grandPayable = Math.max(0, subtotal - discount + effectiveDeliveryFee);
+  const grandPayable = Math.max(0, subtotal - effectiveDiscount + effectiveDeliveryFee);
+
+  const handleApplyCoupon = async () => {
+    const code = couponInput.trim().toUpperCase();
+    if (!code) {
+      setAppliedCoupon(undefined);
+      return;
+    }
+    try {
+      const evalRes = await loyaltyApi.previewRewards({
+        items: items.map((i) => ({
+          medicineId: i.medicine.id,
+          total: i.quantity * i.unitPrice,
+          prescriptionRequired: Boolean(i.medicine.prescriptionRequired),
+        })),
+        couponCode: code,
+        redeemPoints: redeemPointsInput,
+      });
+      setAppliedCoupon(code);
+      setRewardPreview(evalRes);
+      showToast('Coupon Applied', `${code} saved INR ${evalRes.couponDiscountInr.toFixed(2)} on eligible OTC items.`, 'success');
+    } catch (err: any) {
+      showToast('Coupon Rejected', err?.message || 'Coupon is not eligible for this cart.', 'error');
+    }
+  };
 
   const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
 
     if (hasRxItems && prescriptionChoice === 'UPLOAD_NEW' && !newPrescriptionFile && !newDoctorName) {
-      showToast('Prescription Required', 'Please attach a valid doctor prescription file for Schedule H items.', 'error');
+      showToast(
+        t('customer:checkout.attachPrescription', 'Prescription Required'),
+        'Please attach a valid doctor prescription file for Schedule H items.',
+        'error'
+      );
       return;
     }
 
@@ -108,15 +173,21 @@ export const CheckoutPage: React.FC = () => {
         prescriptionId: finalRxId,
         customerName: customer.name,
         customerPhone: customer.phone,
+        ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
+        ...(redeemPointsInput > 0 ? { redeemPoints: redeemPointsInput } : {}),
         idempotencyKey: `idemp_order_${Date.now()}`,
       };
 
       const created = await orderApi.createOrder(orderPayload);
       clearCart();
-      showToast('Order Placed Successfully', `Your medicine order #${created.orderNumber} has been received.`, 'success');
+      showToast(
+        t('customer:checkout.successTitle', 'Order Placed Successfully'),
+        `${t('customer:orders.orderNumber', 'Order #')}${created.orderNumber}`,
+        'success'
+      );
       navigate(`/customer/orders/${created.id}`);
     } catch (err: any) {
-      showToast('Order Failed', err?.message || 'Could not place order. Please try again.', 'error');
+      showToast(t('common:messages.error', 'Order Failed'), err?.message || 'Could not place order. Please try again.', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -126,17 +197,17 @@ export const CheckoutPage: React.FC = () => {
     <div className="space-y-8">
       <Breadcrumbs
         items={[
-          { label: 'Home', href: '/customer' },
-          { label: 'Cart', href: '/customer/cart' },
-          { label: 'Order Checkout' }
+          { label: t('common:navigation.home', 'Home'), href: '/customer' },
+          { label: t('customer:cart.title', 'Cart'), href: '/customer/cart' },
+          { label: t('customer:checkout.title', 'Order Checkout') }
         ]}
       />
 
       <div className="border-b border-sand-300 pb-5">
-        <span className="font-mono text-xs uppercase tracking-wider text-pine-800">Final Verification</span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">Order Checkout & Fulfillment</h1>
+        <span className="font-mono text-xs uppercase tracking-wider text-pine-800">{t('customer:cart.orderSummary', 'Final Verification')}</span>
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{t('customer:checkout.title', 'Order Checkout & Fulfillment')}</h1>
         <p className="text-xs text-gray-500 mt-1">
-          Dispensing Pharmacy Branch: <strong className="text-gray-800">{selectedBranch.name}</strong>
+          {t('customer:dashboard.branchPicker', 'Dispensing Pharmacy Branch')}: <strong className="text-gray-800">{selectedBranch.name}</strong>
         </p>
       </div>
 
@@ -147,7 +218,7 @@ export const CheckoutPage: React.FC = () => {
           <div className="bg-white rounded-lg border border-sand-300 p-5 sm:p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-sand-200 pb-3">
               <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
-                1. Select Fulfillment Method
+                1. {t('pharmacy:orders.orderType', 'Select Fulfillment Method')}
               </h3>
               <span className="font-mono text-[11px] text-gray-500">Step 1 of 4</span>
             </div>
@@ -166,12 +237,12 @@ export const CheckoutPage: React.FC = () => {
                   <Truck className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-bold text-gray-900 text-sm block">Doorstep Delivery</span>
+                  <span className="font-bold text-gray-900 text-sm block">{t('customer:dashboard.fastBadge', 'Doorstep Delivery')}</span>
                   <span className="text-xs text-gray-500 mt-0.5 block">
                     Delivered safely to your registered address from {selectedBranch.city}.
                   </span>
                   <span className="font-mono text-[11px] text-pine-800 font-semibold mt-1 block">
-                    {deliveryFee === 0 ? 'Free Delivery' : `Standard fee: ₹${deliveryFee.toFixed(2)}`}
+                    {deliveryFee === 0 ? t('customer:cart.freeDelivery', 'Free Delivery') : `Standard fee: ₹${deliveryFee.toFixed(2)}`}
                   </span>
                 </div>
               </button>
@@ -206,7 +277,7 @@ export const CheckoutPage: React.FC = () => {
             <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
               <div className="flex items-center justify-between border-b border-sand-200 pb-3">
                 <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
-                  2. Delivery Address
+                  2. {t('customer:checkout.deliveryAddress', 'Delivery Address')}
                 </h3>
                 <button
                   type="button"
@@ -214,7 +285,7 @@ export const CheckoutPage: React.FC = () => {
                   className="text-xs font-semibold text-pine-800 hover:underline flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
                 >
                   <Plus className="w-3.5 h-3.5" />
-                  <span>{isAddingNewAddress ? 'Cancel' : 'Add New Address'}</span>
+                  <span>{isAddingNewAddress ? t('common:actions.cancel', 'Cancel') : t('customer:checkout.addNewAddress', 'Add New Address')}</span>
                 </button>
               </div>
 
@@ -245,7 +316,7 @@ export const CheckoutPage: React.FC = () => {
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-gray-900">{addr.type}</span>
                           {addr.isDefault && (
-                            <Badge variant="brand" size="sm">Default</Badge>
+                            <Badge variant="brand" size="sm">{t('common:status.active', 'Default')}</Badge>
                           )}
                         </div>
                         <p className="text-gray-700">{addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}</p>
@@ -258,9 +329,9 @@ export const CheckoutPage: React.FC = () => {
                 {/* Inline New Address Form */}
                 {isAddingNewAddress && (
                   <div className="p-4 rounded-lg border border-pine-600 bg-sand-50 space-y-3 text-xs">
-                    <span className="font-bold text-gray-900 block font-mono">Enter Delivery Address</span>
+                    <span className="font-bold text-gray-900 block font-mono">{t('customer:checkout.addNewAddress', 'Enter Delivery Address')}</span>
                     <div>
-                      <label className="block text-gray-600 mb-1">Street Address / Apartment / Flat:</label>
+                      <label className="block text-gray-600 mb-1">{t('customer:checkout.street', 'Street Address / Apartment / Flat')}:</label>
                       <input
                         type="text"
                         value={newAddressLine}
@@ -271,7 +342,7 @@ export const CheckoutPage: React.FC = () => {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-gray-600 mb-1">City:</label>
+                        <label className="block text-gray-600 mb-1">{t('customer:checkout.city', 'City')}:</label>
                         <input
                           type="text"
                           value={newCity}
@@ -280,7 +351,7 @@ export const CheckoutPage: React.FC = () => {
                         />
                       </div>
                       <div>
-                        <label className="block text-gray-600 mb-1">Pincode:</label>
+                        <label className="block text-gray-600 mb-1">{t('customer:checkout.pincode', 'Pincode')}:</label>
                         <input
                           type="text"
                           value={newPincode}
@@ -300,12 +371,12 @@ export const CheckoutPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-sand-200 pb-3">
               <div className="flex items-center gap-2">
                 <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
-                  3. Doctor Prescription Requirement
+                  3. {t('customer:checkout.attachPrescription', 'Doctor Prescription Requirement')}
                 </h3>
                 {hasRxItems ? (
-                  <Badge variant="warning" size="sm">Mandatory</Badge>
+                  <Badge variant="warning" size="sm">{t('customer:marketplace.prescriptionRequiredBadge', 'Mandatory')}</Badge>
                 ) : (
-                  <Badge variant="neutral" size="sm">Optional</Badge>
+                  <Badge variant="neutral" size="sm">{t('customer:checkout.noPrescriptionNeeded', 'Optional')}</Badge>
                 )}
               </div>
               <span className="font-mono text-[11px] text-gray-500">Step 3 of 4</span>
@@ -315,7 +386,7 @@ export const CheckoutPage: React.FC = () => {
               <div className="p-3.5 rounded-lg bg-amber-50/90 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
                 <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                 <p>
-                  Your order includes regulated medications. Please attach an approved prescription. Your dispensing pharmacist will verify the doctor’s details before packing.
+                  {t('customer:cart.rxWarning', 'Your order includes regulated medications. Please attach an approved prescription. Your dispensing pharmacist will verify the doctor’s details before packing.')}
                 </p>
               </div>
             )}
@@ -331,7 +402,7 @@ export const CheckoutPage: React.FC = () => {
                       : 'border-sand-300 bg-white text-gray-700 hover:border-sand-400'
                   }`}
                 >
-                  <span className="block font-bold">Select Saved Prescription</span>
+                  <span className="block font-bold">{t('customer:checkout.selectPrescription', 'Select Saved Prescription')}</span>
                   <span className="text-[11px] text-gray-500 block mt-0.5">Use existing verified document on file</span>
                 </button>
 
@@ -344,14 +415,14 @@ export const CheckoutPage: React.FC = () => {
                       : 'border-sand-300 bg-white text-gray-700 hover:border-sand-400'
                   }`}
                 >
-                  <span className="block font-bold">Upload New Prescription</span>
+                  <span className="block font-bold">{t('customer:checkout.uploadNewPrescription', 'Upload New Prescription')}</span>
                   <span className="text-[11px] text-gray-500 block mt-0.5">Upload doctor note (JPG/PDF)</span>
                 </button>
               </div>
 
               {prescriptionChoice === 'EXISTING' ? (
                 <div className="space-y-2 pt-2">
-                  <label className="block text-xs font-semibold text-gray-700">Choose from profile prescriptions:</label>
+                  <label className="block text-xs font-semibold text-gray-700">{t('customer:checkout.selectPrescription', 'Choose from profile prescriptions')}:</label>
                   <div className="space-y-2">
                     {MOCK_PRESCRIPTIONS.map((rx) => (
                       <label
@@ -387,7 +458,7 @@ export const CheckoutPage: React.FC = () => {
                 <div className="p-4 rounded-lg border-2 border-dashed border-sand-300 bg-sand-50 text-center space-y-3">
                   <Upload className="w-8 h-8 text-pine-700 mx-auto" />
                   <div className="text-xs text-gray-600 space-y-1">
-                    <p className="font-bold text-gray-900">Upload Doctor Prescription File</p>
+                    <p className="font-bold text-gray-900">{t('customer:prescriptions.uploadPrompt', 'Upload Doctor Prescription File')}</p>
                     <p className="text-[11px] text-gray-500">Supports Clear Photos, Scans, PNG, JPG or PDF up to 10MB</p>
                   </div>
                   <input
@@ -396,7 +467,7 @@ export const CheckoutPage: React.FC = () => {
                     onChange={(e) => {
                       if (e.target.files?.[0]) {
                         setNewPrescriptionFile(e.target.files[0]);
-                        showToast('Document Attached', `${e.target.files[0].name} attached to order`, 'info');
+                        showToast(t('customer:prescriptions.uploadSuccess', 'Document Attached'), `${e.target.files[0].name}`, 'info');
                       }
                     }}
                     className="text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pine-700 file:text-white hover:file:bg-pine-800 cursor-pointer"
@@ -412,11 +483,11 @@ export const CheckoutPage: React.FC = () => {
             </div>
           </div>
 
-          {/* 4. Payment Method Placeholder */}
+          {/* 4. Payment Method */}
           <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-sand-200 pb-3">
               <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
-                4. Payment Method
+                4. {t('customer:checkout.paymentMethod', 'Payment Method')}
               </h3>
               <span className="font-mono text-[11px] text-gray-500">Step 4 of 4</span>
             </div>
@@ -437,7 +508,7 @@ export const CheckoutPage: React.FC = () => {
                     className="text-pine-700 focus:ring-pine-600"
                   />
                   <div>
-                    <span className="font-bold text-gray-900 text-xs block">UPI / Instant Online Payment</span>
+                    <span className="font-bold text-gray-900 text-xs block">{t('customer:checkout.upi', 'UPI / Instant Online Payment')}</span>
                     <span className="text-[11px] text-gray-500 font-mono">Google Pay, PhonePe, Paytm, or UPI ID</span>
                   </div>
                 </div>
@@ -459,7 +530,7 @@ export const CheckoutPage: React.FC = () => {
                     className="text-pine-700 focus:ring-pine-600"
                   />
                   <div>
-                    <span className="font-bold text-gray-900 text-xs block">Credit / Debit Cards</span>
+                    <span className="font-bold text-gray-900 text-xs block">{t('customer:checkout.netBanking', 'Credit / Debit Cards')}</span>
                     <span className="text-[11px] text-gray-500 font-mono">Visa, MasterCard, RuPay</span>
                   </div>
                 </div>
@@ -482,7 +553,7 @@ export const CheckoutPage: React.FC = () => {
                   />
                   <div>
                     <span className="font-bold text-gray-900 text-xs block">
-                      {fulfillmentType === 'PICKUP' ? 'Pay at Counter on Pickup' : 'Cash on Delivery (COD)'}
+                      {fulfillmentType === 'PICKUP' ? 'Pay at Counter on Pickup' : t('customer:checkout.cod', 'Cash on Delivery (COD)')}
                     </span>
                     <span className="text-[11px] text-gray-500 font-mono">Pay with cash or UPI on receiving goods</span>
                   </div>
@@ -497,7 +568,7 @@ export const CheckoutPage: React.FC = () => {
         <div className="space-y-6">
           <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-6 lg:sticky lg:top-24 shadow-sm">
             <h3 className="font-bold text-base text-gray-900 border-b border-sand-200 pb-3">
-              Order Summary
+              {t('customer:cart.orderSummary', 'Order Summary')}
             </h3>
 
             {/* Itemized preview */}
@@ -517,31 +588,105 @@ export const CheckoutPage: React.FC = () => {
               ))}
             </div>
 
+            {/* Loyalty & Promo Coupon Panel (OTC Eligible Only) */}
+            <div className="border-t border-sand-200 pt-3 space-y-2.5 text-xs">
+              <div className="flex gap-1.5">
+                <div className="relative flex-1">
+                  <Tag className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-gray-400" />
+                  <input
+                    type="text"
+                    value={couponInput}
+                    onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
+                    placeholder="OTC Coupon Code (e.g. WELLNESS50)"
+                    className="w-full pl-8 pr-2.5 py-1.5 rounded border border-sand-300 text-xs font-mono uppercase bg-white"
+                  />
+                </div>
+                <button
+                  type="button"
+                  onClick={handleApplyCoupon}
+                  className="px-3 py-1.5 rounded border border-sand-300 bg-sand-100 hover:bg-sand-200 text-xs font-semibold text-gray-800"
+                >
+                  Apply
+                </button>
+              </div>
+
+              {wallet && wallet.availablePoints > 0 && (
+                <div className="flex items-center justify-between gap-2 p-2 rounded bg-sand-50 border border-sand-200">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-800">
+                    <input
+                      type="checkbox"
+                      checked={redeemPointsInput > 0}
+                      onChange={(e) => {
+                        if (!e.target.checked) {
+                          setRedeemPointsInput(0);
+                        } else {
+                          const maxEligiblePct = rewardPreview?.eligibleOtcSubtotal
+                            ? Math.floor(
+                                (rewardPreview.eligibleOtcSubtotal *
+                                  (wallet.rules.maxRedemptionPercentOfOrder || 25)) /
+                                  100
+                              )
+                            : 0;
+                          const suggested = Math.min(
+                            wallet.availablePoints,
+                            wallet.rules.maxRedeemablePointsPerOrder || 500,
+                            maxEligiblePct
+                          );
+                          if (suggested >= (wallet.rules.minRedemptionPoints || 25)) {
+                            setRedeemPointsInput(suggested);
+                          } else {
+                            showToast(
+                              'OTC Threshold',
+                              'Add more non-prescription OTC items to redeem loyalty points.',
+                              'info'
+                            );
+                          }
+                        }
+                      }}
+                    />
+                    <Coins className="w-3.5 h-3.5 text-pine-700" />
+                    Redeem Loyalty Points ({wallet.availablePoints} avail.)
+                  </label>
+                  {redeemPointsInput > 0 && (
+                    <span className="font-mono text-[11px] font-bold text-pine-800">
+                      -{redeemPointsInput} pts
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {rewardPreview && rewardPreview.estimatedPointsToEarn > 0 && (
+                <p className="text-[11px] text-pine-800 font-medium">
+                  You will earn <strong>+{rewardPreview.estimatedPointsToEarn} pts</strong> on eligible OTC items.
+                </p>
+              )}
+            </div>
+
             {/* Calculations breakdown */}
             <div className="border-t border-sand-200 pt-3 space-y-2 text-xs">
               <div className="flex justify-between text-gray-600">
-                <span>Items Subtotal</span>
+                <span>{t('customer:cart.subtotal', 'Items Subtotal')}</span>
                 <span className="font-mono font-semibold text-gray-900">₹{subtotal.toFixed(2)}</span>
               </div>
 
-              {discount > 0 && (
+              {effectiveDiscount > 0 && (
                 <div className="flex justify-between text-emerald-700 font-medium">
-                  <span>Discounts</span>
-                  <span className="font-mono font-semibold">-₹{discount.toFixed(2)}</span>
+                  <span>{appliedCoupon ? `Discounts (${appliedCoupon} & Points)` : t('pharmacy:pos.discount', 'Discounts')}</span>
+                  <span className="font-mono font-semibold">-₹{effectiveDiscount.toFixed(2)}</span>
                 </div>
               )}
 
               <div className="flex justify-between text-gray-600">
-                <span>Fulfillment Fee</span>
+                <span>{t('customer:cart.deliveryFee', 'Fulfillment Fee')}</span>
                 <span className="font-mono font-semibold text-gray-900">
-                  {effectiveDeliveryFee === 0 ? 'FREE' : `₹${effectiveDeliveryFee.toFixed(2)}`}
+                  {effectiveDeliveryFee === 0 ? t('common:status.free', 'FREE') : `₹${effectiveDeliveryFee.toFixed(2)}`}
                 </span>
               </div>
 
               <div className="border-t border-sand-200 pt-3 flex justify-between items-baseline">
                 <div>
-                  <span className="font-bold text-sm text-gray-900">Total Payable</span>
-                  <span className="text-[10px] text-gray-400 font-mono block">All taxes included</span>
+                  <span className="font-bold text-sm text-gray-900">{t('customer:cart.total', 'Total Payable')}</span>
+                  <span className="text-[10px] text-gray-400 font-mono block">{t('pharmacy:pos.taxGst', 'All taxes included')}</span>
                 </div>
                 <span className="text-2xl font-extrabold text-pine-800 font-sans">
                   ₹{grandPayable.toFixed(2)}
@@ -556,10 +701,10 @@ export const CheckoutPage: React.FC = () => {
               className="w-full bg-pine-700 hover:bg-pine-800 disabled:bg-sand-200 disabled:text-gray-400 text-white font-semibold text-sm py-3.5 sm:py-4 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {isSubmitting ? (
-                <span>CREATING ORDER...</span>
+                <span>{t('customer:checkout.processingOrder', 'CREATING ORDER...')}</span>
               ) : (
                 <>
-                  <span>CONFIRM & PLACE ORDER</span>
+                  <span>{t('customer:checkout.placeOrder', 'CONFIRM & PLACE ORDER')}</span>
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
                 </>
               )}

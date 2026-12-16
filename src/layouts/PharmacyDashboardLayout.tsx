@@ -21,14 +21,19 @@ import {
   X,
   Store,
   CheckCircle2,
-  AlertCircle
+  AlertCircle,
+  Sparkles,
+  ShieldCheck
 } from 'lucide-react';
 import { MOCK_PHARMACIES, MOCK_BRANCHES } from '@/services/api/mockData';
 import { clsx } from 'clsx';
 import { Badge } from '@/components/ui/Badge';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyDashboardLayout: React.FC = () => {
+  const { t } = useTranslation(['common', 'pharmacy']);
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -47,17 +52,19 @@ export const PharmacyDashboardLayout: React.FC = () => {
     availableBranches.find((b) => b.id === selectedBranchId) || availableBranches[0] || MOCK_BRANCHES[0];
 
   const navigationItems = [
-    { label: 'Dashboard', path: '/pharmacy', icon: LayoutDashboard },
-    { label: 'Orders', path: '/pharmacy/orders', icon: ShoppingBag, badge: '2' },
-    { label: 'POS', path: '/pharmacy/pos', icon: Calculator, highlight: true },
-    { label: 'Inventory', path: '/pharmacy/inventory', icon: PackageCheck },
-    { label: 'Prescriptions', path: '/pharmacy/prescriptions', icon: FileCheck, badge: '1' },
-    { label: 'Purchases', path: '/pharmacy/purchases', icon: ShoppingBasket },
-    { label: 'Customers', path: '/pharmacy/customers', icon: Users },
-    { label: 'Deliveries', path: '/pharmacy/deliveries', icon: Truck },
-    { label: 'Reports', path: '/pharmacy/reports', icon: BarChart3 },
-    { label: 'Staff', path: '/pharmacy/staff', icon: UserCog },
-    { label: 'Settings', path: '/pharmacy/settings', icon: Settings },
+    { label: t('common:nav.dashboard'), path: '/pharmacy', icon: LayoutDashboard },
+    { label: t('common:nav.orders'), path: '/pharmacy/orders', icon: ShoppingBag, badge: '2' },
+    { label: t('common:nav.pos'), path: '/pharmacy/pos', icon: Calculator, highlight: true },
+    { label: t('pharmacy:dashboard.quickInventory'), path: '/pharmacy/inventory', icon: PackageCheck },
+    { label: t('pharmacy:aiInventory.navLabel', 'AI Inventory & Reorder'), path: '/pharmacy/ai-inventory', icon: Sparkles },
+    { label: t('common:nav.prescriptions'), path: '/pharmacy/prescriptions', icon: FileCheck, badge: '1' },
+    { label: t('pharmacy:purchases.title'), path: '/pharmacy/purchases', icon: ShoppingBasket },
+    { label: t('common:nav.customers'), path: '/pharmacy/customers', icon: Users },
+    { label: t('common:nav.deliveries'), path: '/pharmacy/deliveries', icon: Truck },
+    { label: t('common:nav.reports'), path: '/pharmacy/reports', icon: BarChart3 },
+    { label: t('common:nav.staff'), path: '/pharmacy/staff', icon: UserCog },
+    { label: t('common:nav.onboarding', 'Onboarding & KYC'), path: '/pharmacy/onboarding', icon: ShieldCheck },
+    { label: t('common:nav.settings'), path: '/pharmacy/settings', icon: Settings },
   ];
 
   return (
@@ -194,7 +201,7 @@ export const PharmacyDashboardLayout: React.FC = () => {
             <div className="flex items-center gap-1.5 bg-sand-50 border border-sand-300 rounded px-2.5 py-1 text-xs">
               <Store className="w-3.5 h-3.5 text-pine-700 shrink-0" />
               <label htmlFor="pharmacy-selector" className="text-[10px] text-gray-500 font-mono uppercase font-semibold">
-                Pharmacy:
+                {t('common:labels.pharmacy')}:
               </label>
               <select
                 id="pharmacy-selector"
@@ -218,7 +225,7 @@ export const PharmacyDashboardLayout: React.FC = () => {
             <div className="flex items-center gap-1.5 bg-sand-50 border border-sand-300 rounded px-2.5 py-1 text-xs">
               <Building2 className="w-3.5 h-3.5 text-pine-700 shrink-0" aria-hidden="true" />
               <label htmlFor="branch-selector" className="text-[10px] text-gray-500 font-mono uppercase font-semibold">
-                Branch:
+                {t('common:labels.branch')}:
               </label>
               <select
                 id="branch-selector"
@@ -235,12 +242,13 @@ export const PharmacyDashboardLayout: React.FC = () => {
             </div>
 
             <Badge variant="success" size="sm" dot className="hidden xl:inline-flex">
-              Single Inventory Active
+              {t('pharmacy:dashboard.singleStockMode', 'Single Inventory Active')}
             </Badge>
           </div>
 
-          {/* Right: Quick POS Counter, Notifications, Profile */}
+          {/* Right: Language, Quick POS Counter, Notifications, Profile */}
           <div className="flex items-center gap-3">
+            <LanguageSelector />
             <MockModeToggle />
 
             {/* Quick POS Launcher Button */}
@@ -249,8 +257,8 @@ export const PharmacyDashboardLayout: React.FC = () => {
               className="bg-pine-700 hover:bg-pine-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg flex items-center gap-1.5 shadow-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               <Calculator className="w-3.5 h-3.5" aria-hidden="true" />
-              <span className="hidden sm:inline">Launch POS Counter</span>
-              <span className="sm:hidden">POS</span>
+              <span className="hidden sm:inline">{t('pharmacy:dashboard.quickPos', 'Launch POS')}</span>
+              <span className="sm:hidden">{t('common:nav.pos')}</span>
             </button>
 
             {/* Notifications Popover */}

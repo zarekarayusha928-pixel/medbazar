@@ -15,11 +15,12 @@ export const registerSchema = z.object({
     email: z.string().email('Please provide a valid email address.'),
     phone: z.string().min(10, 'Phone number must be at least 10 digits.'),
     password: z.string().min(6, 'Password must be at least 6 characters.'),
-    // Public registration CANNOT register as PLATFORM_ADMIN
+    // Public registration is strictly limited to CUSTOMER accounts.
+    // Pharmacy onboarding uses /api/v1/verification/register and staff accounts are provisioned by owners/admins.
     role: z
       .nativeEnum(UserRole)
-      .refine((role) => role !== 'PLATFORM_ADMIN', {
-        message: 'Security Policy: Public registration cannot create platform administrators.',
+      .refine((role) => role === 'CUSTOMER', {
+        message: 'Security Policy: Public registration is limited to customer accounts.',
       })
       .default('CUSTOMER'),
   }),

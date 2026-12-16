@@ -1,0 +1,78 @@
+{
+  "hero": {
+    "title": "Your Trusted Neighborhood Digital Pharmacy Network",
+    "subtitle": "Order genuine medicines and healthcare essentials directly from licensed local pharmacies near you with fast doorstep delivery.",
+    "searchPlaceholder": "Search medicines by name, generic salt, or category...",
+    "searchBtn": "Search Medicines",
+    "uploadPrescription": "Upload Prescription",
+    "exploreMarketplace": "Browse Medicines",
+    "statCustomers": "50,000+ Happy Customers",
+    "statPharmacies": "500+ Verified Pharmacies",
+    "statDeliveries": "Under 60 Mins Delivery"
+  },
+  "portalLauncher": {
+    "badge": "Single Branch Inventory Rule Enforced Across Online & POS",
+    "tagline": "Multi-Tenant Pharmacy Management & Customer Marketplace Infrastructure",
+    "customer": {
+      "badge": "Marketplace Application",
+      "title": "Customer Marketplace",
+      "desc": "Search medicines, select branch stores, upload prescriptions, checkout online orders, and track deliveries.",
+      "action": "Launch Customer App"
+    },
+    "pharmacy": {
+      "badge": "Pharmacy & POS Operations",
+      "title": "Pharmacy Management & POS",
+      "desc": "Manage online order queue, offline counter POS sales, single branch inventory, pharmacist Rx review, and reports.",
+      "action": "Open Pharmacy Dashboard"
+    },
+    "admin": {
+      "badge": "Platform Governance",
+      "title": "Superadmin Console",
+      "desc": "Onboard and verify pharmacy licenses, oversee multi-organization tenant rules, and inspect platform analytics.",
+      "action": "Access Admin Console"
+    }
+  },
+  "features": {
+    "title": "Why Choose Med Bazar?",
+    "subtitle": "Connecting you directly to verified local pharmacies with complete trust and care.",
+    "genuine": {
+      "title": "100% Genuine Medicines",
+      "desc": "Sourced only from licensed retail pharmacies and certified pharmaceutical distributors."
+    },
+    "fastDelivery": {
+      "title": "Fast Neighborhood Delivery",
+      "desc": "Orders routed directly to your nearest pharmacy branch for prompt doorstep delivery."
+    },
+    "pharmacistCare": {
+      "title": "Registered Pharmacist Review",
+      "desc": "Every prescription is reviewed and validated by licensed pharmacists before dispensing."
+    },
+    "posBilling": {
+      "title": "Pharmacy POS & Multi-Store",
+      "desc": "Complete digital billing, batch inventory, and multi-branch management for pharmacy owners."
+    }
+  },
+  "howItWorks": {
+    "title": "How Med Bazar Works",
+    "step1Title": "1. Search or Upload Prescription",
+    "step1Desc": "Find your required medicines or simply upload a photo of your doctor's prescription.",
+    "step2Title": "2. Verified Pharmacy Prepares Order",
+    "step2Desc": "Your trusted local pharmacy verifies and prepares your medicines with genuine batch tracking.",
+    "step3Title": "3. Swift Delivery to Your Door",
+    "step3Desc": "Receive tamper-evident sealed packaging directly at your home or choose express counter pickup."
+  },
+  "cta": {
+    "title": "Are you a Pharmacy Owner?",
+    "subtitle": "Join India's fastest growing pharmacy network. Modernize with POS billing, inventory management, and online customer orders.",
+    "registerPharmacy": "Register Your Pharmacy"
+  },
+  "footer": {
+    "about": "Med Bazar is India's leading multivendor digital healthcare platform bridging patients and local licensed pharmacies.",
+    "quickLinks": "Quick Links",
+    "legal": "Legal & Compliance",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "contact": "Contact Support",
+    "allRightsReserved": "All rights reserved."
+  }
+}

@@ -12,6 +12,11 @@ export * from './reportApi';
 export * from './userApi';
 export * from './purchaseApi';
 export * from './supplierApi';
+export * from './aiApi';
+export * from './searchApi';
+export * from './notificationApi';
+export * from './inventoryAiApi';
+export * from './verificationApi';
 
 // Legacy service facades pointing to unified API foundation
 export { medicineApi as medicineService } from './medicineApi';

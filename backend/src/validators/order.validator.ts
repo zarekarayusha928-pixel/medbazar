@@ -23,6 +23,9 @@ export const createOrderSchema = z.object({
     prescriptionId: z.string().optional(),
     customerName: z.string().optional(),
     customerPhone: z.string().optional(),
+    couponCode: z.string().trim().max(40).optional(),
+    redeemPoints: z.number().int().min(0).optional(),
+    referralCode: z.string().trim().max(40).optional(),
     idempotencyKey: z.string().optional(),
   }),
 });

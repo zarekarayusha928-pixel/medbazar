@@ -16,9 +16,12 @@ import { Badge } from '@/components/ui/Badge';
 import { Button } from '@/components/ui/Button';
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell } from '@/components/ui/Table';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { adminService, PharmacyReportRow, MedicineDemandRow } from '@/services/api/adminService';
+import { reportApi } from '@/services/api/reportApi';
 
 export const AdminReportsPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'pharmacy']);
   const { showToast } = useToast();
   const [loading, setLoading] = useState(true);
   const [period, setPeriod] = useState<'30d' | '90d' | 'ytd'>('30d');
@@ -40,7 +43,43 @@ export const AdminReportsPage: React.FC = () => {
     fetchReports();
   }, [period]);
 
-  const handleExport = () => {
+  const handleExport = (format: 'csv' | 'pdf' = 'csv') => {
+    if (format === 'pdf') {
+      reportApi
+        .downloadReportBlob({ period }, 'pdf')
+        .then((blob) => {
+          const url = window.URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `platform_settlement_report_${period}.pdf`;
+          a.click();
+          window.URL.revokeObjectURL(url);
+          showToast(
+            'PDF Exported',
+            `Platform settlement & transaction report for ${period.toUpperCase()} downloaded.`,
+            'success'
+          );
+        })
+        .catch(() => {
+          showToast('Export Failed', 'Unable to export PDF report.', 'error');
+        });
+      return;
+    }
+
+    const lines = [
+      'Pharmacy,Branches,Total Orders,GMV (INR),Commission (INR),Net Payout (INR)',
+      ...(reportData?.pharmacyPerformance || []).map(
+        (p: any) =>
+          `"${p.pharmacyName}",${p.branchCount},${p.totalOrders},${p.gmv},${p.platformCommission},${p.netPayout}`
+      ),
+    ];
+    const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `platform_settlement_report_${period}.csv`;
+    a.click();
+    window.URL.revokeObjectURL(url);
     showToast(
       'Report Exported',
       `Platform settlement & transaction report for ${period.toUpperCase()} exported to CSV.`,
@@ -80,9 +119,9 @@ export const AdminReportsPage: React.FC = () => {
               EXECUTIVE AUDIT
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">Platform Reports & Settlements</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:reports.title', 'Platform Reports & Settlements')}</h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Calm, restrained financial summaries, pharmacy settlement ledgers, and medicine movement
+            {t('admin:reports.subtitle', 'Calm, restrained financial summaries, pharmacy settlement ledgers, and medicine movement')}
           </p>
         </div>
 
@@ -118,10 +157,18 @@ export const AdminReportsPage: React.FC = () => {
           <Button
             size="sm"
             variant="outline"
-            onClick={handleExport}
+            onClick={() => handleExport('csv')}
             leftIcon={<Download className="w-3.5 h-3.5" />}
           >
-            Export CSV
+            {t('admin:reports.downloadExport', 'Export CSV')}
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            onClick={() => handleExport('pdf')}
+            leftIcon={<FileCheck className="w-3.5 h-3.5" />}
+          >
+            Export PDF
           </Button>
         </div>
       </div>
@@ -131,7 +178,7 @@ export const AdminReportsPage: React.FC = () => {
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Platform GMV</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:reports.totalGmv', 'Platform GMV')}</span>
               <IndianRupee className="w-4 h-4 text-brand-600" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-gray-900">
@@ -147,7 +194,7 @@ export const AdminReportsPage: React.FC = () => {
         <Card>
           <CardBody className="p-4">
             <div className="flex items-center justify-between text-gray-500">
-              <span className="text-[11px] font-semibold tracking-wider uppercase">Commission Revenue</span>
+              <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:reports.metricCommission', 'Commission Revenue')}</span>
               <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-emerald-800">

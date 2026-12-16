@@ -6,8 +6,10 @@ import { useToast } from '@/components/ui/Toast';
 import { MOCK_STAFF, MOCK_BRANCHES } from '@/services/api/mockData';
 import { userApi } from '@/services/api/userApi';
 import { Staff, UserRole } from '@/types';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyStaffPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
   const [staffList, setStaffList] = useState<Staff[]>(MOCK_STAFF);
   const [search, setSearch] = useState('');
@@ -115,7 +117,7 @@ export const PharmacyStaffPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Staff & Role Access Control
+              {t('pharmacy:staff.title', 'Staff & Role Access Control')}
             </h1>
             <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
               {filtered.length} members
@@ -132,7 +134,7 @@ export const PharmacyStaffPage: React.FC = () => {
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
         >
           <Plus className="w-3.5 h-3.5" />
-          <span>Invite Staff Member</span>
+          <span>{t('pharmacy:staff.addMember', 'Invite Staff Member')}</span>
         </button>
       </div>
 
@@ -144,7 +146,7 @@ export const PharmacyStaffPage: React.FC = () => {
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search staff name, email, role..."
+            placeholder={t('common:actions.search', 'Search staff name, email, role...')}
             aria-label="Search staff members by name, email, or role"
             className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
           />
@@ -157,11 +159,11 @@ export const PharmacyStaffPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">Name</th>
-                <th className="py-2.5 px-3">Role</th>
-                <th className="py-2.5 px-3">Branch</th>
-                <th className="py-2.5 px-3">Status</th>
-                <th className="py-2.5 px-3 text-right">Actions</th>
+                <th className="py-2.5 px-3">{t('pharmacy:staff.name', 'Name')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:staff.role', 'Role')}</th>
+                <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:staff.activeStatus', 'Status')}</th>
+                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Actions')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200 font-sans">

@@ -23,10 +23,12 @@ import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
 import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/api/adminService';
 import { Branch, Pharmacy } from '@/types';
 
 export const AdminBranchesPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'pharmacy']);
   const { showToast } = useToast();
 
   const [branches, setBranches] = useState<Branch[]>([]);
@@ -159,9 +161,9 @@ export const AdminBranchesPage: React.FC = () => {
               PHYSICAL NETWORK
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">Branches Directory</h1>
+          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:branches.title', 'Branches Directory')}</h1>
           <p className="text-xs text-gray-500 mt-0.5">
-            Overview and controls for all physical pharmacy branches across the platform
+            {t('admin:branches.subtitle', 'Overview and controls for all physical pharmacy branches across the platform')}
           </p>
         </div>
 
@@ -173,14 +175,14 @@ export const AdminBranchesPage: React.FC = () => {
             isLoading={loading}
             leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
           >
-            Refresh
+            {t('admin:overview.refresh', 'Refresh')}
           </Button>
           <Button
             size="sm"
             onClick={() => setAddModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" />}
           >
-            Add Branch
+            {t('admin:branches.addBranch', 'Add Branch')}
           </Button>
         </div>
       </div>
@@ -189,7 +191,7 @@ export const AdminBranchesPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
         <div className="w-full sm:w-72">
           <SearchInput
-            placeholder="Search branch, city, pincode..."
+            placeholder={t('admin:branches.search', 'Search branch, city, pincode...')}
             value={searchQuery}
             onChange={(val) => {
               setSearchQuery(val);
@@ -201,7 +203,7 @@ export const AdminBranchesPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Pharmacy:</span>
+            <span className="text-xs text-gray-500 font-medium">{t('admin:branches.filterOrg', 'Pharmacy')}:</span>
             <select
               value={selectedPharmacyId}
               onChange={(e) => {
@@ -210,7 +212,7 @@ export const AdminBranchesPage: React.FC = () => {
               }}
               className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
-              <option value="ALL">All Pharmacies</option>
+              <option value="ALL">{t('common:labels.all', 'All Pharmacies')}</option>
               {pharmacies.map((p) => (
                 <option key={p.id} value={p.id}>
                   {p.name}

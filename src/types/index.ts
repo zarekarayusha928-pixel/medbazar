@@ -21,6 +21,7 @@ export interface User {
   branchId?: string;
   branchName?: string;
   status: 'ACTIVE' | 'INACTIVE';
+  preferredLanguage?: string;
   createdAt: string;
 }
 
@@ -319,20 +320,84 @@ export interface PurchaseOrder {
   purchaseDate: string;
 }
 
+export type DeliveryStatusType =
+  | 'READY_FOR_PICKUP'
+  | 'ASSIGNED'
+  | 'PICKED_UP'
+  | 'OUT_FOR_DELIVERY'
+  | 'DELIVERED'
+  | 'FAILED'
+  | 'RETURNED';
+
+export type DeliveryConfirmationType =
+  | 'OTP_VERIFIED'
+  | 'RECIPIENT_SIGNATURE'
+  | 'PHOTO_PROOF'
+  | 'STAFF_CONFIRMED';
+
+export interface ProofOfDeliveryRecord {
+  id: string;
+  deliveryId: string;
+  orderId: string;
+  confirmationType: DeliveryConfirmationType;
+  deliveredAt: string;
+  confirmedByUserId: string;
+  confirmedByRole: string;
+  confirmedByName?: string;
+  recipientName: string;
+  recipientRelation?: string;
+  notes?: string;
+  attachment?: {
+    originalFileName: string;
+    mimeType: string;
+    sizeBytes: number;
+    checksumSha256: string;
+    storageKey: string;
+  } | null;
+}
+
 export interface DeliveryAssignment {
   id: string;
   orderId: string;
   orderNumber: string;
+  organizationId?: string;
+  customerId?: string;
   customerName: string;
   customerPhone: string;
+  orderTotal?: number;
+  paymentMethod?: string;
   deliveryAddress: string;
-  deliveryStaffName: string;
-  deliveryStaffPhone: string;
+  deliveryStaffId?: string | null;
+  deliveryStaffName: string | null;
+  deliveryStaffPhone: string | null;
   branchId: string;
   branchName: string;
-  status: 'ASSIGNED' | 'OUT_FOR_DELIVERY' | 'DELIVERED' | 'FAILED';
-  assignedTime: string;
-  completedTime?: string;
+  status: DeliveryStatusType;
+  assignedTime: string | null;
+  pickedUpTime?: string | null;
+  outForDeliveryTime?: string | null;
+  completedTime?: string | null;
+  failedTime?: string | null;
+  returnedTime?: string | null;
+  dueBy?: string | null;
+  isDelayed?: boolean;
+  delayMinutes?: number;
+  failureReason?: string | null;
+  notes?: string | null;
+  attemptCount?: number;
+  hasProofOfDelivery?: boolean;
+  proofOfDelivery?: ProofOfDeliveryRecord | null;
+  statusHistory?: Array<{
+    status: DeliveryStatusType;
+    changedAt: string;
+    changedByUserId: string;
+    changedByRole: string;
+    deliveryStaffId?: string | null;
+    deliveryStaffName?: string | null;
+    notes?: string;
+  }>;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Aliases matching domain vocabulary

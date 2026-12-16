@@ -28,10 +28,12 @@ import { Modal } from '@/components/ui/Modal';
 import { ConfirmationDialog } from '@/components/ui/ConfirmationDialog';
 import { Input } from '@/components/ui/Input';
 import { useToast } from '@/components/ui/Toast';
+import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/api/adminService';
 import { Pharmacy, Branch, Staff, PharmacyActivity } from '@/types';
 
 export const PharmacyDetailsPage: React.FC = () => {
+  const { t } = useTranslation(['admin', 'common', 'pharmacy']);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { showToast } = useToast();
@@ -157,7 +159,7 @@ export const PharmacyDetailsPage: React.FC = () => {
             className="inline-flex items-center gap-1.5 text-xs text-gray-500 hover:text-brand-600 mb-2 transition-colors font-medium"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            Back to Pharmacies
+            {t('common:actions.back', 'Back to Pharmacies')}
           </Link>
           <div className="flex items-center gap-3">
             <h1 className="text-2xl font-bold text-gray-900">{pharmacy.name}</h1>
@@ -188,7 +190,7 @@ export const PharmacyDetailsPage: React.FC = () => {
               onClick={() => handleStatusToggle('ACTIVE')}
               leftIcon={<CheckCircle className="w-4 h-4" />}
             >
-              Activate Pharmacy
+              {t('admin:approveBtn', 'Activate Pharmacy')}
             </Button>
           ) : (
             <Button
@@ -198,7 +200,7 @@ export const PharmacyDetailsPage: React.FC = () => {
               leftIcon={<AlertTriangle className="w-4 h-4" />}
               className="text-amber-700 hover:bg-amber-50 border-amber-200"
             >
-              Suspend / Deactivate
+              {t('admin:suspendBtn', 'Suspend / Deactivate')}
             </Button>
           )}
 
@@ -208,7 +210,7 @@ export const PharmacyDetailsPage: React.FC = () => {
             onClick={() => setAddBranchModalOpen(true)}
             leftIcon={<Plus className="w-4 h-4" />}
           >
-            Add Branch
+            {t('admin:branches.addBranch', 'Add Branch')}
           </Button>
         </div>
       </div>

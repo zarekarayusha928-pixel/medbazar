@@ -1,6 +1,7 @@
 import { Request, Response, NextFunction } from 'express';
 import { organizationService } from '../services/organization.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
+import { ApiError } from '../utils/apiError.js';
 
 export class OrganizationController {
   async getOrganizations(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -32,7 +33,16 @@ export class OrganizationController {
 
   async updateOrganization(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const org = await organizationService.updateOrganization(req.params.id as string, req.body);
+      const updates = { ...req.body };
+      if (req.user?.role !== 'PLATFORM_ADMIN') {
+        if (updates.status !== undefined) {
+          throw ApiError.forbidden('Only platform administrators can change organization verification status.');
+        }
+        if (updates.licenseNumber !== undefined) {
+          throw ApiError.forbidden('Only platform administrators can modify verified drug license numbers.');
+        }
+      }
+      const org = await organizationService.updateOrganization(req.params.id as string, updates);
       sendSuccess(res, org, 'Organization details updated.');
     } catch (err) {
       next(err);

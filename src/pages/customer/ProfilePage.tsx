@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import { useAuth } from '@/context/AuthContext';
 import {
   User,
@@ -17,16 +18,20 @@ import {
   Phone,
   Mail,
   Bell,
-  Lock
+  Lock,
+  Globe
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useToast } from '@/components/ui/Toast';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { CustomerAddress } from '@/types';
 import { MOCK_CUSTOMERS, MOCK_PRESCRIPTIONS, MOCK_ORDERS } from '@/services/api/mockData';
 import { authApi } from '@/services/api/authApi';
+import { notificationApi } from '@/services/api/notificationApi';
 
 export const ProfilePage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common', 'auth']);
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { showToast } = useToast();
@@ -48,9 +53,49 @@ export const ProfilePage: React.FC = () => {
   const [newPincode, setNewPincode] = useState('411001');
 
   // Notification settings state
+  const [inAppAlerts, setInAppAlerts] = useState(true);
   const [smsAlerts, setSmsAlerts] = useState(true);
   const [whatsappAlerts, setWhatsappAlerts] = useState(true);
   const [emailReceipts, setEmailReceipts] = useState(true);
+  const [orderUpdates, setOrderUpdates] = useState(true);
+  const [prescriptionAlerts, setPrescriptionAlerts] = useState(true);
+  const [accountAlerts, setAccountAlerts] = useState(true);
+  const [savingPrefs, setSavingPrefs] = useState(false);
+
+  // Fetch real notification preferences
+  React.useEffect(() => {
+    notificationApi.getPreferences().then((prefs) => {
+      if (prefs) {
+        setInAppAlerts(prefs.inApp ?? true);
+        setSmsAlerts(prefs.sms ?? true);
+        setWhatsappAlerts(prefs.whatsapp ?? true);
+        setEmailReceipts(prefs.email ?? true);
+        setOrderUpdates(prefs.orderUpdates ?? true);
+        setPrescriptionAlerts(prefs.prescriptionAlerts ?? true);
+        setAccountAlerts(prefs.accountAlerts ?? true);
+      }
+    }).catch(() => {});
+  }, []);
+
+  const handleSavePreferences = async () => {
+    try {
+      setSavingPrefs(true);
+      await notificationApi.updatePreferences({
+        inApp: inAppAlerts,
+        sms: smsAlerts,
+        whatsapp: whatsappAlerts,
+        email: emailReceipts,
+        orderUpdates,
+        prescriptionAlerts,
+        accountAlerts,
+      });
+      showToast('Preferences Saved', 'Your communication channels and alert preferences were updated.', 'success');
+    } catch {
+      showToast('Error', 'Failed to save communication preferences.', 'error');
+    } finally {
+      setSavingPrefs(false);
+    }
+  };
 
   // Password change state
   const [currentPassword, setCurrentPassword] = useState('');
@@ -62,15 +107,15 @@ export const ProfilePage: React.FC = () => {
   const handleChangePassword = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!currentPassword) {
-      setPasswordError('Please enter your current password.');
+      setPasswordError(t('auth:errors.required', 'Please enter your current password.'));
       return;
     }
     if (!newPassword || newPassword.length < 8) {
-      setPasswordError('New password must be at least 8 characters long.');
+      setPasswordError(t('auth:resetPassword.passwordMinLength', 'New password must be at least 8 characters long.'));
       return;
     }
     if (newPassword !== confirmNewPassword) {
-      setPasswordError('New passwords do not match.');
+      setPasswordError(t('auth:resetPassword.passwordsDoNotMatch', 'New passwords do not match.'));
       return;
     }
 
@@ -78,7 +123,7 @@ export const ProfilePage: React.FC = () => {
     setPasswordError('');
     try {
       await authApi.resetPassword(newPassword);
-      showToast('Password Updated', 'Your customer password was changed successfully.', 'success');
+      showToast(t('customer:profile.updatedSuccess', 'Password Updated'), 'Your customer password was changed successfully.', 'success');
       setCurrentPassword('');
       setNewPassword('');
       setConfirmNewPassword('');
@@ -91,13 +136,13 @@ export const ProfilePage: React.FC = () => {
 
   const handleSignOut = () => {
     logout();
-    showToast('Signed Out', 'You have been signed out of your customer session.', 'info');
+    showToast(t('common:actions.logout', 'Signed Out'), 'You have been signed out of your customer session.', 'info');
     navigate('/login');
   };
 
   const handleSaveProfile = (e: React.FormEvent) => {
     e.preventDefault();
-    showToast('Profile Updated', 'Your customer account details have been saved.', 'success');
+    showToast(t('customer:profile.updatedSuccess', 'Profile Updated'), 'Your customer account details have been saved.', 'success');
   };
 
   const handleAddAddress = (e: React.FormEvent) => {
@@ -539,22 +584,36 @@ export const ProfilePage: React.FC = () => {
           {activeTab === 'SETTINGS' && (
             <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="border-b border-sand-200 pb-4">
-                <h3 className="font-bold text-base text-gray-900">Notification & Account Settings</h3>
-                <p className="text-xs text-gray-500">Configure how you receive order updates and security options.</p>
+                <h3 className="font-bold text-base text-gray-900">{t('customer:profile.title', 'Account Settings & Preferences')}</h3>
+                <p className="text-xs text-gray-500">Configure language, order updates and security options.</p>
+              </div>
+
+              {/* Interface Language Preference */}
+              <div className="p-4 rounded-lg bg-sand-50 border border-sand-300 space-y-3">
+                <div className="flex items-center gap-2">
+                  <Globe className="w-4 h-4 text-pine-700" />
+                  <span className="font-bold text-gray-900 text-xs">{t('customer:profile.languagePreference', 'Interface Language Preference')}</span>
+                </div>
+                <p className="text-xs text-gray-500">
+                  Switch between English, Hindi (हिन्दी), and Marathi (मराठी). Changes persist automatically across sessions.
+                </p>
+                <div className="pt-1 max-w-xs">
+                  <LanguageSelector variant="header" />
+                </div>
               </div>
 
               <div className="space-y-4 text-xs">
-                <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px]">Fulfillment Notifications</h4>
+                <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px]">Communication Channels</h4>
                 
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-gray-900 block">SMS Notifications</span>
-                    <span className="text-gray-500">Receive SMS alerts when pharmacist confirms or dispatches order.</span>
+                    <span className="font-bold text-gray-900 block">In-App Notifications</span>
+                    <span className="text-gray-500">Live order status and alerts inside Med Bazar top navigation bell.</span>
                   </div>
                   <input
                     type="checkbox"
-                    checked={smsAlerts}
-                    onChange={(e) => setSmsAlerts(e.target.checked)}
+                    checked={inAppAlerts}
+                    onChange={(e) => setInAppAlerts(e.target.checked)}
                     className="w-4 h-4 text-pine-700 rounded border-sand-300 focus:ring-pine-600"
                   />
                 </label>
@@ -562,7 +621,7 @@ export const ProfilePage: React.FC = () => {
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
                     <span className="font-bold text-gray-900 block">WhatsApp Order Updates</span>
-                    <span className="text-gray-500">Receive real-time courier tracking and digital bill via WhatsApp.</span>
+                    <span className="text-gray-500">Receive dispatch milestones, live tracking links, and digital receipts on WhatsApp.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -574,7 +633,20 @@ export const ProfilePage: React.FC = () => {
 
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-gray-900 block">Email Tax Receipts</span>
+                    <span className="font-bold text-gray-900 block">SMS Notifications</span>
+                    <span className="text-gray-500">SMS updates for OTP verification and courier delivery updates.</span>
+                  </div>
+                  <input
+                    type="checkbox"
+                    checked={smsAlerts}
+                    onChange={(e) => setSmsAlerts(e.target.checked)}
+                    className="w-4 h-4 text-pine-700 rounded border-sand-300 focus:ring-pine-600"
+                  />
+                </label>
+
+                <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
+                  <div className="space-y-0.5">
+                    <span className="font-bold text-gray-900 block">Email Tax Invoices</span>
                     <span className="text-gray-500">Send itemized PDF receipts directly to {customer.email}.</span>
                   </div>
                   <input
@@ -584,15 +656,47 @@ export const ProfilePage: React.FC = () => {
                     className="w-4 h-4 text-pine-700 rounded border-sand-300 focus:ring-pine-600"
                   />
                 </label>
+
+                <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px] pt-2">Notification Topics & Consent</h4>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                  <label className="flex items-center gap-2 p-2.5 rounded-lg border border-sand-300 bg-sand-50/30 text-[11px] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={orderUpdates}
+                      onChange={(e) => setOrderUpdates(e.target.checked)}
+                      className="w-3.5 h-3.5 text-pine-700 rounded"
+                    />
+                    <span className="font-medium text-gray-800">Order Updates</span>
+                  </label>
+                  <label className="flex items-center gap-2 p-2.5 rounded-lg border border-sand-300 bg-sand-50/30 text-[11px] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={prescriptionAlerts}
+                      onChange={(e) => setPrescriptionAlerts(e.target.checked)}
+                      className="w-3.5 h-3.5 text-pine-700 rounded"
+                    />
+                    <span className="font-medium text-gray-800">Prescription Alerts</span>
+                  </label>
+                  <label className="flex items-center gap-2 p-2.5 rounded-lg border border-sand-300 bg-sand-50/30 text-[11px] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={accountAlerts}
+                      onChange={(e) => setAccountAlerts(e.target.checked)}
+                      className="w-3.5 h-3.5 text-pine-700 rounded"
+                    />
+                    <span className="font-medium text-gray-800">Account Alerts</span>
+                  </label>
+                </div>
               </div>
 
               <div className="pt-4 border-t border-sand-200">
                 <button
                   type="button"
-                  onClick={() => showToast('Settings Saved', 'Notification preferences updated.', 'success')}
-                  className="bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs px-6 py-2.5 rounded-lg transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                  onClick={handleSavePreferences}
+                  disabled={savingPrefs}
+                  className="bg-pine-700 hover:bg-pine-800 disabled:opacity-50 text-white font-semibold text-xs px-6 py-2.5 rounded-lg transition-colors shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                 >
-                  Save Notification Preferences
+                  {savingPrefs ? 'Saving Preferences...' : 'Save Notification Preferences'}
                 </button>
               </div>
 

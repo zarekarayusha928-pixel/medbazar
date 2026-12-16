@@ -46,7 +46,7 @@ async function verifyGoogleToken(credential: string): Promise<GoogleTokenPayload
   return new Promise((resolve, reject) => {
     const url = `https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(credential)}`;
 
-    https
+    const req = https
       .get(url, (res) => {
         let data = '';
         res.on('data', (chunk) => { data += chunk; });
@@ -77,15 +77,18 @@ async function verifyGoogleToken(credential: string): Promise<GoogleTokenPayload
               return;
             }
 
-            // Validate expiry
+            // Validate expiry (fail closed if missing/non-numeric)
             const now = Math.floor(Date.now() / 1000);
-            if (payload.exp < now) {
+            const expNum = Number(payload.exp);
+            if (!Number.isFinite(expNum) || expNum < now) {
               reject(ApiError.unauthorized('Google token has expired.', 'GOOGLE_TOKEN_EXPIRED'));
               return;
             }
 
-            // Require verified email
-            if (!payload.email_verified) {
+            // Require verified email (tokeninfo can return boolean true or string "true")
+            const emailVerified =
+              payload.email_verified === true || (payload.email_verified as unknown) === 'true';
+            if (!emailVerified) {
               reject(ApiError.forbidden(
                 'Your Google account email is not verified. Please verify your email with Google first.',
                 'GOOGLE_EMAIL_UNVERIFIED'
@@ -102,6 +105,10 @@ async function verifyGoogleToken(credential: string): Promise<GoogleTokenPayload
       .on('error', (err) => {
         reject(ApiError.internal(`Unable to reach Google authentication servers: ${err.message}`));
       });
+
+    req.setTimeout(8000, () => {
+      req.destroy(new Error('Google token verification timed out'));
+    });
   });
 }
 

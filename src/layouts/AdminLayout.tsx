@@ -12,25 +12,32 @@ import {
   Bell,
   ChevronLeft,
   Menu,
-  X
+  X,
+  FileCheck,
+  Coins,
 } from 'lucide-react';
 import { clsx } from 'clsx';
 import { Badge } from '@/components/ui/Badge';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { useTranslation } from 'react-i18next';
 
 export const AdminLayout: React.FC = () => {
+  const { t } = useTranslation(['common', 'admin']);
   const location = useLocation();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
 
   const adminNav = [
-    { label: 'Dashboard', path: '/admin', icon: ShieldCheck },
-    { label: 'Pharmacies', path: '/admin/pharmacies', icon: Building },
-    { label: 'Branches', path: '/admin/branches', icon: GitBranch },
-    { label: 'Users', path: '/admin/users', icon: Users },
-    { label: 'Medicines', path: '/admin/medicines', icon: Pill },
-    { label: 'Reports', path: '/admin/reports', icon: BarChart },
-    { label: 'Settings', path: '/admin/settings', icon: Settings },
+    { label: t('common:nav.dashboard'), path: '/admin', icon: ShieldCheck },
+    { label: t('common:nav.pharmacies'), path: '/admin/pharmacies', icon: Building },
+    { label: t('common:nav.verifications', 'Verifications'), path: '/admin/verifications', icon: FileCheck },
+    { label: t('common:nav.branches'), path: '/admin/branches', icon: GitBranch },
+    { label: t('common:nav.users'), path: '/admin/users', icon: Users },
+    { label: t('common:nav.marketplace'), path: '/admin/medicines', icon: Pill },
+    { label: t('common:nav.reports'), path: '/admin/reports', icon: BarChart },
+    { label: t('common:nav.loyalty', 'Loyalty & Rewards'), path: '/admin/loyalty', icon: Coins },
+    { label: t('common:nav.settings'), path: '/admin/settings', icon: Settings },
   ];
 
   return (
@@ -135,13 +142,14 @@ export const AdminLayout: React.FC = () => {
             >
               <Menu className="w-5 h-5" aria-hidden="true" />
             </button>
-            <h2 className="text-sm sm:text-base font-bold text-gray-900">Platform Control Center</h2>
+            <h2 className="text-sm sm:text-base font-bold text-gray-900">{t('admin:overview.title')}</h2>
             <Badge variant="brand" size="sm" className="hidden sm:inline-flex">
-              Multi-tenant Core
+              {t('admin:overview.badge')}
             </Badge>
           </div>
 
           <div className="flex items-center gap-3">
+            <LanguageSelector />
             <button 
               aria-label="Platform alerts"
               className="p-2 text-gray-500 hover:bg-sand-100 rounded-lg relative border border-sand-300 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"

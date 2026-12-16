@@ -14,9 +14,15 @@ import { paymentRoutes } from './payment.routes.js';
 import { deliveryRoutes } from './delivery.routes.js';
 import { notificationRoutes } from './notification.routes.js';
 import { reportRoutes } from './report.routes.js';
+import { aiRoutes } from './ai.routes.js';
+import { inventoryAiRoutes } from './inventoryAi.routes.js';
+import { verificationRoutes } from './verification.routes.js';
+import { loyaltyRoutes } from './loyalty.routes.js';
 import { userController } from '../controllers/user.controller.js';
 import { authenticate } from '../middleware/auth.js';
 import { authorizeRoles } from '../middleware/authorize.js';
+import { validateRequest } from '../middleware/validate.js';
+import { createUserSchema } from '../validators/user.validator.js';
 import { prisma } from '../config/prisma.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
@@ -30,7 +36,7 @@ router.get('/health', async (_req: Request, res: Response) => {
     await Promise.race([
       prisma.$queryRaw`SELECT 1`,
       new Promise((_, reject) =>
-        setTimeout(() => reject(new Error('DB Timeout')), 1500)
+        setTimeout(() => reject(new Error('DB Timeout')), 6000)
       ),
     ]);
     dbStatus = 'CONNECTED';
@@ -61,6 +67,7 @@ router.post(
   '/staff',
   authenticate,
   authorizeRoles('PLATFORM_ADMIN', 'PHARMACY_OWNER'),
+  validateRequest(createUserSchema),
   (req, res, next) => userController.createUser(req, res, next)
 );
 router.use('/organizations', organizationRoutes);
@@ -77,6 +84,10 @@ router.use('/payments', paymentRoutes);
 router.use('/deliveries', deliveryRoutes);
 router.use('/notifications', notificationRoutes);
 router.use('/reports', reportRoutes);
+router.use('/ai', aiRoutes);
+router.use('/inventory-ai', inventoryAiRoutes);
+router.use('/verification', verificationRoutes);
+router.use('/loyalty', loyaltyRoutes);
 
 export const apiRouter = router;
 

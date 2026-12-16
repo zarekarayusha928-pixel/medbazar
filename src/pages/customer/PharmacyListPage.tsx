@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { useTranslation } from 'react-i18next';
 import {
   Store,
   MapPin,
@@ -19,6 +20,7 @@ import { useToast } from '@/components/ui/Toast';
 import { MOCK_PHARMACIES, MOCK_BRANCHES } from '@/services/api/mockData';
 
 export const PharmacyListPage: React.FC = () => {
+  const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const navigate = useNavigate();
   const { selectedBranch, setSelectedBranch } = useCart();
   const { showToast } = useToast();
@@ -52,20 +54,20 @@ export const PharmacyListPage: React.FC = () => {
 
   const handleSelectBranch = (branch: typeof MOCK_BRANCHES[0]) => {
     setSelectedBranch(branch);
-    showToast('Active Branch Selected', `Orders will be fulfilled from ${branch.name}`, 'success');
+    showToast(t('customer:dashboard.branchPicker', 'Active Branch Selected'), `${branch.name}`, 'success');
   };
 
   return (
     <div className="space-y-8">
-      <Breadcrumbs items={[{ label: 'Home', href: '/customer' }, { label: 'Participating Pharmacies' }]} />
+      <Breadcrumbs items={[{ label: t('common:navigation.home', 'Home'), href: '/customer' }, { label: t('customer:pharmacies.title', 'Participating Pharmacies') }]} />
 
       {/* Header */}
       <div className="border-b border-sand-300 pb-5 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <span className="font-mono text-xs uppercase tracking-wider text-pine-800">Verified Dispensaries</span>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">Participating Pharmacy Network</h1>
+          <span className="font-mono text-xs uppercase tracking-wider text-pine-800">{t('customer:dashboard.viewPharmacies', 'Verified Dispensaries')}</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{t('customer:pharmacies.title', 'Participating Pharmacy Network')}</h1>
           <p className="text-xs text-gray-500 mt-1 max-w-xl">
-            Compare licensed partner pharmacies and physical branches. Select your dispensing chemist for transparent pricing and stock verification.
+            {t('customer:pharmacies.subtitle', 'Compare licensed partner pharmacies and physical branches. Select your dispensing chemist for transparent pricing and stock verification.')}
           </p>
         </div>
 
@@ -73,7 +75,7 @@ export const PharmacyListPage: React.FC = () => {
         <div className="bg-sand-100 border border-sand-300 px-4 py-2.5 rounded-lg flex items-center gap-3 text-xs font-mono">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
           <div>
-            <span className="text-[10px] text-gray-400 block uppercase">Currently Dispensing From:</span>
+            <span className="text-[10px] text-gray-400 block uppercase">{t('customer:dashboard.branchPicker', 'Currently Dispensing From')}:</span>
             <span className="font-bold text-gray-900">{selectedBranch.name}</span>
           </div>
         </div>
@@ -89,7 +91,7 @@ export const PharmacyListPage: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search by pharmacy name, area, or branch street..."
+            placeholder={t('customer:pharmacies.searchPlaceholder', 'Search by pharmacy name, area, or branch street...')}
             aria-label="Search by pharmacy name, area, or branch street"
             className="w-full pl-10 pr-4 py-2 rounded-lg border border-sand-300 text-xs text-gray-900 focus:outline-none focus:border-pine-600 focus-visible:ring-2 focus-visible:ring-brand-500 font-sans"
           />
@@ -97,7 +99,7 @@ export const PharmacyListPage: React.FC = () => {
 
         {/* City Filter Pills */}
         <div className="flex items-center gap-1.5 font-sans" role="group" aria-label="City filter">
-          <span className="text-gray-500 font-medium">City:</span>
+          <span className="text-gray-500 font-medium">{t('customer:checkout.city', 'City')}:</span>
           {['ALL', 'Pune', 'Mumbai'].map(c => (
             <button
               key={c}
@@ -107,7 +109,7 @@ export const PharmacyListPage: React.FC = () => {
                 cityFilter === c ? 'bg-pine-700 text-white' : 'bg-sand-100 text-gray-700 hover:bg-sand-200'
               }`}
             >
-              {c === 'ALL' ? 'All Cities' : c}
+              {c === 'ALL' ? t('customer:marketplace.allCategories', 'All Cities') : c}
             </button>
           ))}
         </div>
@@ -116,21 +118,21 @@ export const PharmacyListPage: React.FC = () => {
       {filteredBranches.length === 0 ? (
         <div className="bg-white rounded-lg border border-sand-300 p-8 text-center">
           <Store className="w-10 h-10 text-gray-400 mx-auto mb-2" aria-hidden="true" />
-          <h3 className="text-base font-bold text-gray-900">No pharmacies found</h3>
+          <h3 className="text-base font-bold text-gray-900">{t('customer:pharmacies.title', 'No pharmacies found')}</h3>
           <p className="text-xs text-gray-500 mt-1">Try adjusting your search query or city filter.</p>
         </div>
       ) : (
-        /* Clean Comparison / List Structure (No card overload) */
+        /* Clean Comparison / List Structure */
         <div className="bg-white rounded-lg border border-sand-300 overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="bg-sand-100 text-gray-700 font-mono text-[11px] uppercase tracking-wider border-b border-sand-300">
-                <th className="py-3.5 px-5 font-bold">Pharmacy & Enterprise</th>
-                <th className="py-3.5 px-5 font-bold">Branch & Location</th>
-                <th className="py-3.5 px-5 font-bold">Operating Hours</th>
-                <th className="py-3.5 px-5 font-bold">Fulfillment & Pricing</th>
-                <th className="py-3.5 px-5 font-bold text-right">Selection</th>
+                <th className="py-3.5 px-5 font-bold">{t('customer:pharmacies.title', 'Pharmacy & Enterprise')}</th>
+                <th className="py-3.5 px-5 font-bold">{t('customer:pharmacies.address', 'Branch & Location')}</th>
+                <th className="py-3.5 px-5 font-bold">{t('customer:pharmacies.operatingHours', 'Operating Hours')}</th>
+                <th className="py-3.5 px-5 font-bold">{t('customer:cart.deliveryFee', 'Fulfillment & Pricing')}</th>
+                <th className="py-3.5 px-5 font-bold text-right">{t('common:actions.filter', 'Selection')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200">
@@ -149,7 +151,7 @@ export const PharmacyListPage: React.FC = () => {
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
                           <span className="font-bold text-gray-900 text-sm font-sans">{item.pharmacy?.name}</span>
-                          <Badge variant="success" size="sm" dot>Verified</Badge>
+                          <Badge variant="success" size="sm" dot>{t('common:status.verified', 'Verified')}</Badge>
                         </div>
                         <p className="text-[11px] text-gray-500 font-sans">{item.pharmacy?.legalName}</p>
                         <p className="font-mono text-[10px] text-gray-400">
@@ -178,7 +180,7 @@ export const PharmacyListPage: React.FC = () => {
                           <span>{item.operatingHours || '08:00 AM - 11:00 PM'}</span>
                         </div>
                         <span className="inline-block px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono text-[10px] font-bold">
-                          Ready for Online Dispatch
+                          {t('customer:pharmacies.openNow', 'Ready for Online Dispatch')}
                         </span>
                       </div>
                     </td>
@@ -188,7 +190,7 @@ export const PharmacyListPage: React.FC = () => {
                       <div className="space-y-1">
                         <p className="font-bold text-gray-900 font-sans">Delivery: ₹40.00</p>
                         <p className="text-emerald-700 font-mono text-[11px] font-semibold">
-                          Free for orders over ₹500
+                          {t('customer:cart.freeDelivery', 'Free for orders over ₹500')}
                         </p>
                         <p className="text-[11px] text-gray-500 font-sans">Store Pickup: Free (0 min wait)</p>
                       </div>
@@ -200,7 +202,7 @@ export const PharmacyListPage: React.FC = () => {
                         {isSelected ? (
                           <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-pine-700 text-white font-mono text-[11px] font-bold shadow-sm">
                             <CheckCircle className="w-3.5 h-3.5" />
-                            <span>Active Dispenser</span>
+                            <span>{t('customer:dashboard.branchPicker', 'Active Dispenser')}</span>
                           </div>
                         ) : (
                           <button
@@ -208,7 +210,7 @@ export const PharmacyListPage: React.FC = () => {
                             onClick={() => handleSelectBranch(item)}
                             className="px-3.5 py-1.5 rounded-xl border border-sand-300 hover:border-pine-700 bg-white hover:bg-pine-50 text-pine-800 font-semibold text-xs transition-colors shadow-sm"
                           >
-                            Select Branch
+                            {t('customer:dashboard.branchPicker', 'Select Branch')}
                           </button>
                         )}
 
@@ -216,7 +218,7 @@ export const PharmacyListPage: React.FC = () => {
                           to={`/customer/medicines`}
                           className="text-[11px] text-gray-500 hover:text-pine-800 font-semibold flex items-center gap-1 mt-0.5"
                         >
-                          <span>Browse Stock</span>
+                          <span>{t('customer:pharmacies.viewCatalog', 'Browse Stock')}</span>
                           <ArrowRight className="w-3 h-3" />
                         </Link>
                       </div>
@@ -235,7 +237,7 @@ export const PharmacyListPage: React.FC = () => {
         <div className="flex items-center gap-3">
           <ShieldCheck className="w-6 h-6 text-pine-700 shrink-0" />
           <div>
-            <h4 className="font-bold text-gray-900">Guaranteed Compliance & Retail Pharmacy Security</h4>
+            <h4 className="font-bold text-gray-900">{t('customer:dashboard.genuineBadge', 'Guaranteed Compliance & Retail Pharmacy Security')}</h4>
             <p className="text-gray-600 mt-0.5">
               All listed branches are registered retail premises with on-duty licensed pharmacists maintaining real-time digital batch ledgers.
             </p>
@@ -246,7 +248,7 @@ export const PharmacyListPage: React.FC = () => {
           to="/customer/medicines"
           className="bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs px-4 py-2 rounded-xl transition-colors shrink-0 shadow-sm"
         >
-          View All Medicines
+          {t('customer:dashboard.exploreCatalog', 'View All Medicines')}
         </Link>
       </div>
     </div>

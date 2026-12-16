@@ -4,8 +4,11 @@ import { Pill, Mail, Phone, AlertCircle, CheckCircle2, ArrowRight, ArrowLeft, Sh
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { authApi } from '@/services/api/authApi';
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 
 export const ForgotPasswordPage: React.FC = () => {
+  const { t } = useTranslation(['auth', 'common']);
   const { showToast } = useToast();
 
   const [identifier, setIdentifier] = useState(''); // email or phone
@@ -62,7 +65,10 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* Brand Header */}
         <Link
@@ -78,10 +84,10 @@ export const ForgotPasswordPage: React.FC = () => {
           </span>
         </Link>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
-          Recover Password
+          {t('auth:forgotPassword.title')}
         </h1>
         <p className="mt-1 text-xs text-gray-600">
-          Enter your registered details to receive secure password recovery instructions
+          {t('auth:forgotPassword.subtitle')}
         </p>
       </div>
 
@@ -214,7 +220,7 @@ export const ForgotPasswordPage: React.FC = () => {
                 className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition-all duration-150 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 mt-2"
                 rightIcon={!isLoading && <ArrowRight className="w-4 h-4" />}
               >
-                Send Password Reset Instructions
+                {t('auth:forgotPassword.submitBtn')}
               </Button>
 
               <div className="text-center pt-2 border-t border-sand-200">
@@ -223,7 +229,7 @@ export const ForgotPasswordPage: React.FC = () => {
                   className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
-                  <span>Remember your password? Sign In</span>
+                  <span>{t('auth:forgotPassword.backToLogin')}</span>
                 </Link>
               </div>
             </form>

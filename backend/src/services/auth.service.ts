@@ -1,5 +1,6 @@
 import { UserRole } from '@prisma/client';
 import { prisma, isDbReachable } from '../config/prisma.js';
+import { env } from '../config/env.js';
 import { ApiError } from '../utils/apiError.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
 import { signJwtToken, revokeJwtToken } from '../utils/jwt.js';
@@ -45,12 +46,18 @@ export class AuthService {
             throw ApiError.unauthorized(`Account is registered under role '${user.role}', not '${role}'.`);
           }
 
-          // Password validation
-          if (user.passwordHash && password) {
-            const isMatch = await verifyPassword(password, user.passwordHash);
-            if (!isMatch) {
-              throw ApiError.unauthorized('Invalid email or password.');
-            }
+          // Password validation — fail closed when password or passwordHash is missing
+          if (!password) {
+            throw ApiError.unauthorized('Password is required.');
+          }
+          if (!user.passwordHash) {
+            throw ApiError.unauthorized(
+              'This account uses Google Sign-In. Please sign in with Google or set a password.'
+            );
+          }
+          const isMatch = await verifyPassword(password, user.passwordHash);
+          if (!isMatch) {
+            throw ApiError.unauthorized('Invalid email or password.');
           }
 
           const membership = user.organizationMembers[0];
@@ -76,6 +83,7 @@ export class AuthService {
               pharmacyName: membership?.organization?.name,
               branchId: membership?.branchId,
               branchName: membership?.branch?.name,
+              preferredLanguage: user.preferredLanguage || 'en',
               createdAt: user.createdAt.toISOString(),
             },
             token,
@@ -86,7 +94,11 @@ export class AuthService {
       }
     }
 
-    // In-memory fallback
+    if (env.NODE_ENV === 'production') {
+      throw ApiError.unauthorized('Invalid email or password.');
+    }
+
+    // In-memory fallback (non-production only)
     const user = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (!user) {
       throw ApiError.unauthorized('Invalid email or password.');
@@ -100,14 +112,12 @@ export class AuthService {
       throw ApiError.unauthorized(`Account is registered under role '${user.role}', not '${role}'.`);
     }
 
-    if (password) {
-      const isMatch =
-        (await verifyPassword(password, user.passwordHash)) ||
-        password === 'DemoPassword@2026' ||
-        password === 'Customer@123';
-      if (!isMatch) {
-        throw ApiError.unauthorized('Invalid email or password.');
-      }
+    if (!password) {
+      throw ApiError.unauthorized('Password is required.');
+    }
+    const isMatch = await verifyPassword(password, user.passwordHash);
+    if (!isMatch) {
+      throw ApiError.unauthorized('Invalid email or password.');
     }
 
     const token = signJwtToken({
@@ -131,6 +141,7 @@ export class AuthService {
         pharmacyName: user.organizationName,
         branchId: user.branchId,
         branchName: user.branchName,
+        preferredLanguage: (user as any).preferredLanguage || 'en',
         createdAt: user.createdAt,
       },
       token,
@@ -138,9 +149,13 @@ export class AuthService {
   }
 
   async register({ name, email, phone, password, role = 'CUSTOMER' }: RegisterParams) {
-    // Security restriction: Cannot publicly register as Platform Admin
-    if (role === 'PLATFORM_ADMIN') {
-      throw ApiError.forbidden('Security Violation: Platform administrator accounts cannot be self-registered.');
+    // Security restriction: Public registration may only create CUSTOMER accounts
+    if (role !== 'CUSTOMER') {
+      throw ApiError.forbidden('Security Violation: Public registration is restricted to customer accounts.');
+    }
+
+    if (!password || password.length < 6) {
+      throw ApiError.badRequest('A password of at least 6 characters is required.');
     }
 
     if (await isDbReachable()) {
@@ -150,7 +165,7 @@ export class AuthService {
           throw ApiError.conflict('An account with this email address already exists.');
         }
 
-        const passwordHash = password ? await hashPassword(password) : await hashPassword('DemoPassword@2026');
+        const passwordHash = await hashPassword(password);
 
         const user = await prisma.user.create({
           data: {
@@ -184,6 +199,7 @@ export class AuthService {
             phone: user.phone || '',
             role: user.role,
             status: user.status,
+            preferredLanguage: user.preferredLanguage || 'en',
             createdAt: user.createdAt.toISOString(),
           },
           token,
@@ -193,13 +209,17 @@ export class AuthService {
       }
     }
 
+    if (env.NODE_ENV === 'production') {
+      throw ApiError.serviceUnavailable('Registration service unavailable: database unreachable.');
+    }
+
     // In-memory fallback
     const existing = mockUsers.find((u) => u.email.toLowerCase() === email.toLowerCase());
     if (existing) {
       throw ApiError.conflict('An account with this email address already exists.');
     }
 
-    const passwordHash = password ? await hashPassword(password) : await hashPassword('DemoPassword@2026');
+    const passwordHash = await hashPassword(password);
     const newUser = {
       id: `usr_${Date.now()}`,
       name,
@@ -226,6 +246,7 @@ export class AuthService {
         phone: newUser.phone,
         role: newUser.role,
         status: newUser.status,
+        preferredLanguage: 'en',
         createdAt: newUser.createdAt,
       },
       token,
@@ -262,6 +283,7 @@ export class AuthService {
             pharmacyName: membership?.organization?.name,
             branchId: membership?.branchId,
             branchName: membership?.branch?.name,
+            preferredLanguage: user.preferredLanguage || 'en',
             createdAt: user.createdAt.toISOString(),
           };
         }

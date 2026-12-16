@@ -37,7 +37,18 @@ export class ApiError extends Error {
     return new ApiError(message, 409, code);
   }
 
+  static tooManyRequests(message = 'Too many requests.', code = 'RATE_LIMITED'): ApiError {
+    return new ApiError(message, 429, code);
+  }
+
   static internal(message = 'An unexpected internal server error occurred.', code = 'INTERNAL_ERROR'): ApiError {
     return new ApiError(message, 500, code);
+  }
+
+  static serviceUnavailable(
+    message = 'Service temporarily unavailable.',
+    code = 'SERVICE_UNAVAILABLE'
+  ): ApiError {
+    return new ApiError(message, 503, code);
   }
 }

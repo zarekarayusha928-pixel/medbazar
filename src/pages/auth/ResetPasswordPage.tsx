@@ -4,8 +4,11 @@ import { Pill, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowRight, ShieldC
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { authApi } from '@/services/api/authApi';
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 
 export const ResetPasswordPage: React.FC = () => {
+  const { t } = useTranslation(['auth', 'common']);
   const navigate = useNavigate();
   const { showToast } = useToast();
 
@@ -64,7 +67,10 @@ export const ResetPasswordPage: React.FC = () => {
   const hasLetter = /[a-zA-Z]/.test(password);
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* Brand Header */}
         <Link
@@ -80,10 +86,10 @@ export const ResetPasswordPage: React.FC = () => {
           </span>
         </Link>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
-          Set New Password
+          {t('auth:resetPassword.title')}
         </h1>
         <p className="mt-1 text-xs text-gray-600">
-          Create a strong password for your verified customer account
+          {t('auth:resetPassword.subtitle')}
         </p>
       </div>
 
@@ -247,7 +253,7 @@ export const ResetPasswordPage: React.FC = () => {
                 className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition-all duration-150 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 mt-2"
                 rightIcon={!isLoading && <ArrowRight className="w-4 h-4" />}
               >
-                Reset Password
+                {t('auth:resetPassword.submitBtn')}
               </Button>
 
               <div className="text-center pt-2 border-t border-sand-200">
@@ -255,7 +261,7 @@ export const ResetPasswordPage: React.FC = () => {
                   to="/login"
                   className="text-xs text-gray-600 hover:text-gray-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                 >
-                  ← Back to Sign In
+                  ← {t('auth:forgotPassword.backToLogin')}
                 </Link>
               </div>
             </form>

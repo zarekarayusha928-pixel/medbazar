@@ -262,6 +262,17 @@ export class PurchaseService {
             throw ApiError.badRequest(`Cannot receive a cancelled purchase order.`);
           }
 
+          // Atomic guard against concurrent double-receive
+          const claimed = await tx.purchaseOrder.updateMany({
+            where: { id: po.id, status: 'PENDING' },
+            data: { status: 'RECEIVED' },
+          });
+          if (claimed.count === 0) {
+            throw ApiError.badRequest(
+              `Purchase order '${po.purchaseNumber}' has already been received or modified concurrently.`
+            );
+          }
+
           // Process each line item into branch inventory
           for (const item of po.items) {
             // Find or create Inventory record
@@ -300,13 +311,17 @@ export class PurchaseService {
               },
             });
 
-            // Increment inventory quantity
-            const newQty = inv.quantity + item.quantity;
+            // Increment inventory quantity atomically
+            const updatedInv = await tx.inventory.update({
+              where: { id: inv.id },
+              data: {
+                quantity: { increment: item.quantity },
+              },
+            });
             await tx.inventory.update({
               where: { id: inv.id },
               data: {
-                quantity: newQty,
-                status: calculateStatus(newQty, inv.reorderLevel),
+                status: calculateStatus(updatedInv.quantity, inv.reorderLevel),
               },
             });
 
@@ -326,10 +341,9 @@ export class PurchaseService {
             });
           }
 
-          // Mark purchase order as RECEIVED
-          const updatedPO = await tx.purchaseOrder.update({
+          // Return updated purchase order
+          const updatedPO = await tx.purchaseOrder.findUnique({
             where: { id: po.id },
-            data: { status: 'RECEIVED' },
             include: { items: { include: { medicine: true } } },
           });
 

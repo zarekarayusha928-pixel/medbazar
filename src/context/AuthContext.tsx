@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { User, UserRole } from '@/types';
 import { authApi } from '@/services/api/authApi';
+import { switchLanguage } from '@/i18n';
 
 export const DEMO_USERS: Record<UserRole, User> = {
   CUSTOMER: {
@@ -119,6 +120,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(res.user);
       setIsAuthenticated(true);
       localStorage.setItem('medbazar_auth', 'true');
+      if (res.user.preferredLanguage) {
+        switchLanguage(res.user.preferredLanguage as any).catch(() => {});
+      }
       return true;
     } catch {
       return false;
@@ -132,6 +136,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(res.user);
       setIsAuthenticated(true);
       localStorage.setItem('medbazar_auth', 'true');
+      if (res.user.preferredLanguage) {
+        switchLanguage(res.user.preferredLanguage as any).catch(() => {});
+      }
       return true;
     } catch {
       return false;
@@ -146,6 +153,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       setUser(res.user);
       setIsAuthenticated(true);
       localStorage.setItem('medbazar_auth', 'true');
+      if (res.user.preferredLanguage) {
+        switchLanguage(res.user.preferredLanguage as any).catch(() => {});
+      }
       return true;
     } catch {
       return false;

@@ -3,8 +3,10 @@ import { Search, Users, Phone, Calendar, ShoppingBag } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { MOCK_CUSTOMERS, MOCK_ORDERS } from '@/services/api/mockData';
 import { userApi } from '@/services/api/userApi';
+import { useTranslation } from 'react-i18next';
 
 export const PharmacyCustomersPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common']);
   const [search, setSearch] = useState('');
 
   const [customerList, setCustomerList] = useState<Array<{
@@ -77,14 +79,14 @@ export const PharmacyCustomersPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              Customer Registry
+              {t('pharmacy:customers.title', 'Customer Directory')}
             </h1>
             <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
-              {filtered.length} patients
+              {t('pharmacy:customers.patientsCount', { count: filtered.length, defaultValue: `${filtered.length} patients` })}
             </span>
           </div>
           <p className="text-xs text-gray-500 mt-0.5">
-            Registered patients, chronic refill histories, and contact records
+            {t('pharmacy:customers.subtitle', 'Registered patients, chronic refill histories, and contact records')}
           </p>
         </div>
       </div>
@@ -93,14 +95,14 @@ export const PharmacyCustomersPage: React.FC = () => {
       <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
         <div className="relative max-w-sm">
           <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
-          <label htmlFor="customers-search" className="sr-only">Search patient name or phone</label>
+          <label htmlFor="customers-search" className="sr-only">{t('pharmacy:customers.searchPlaceholder', 'Search patient name or phone...')}</label>
           <input
             id="customers-search"
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search patient name or phone..."
-            aria-label="Search patient name or phone"
+            placeholder={t('pharmacy:customers.searchPlaceholder', 'Search patient name or phone...')}
+            aria-label={t('pharmacy:customers.searchPlaceholder', 'Search patient name or phone...')}
             className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
           />
         </div>
@@ -112,11 +114,11 @@ export const PharmacyCustomersPage: React.FC = () => {
           <table className="w-full text-left text-xs border-collapse">
             <thead>
               <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">Customer</th>
-                <th className="py-2.5 px-3">Phone</th>
-                <th className="py-2.5 px-3">Orders</th>
-                <th className="py-2.5 px-3">Last Order</th>
-                <th className="py-2.5 px-3">Status</th>
+                <th className="py-2.5 px-3">{t('pharmacy:customers.colCustomer', 'Customer')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:customers.colPhone', 'Phone')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:customers.colOrders', 'Orders')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:customers.colLastOrder', 'Last Order')}</th>
+                <th className="py-2.5 px-3">{t('pharmacy:customers.colStatus', 'Status')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-sand-200 font-sans">
@@ -135,7 +137,7 @@ export const PharmacyCustomersPage: React.FC = () => {
 
                   {/* Orders */}
                   <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
-                    {c.ordersCount} orders
+                    {c.ordersCount} {t('common:nav.orders', 'orders')}
                   </td>
 
                   {/* Last Order */}
@@ -146,9 +148,9 @@ export const PharmacyCustomersPage: React.FC = () => {
                   {/* Status */}
                   <td className="py-2.5 px-3">
                     {c.status === 'ACTIVE' ? (
-                      <Badge variant="success" size="sm">Active</Badge>
+                      <Badge variant="success" size="sm">{t('common:status.active', 'Active')}</Badge>
                     ) : (
-                      <Badge variant="neutral" size="sm">Inactive</Badge>
+                      <Badge variant="neutral" size="sm">{t('common:status.inactive', 'Inactive')}</Badge>
                     )}
                   </td>
                 </tr>

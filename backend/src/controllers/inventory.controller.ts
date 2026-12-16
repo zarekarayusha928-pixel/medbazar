@@ -1,6 +1,27 @@
 import { Request, Response, NextFunction } from 'express';
 import { inventoryService } from '../services/inventory.service.js';
 import { sendSuccess } from '../utils/apiResponse.js';
+import { ApiError } from '../utils/apiError.js';
+
+function assertInventoryScope(
+  actor: Request['user'] | undefined,
+  targetOrgId: string,
+  targetBranchId?: string
+): void {
+  if (!actor) throw ApiError.unauthorized();
+  if (actor.role === 'PLATFORM_ADMIN') return;
+  if (!actor.organizationId || actor.organizationId !== targetOrgId) {
+    throw ApiError.forbidden('Tenant Access Violation: Cannot access or modify another pharmacy inventory.');
+  }
+  if (
+    targetBranchId &&
+    ['BRANCH_MANAGER', 'PHARMACIST', 'CASHIER'].includes(actor.role) &&
+    actor.branchId &&
+    actor.branchId !== targetBranchId
+  ) {
+    throw ApiError.forbidden('Branch Access Violation: Cannot modify inventory of another branch.');
+  }
+}
 
 export class InventoryController {
   async getInventory(req: Request, res: Response, next: NextFunction): Promise<void> {
@@ -32,7 +53,21 @@ export class InventoryController {
 
   async createInventory(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const organizationId = req.body.organizationId || req.user?.organizationId;
+      const actor = req.user;
+      if (!actor) throw ApiError.unauthorized();
+      const organizationId =
+        actor.role === 'PLATFORM_ADMIN'
+          ? req.body.organizationId || actor.organizationId
+          : actor.organizationId;
+
+      if (!organizationId) {
+        throw ApiError.badRequest('Organization ID is required.');
+      }
+      if (req.body.organizationId && actor.role !== 'PLATFORM_ADMIN' && req.body.organizationId !== actor.organizationId) {
+        throw ApiError.forbidden('Tenant Access Violation: Cannot create inventory for another organization.');
+      }
+      assertInventoryScope(actor, organizationId, req.body.branchId);
+
       const item = await inventoryService.createInventory({
         ...req.body,
         organizationId,
@@ -45,7 +80,12 @@ export class InventoryController {
 
   async adjustStock(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const userId = req.user?.id || 'system';
+      const actor = req.user;
+      if (!actor) throw ApiError.unauthorized();
+      const existing = await inventoryService.getInventoryById(req.params.id as string);
+      assertInventoryScope(actor, existing.organizationId, existing.branchId);
+
+      const userId = actor.id || 'system';
       const updated = await inventoryService.adjustStock(
         req.params.id as string,
         req.body.newQuantity,
@@ -60,7 +100,12 @@ export class InventoryController {
 
   async addBatch(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const userId = req.user?.id || 'system';
+      const actor = req.user;
+      if (!actor) throw ApiError.unauthorized();
+      const existing = await inventoryService.getInventoryById(req.params.id as string);
+      assertInventoryScope(actor, existing.organizationId, existing.branchId);
+
+      const userId = actor.id || 'system';
       const updated = await inventoryService.addBatch(
         req.params.id as string,
         req.body,
@@ -74,8 +119,22 @@ export class InventoryController {
 
   async transferStock(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const userId = req.user?.id || 'system';
-      const result = await inventoryService.transferStock(req.body, userId);
+      const actor = req.user;
+      if (!actor) throw ApiError.unauthorized();
+      if (actor.role !== 'PLATFORM_ADMIN') {
+        if (!actor.organizationId) {
+          throw ApiError.forbidden('Tenant Access Violation: User is not linked to any pharmacy organization.');
+        }
+        if (
+          actor.role === 'BRANCH_MANAGER' &&
+          actor.branchId &&
+          req.body.sourceBranchId !== actor.branchId
+        ) {
+          throw ApiError.forbidden('Branch Access Violation: Can only transfer stock out of your assigned branch.');
+        }
+      }
+      const userId = actor.id || 'system';
+      const result = await inventoryService.transferStock(req.body, userId, actor);
       sendSuccess(res, result, 'Stock transferred successfully between branches.');
     } catch (err) {
       next(err);

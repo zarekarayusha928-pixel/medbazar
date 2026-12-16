@@ -24,6 +24,7 @@ import { MOCK_INVENTORY, MOCK_CATEGORIES, MOCK_CUSTOMERS } from '@/services/api/
 import { Inventory, PosSaleItem, PosSale } from '@/types';
 import { posApi } from '@/services/api/posApi';
 import { inventoryApi } from '@/services/api/inventoryApi';
+import { useTranslation } from 'react-i18next';
 
 interface SalesHistoryRecord {
   receipt: string;
@@ -40,6 +41,7 @@ interface SalesHistoryRecord {
 }
 
 export const PharmacyPosPage: React.FC = () => {
+  const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
 
   // Active view: 'POS' or 'HISTORY'
@@ -344,7 +346,7 @@ export const PharmacyPosPage: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand-300 pb-2.5">
         <div className="flex items-center gap-3">
           <h1 className="text-xl font-bold tracking-tight text-gray-900">
-            Pharmacy Counter POS
+            {t('pharmacy:pos.title', 'Pharmacy Counter POS')}
           </h1>
           <div className="flex items-center gap-1.5 font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
             <span className="w-2 h-2 rounded-full bg-emerald-600 animate-pulse" />
@@ -362,7 +364,7 @@ export const PharmacyPosPage: React.FC = () => {
             }`}
           >
             <ShoppingCart className="w-3.5 h-3.5" />
-            <span>Billing Terminal</span>
+            <span>{t('pharmacy:pos.billingTerminal', 'Billing Terminal')}</span>
           </button>
           <button
             type="button"
@@ -372,7 +374,7 @@ export const PharmacyPosPage: React.FC = () => {
             }`}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Sales History ({salesHistory.length})</span>
+            <span>{t('pharmacy:pos.salesHistory', 'Sales History')} ({salesHistory.length})</span>
           </button>
         </div>
       </div>
@@ -388,27 +390,27 @@ export const PharmacyPosPage: React.FC = () => {
           <div className="lg:col-span-4 bg-white border border-sand-300 rounded-lg p-3 space-y-3 shadow-sm flex flex-col h-auto lg:h-[calc(100vh-175px)]">
             <div className="space-y-2 border-b border-sand-200 pb-2.5">
               <span className="font-mono text-[11px] uppercase tracking-wider text-gray-500 font-bold block">
-                Medicine Catalogue Search
+                {t('pharmacy:pos.catalogueSearch', 'Medicine Catalogue Search')}
               </span>
 
               {/* Unified Search Input (Medicine name, barcode, generic name) */}
               <div className="relative">
                 <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
-                <label htmlFor="pos-search-input" className="sr-only">Search medicines</label>
+                <label htmlFor="pos-search-input" className="sr-only">{t('pharmacy:pos.scanOrSearch', 'Search medicines')}</label>
                 <input
                   id="pos-search-input"
                   type="text"
                   autoFocus
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Name, barcode, generic composition..."
-                  aria-label="Search medicines by name, barcode, or generic composition"
+                  placeholder={t('pharmacy:pos.scanOrSearch', 'Name, barcode, generic composition...')}
+                  aria-label={t('pharmacy:pos.scanOrSearch', 'Search medicines by name, barcode, or generic composition')}
                   className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
                 />
               </div>
 
               {/* Category Filter */}
-              <label htmlFor="pos-category-filter" className="sr-only">Filter by category</label>
+              <label htmlFor="pos-category-filter" className="sr-only">{t('common:actions.filter', 'Filter by category')}</label>
               <select
                 id="pos-category-filter"
                 value={categoryFilter}
@@ -416,7 +418,7 @@ export const PharmacyPosPage: React.FC = () => {
                 aria-label="Filter catalogue by category"
                 className="w-full px-2 py-1 rounded border border-sand-300 text-xs bg-white text-gray-700 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500 font-sans"
               >
-                <option value="ALL">All Categories ({MOCK_CATEGORIES.length})</option>
+                <option value="ALL">{t('common:labels.all', 'All Categories')} ({MOCK_CATEGORIES.length})</option>
                 {MOCK_CATEGORIES.map(c => (
                   <option key={c.id} value={c.id}>{c.name}</option>
                 ))}
@@ -494,10 +496,10 @@ export const PharmacyPosPage: React.FC = () => {
             <div className="flex items-center justify-between border-b border-sand-200 pb-2">
               <div className="flex items-center gap-2">
                 <span className="font-mono text-[11px] uppercase tracking-wider text-gray-500 font-bold">
-                  Active POS Cart
+                  {t('pharmacy:pos.cart', 'Active POS Cart')}
                 </span>
                 <span className="font-mono text-[11px] bg-sand-200 text-gray-800 px-1.5 py-0.2 rounded">
-                  {cartItems.length} lines
+                  {cartItems.length} {t('pharmacy:orders.itemsList', 'lines')}
                 </span>
               </div>
               {cartItems.length > 0 && (
@@ -506,7 +508,7 @@ export const PharmacyPosPage: React.FC = () => {
                   onClick={clearCart}
                   className="text-[11px] text-red-600 hover:text-red-700 font-semibold font-mono"
                 >
-                  Clear Cart
+                  {t('pharmacy:pos.clearCart', 'Clear Cart')}
                 </button>
               )}
             </div>
@@ -516,18 +518,18 @@ export const PharmacyPosPage: React.FC = () => {
               {cartItems.length === 0 ? (
                 <div className="py-24 text-center text-xs text-gray-400 space-y-1">
                   <ShoppingCart className="w-8 h-8 mx-auto text-gray-300 stroke-1" />
-                  <p className="font-medium text-gray-500">Cart is empty</p>
-                  <p className="text-[11px] text-gray-400">Select medications from the catalogue search on the left</p>
+                  <p className="font-medium text-gray-500">{t('pharmacy:pos.emptyCart', 'Cart is empty')}</p>
+                  <p className="text-[11px] text-gray-400">{t('pharmacy:pos.scanOrSearch', 'Select medications from the catalogue search on the left')}</p>
                 </div>
               ) : (
                 <table className="w-full text-left text-xs border-collapse">
                   <thead>
                     <tr className="border-b border-sand-200 text-[10px] font-mono uppercase text-gray-500 bg-sand-50/70">
-                      <th className="py-1.5 px-2">Medicine</th>
-                      <th className="py-1.5 px-2 text-center">Qty</th>
-                      <th className="py-1.5 px-2 text-right">Unit Price</th>
-                      <th className="py-1.5 px-2 text-right">Total</th>
-                      <th className="py-1.5 px-1 text-center">Action</th>
+                      <th className="py-1.5 px-2">{t('pharmacy:inventory.medicine', 'Medicine')}</th>
+                      <th className="py-1.5 px-2 text-center">{t('pharmacy:pos.qty', 'Qty')}</th>
+                      <th className="py-1.5 px-2 text-right">{t('pharmacy:pos.price', 'Unit Price')}</th>
+                      <th className="py-1.5 px-2 text-right">{t('pharmacy:pos.grandTotal', 'Total')}</th>
+                      <th className="py-1.5 px-1 text-center">{t('common:actions.actions', 'Action')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-sand-200">
@@ -612,7 +614,7 @@ export const PharmacyPosPage: React.FC = () => {
           <div className="lg:col-span-3 bg-white border border-sand-300 rounded-lg p-3.5 space-y-3.5 shadow-sm flex flex-col h-auto lg:h-[calc(100vh-175px)] justify-between">
             <div className="space-y-3">
               <span className="font-mono text-[11px] uppercase tracking-wider text-gray-500 font-bold block border-b border-sand-200 pb-1.5">
-                Customer & Checkout
+                {t('pharmacy:orders.customer', 'Customer')} & {t('customer:checkout.title', 'Checkout')}
               </span>
 
               {/* CUSTOMER SELECTION: Walk-in / Existing / New */}
@@ -625,7 +627,7 @@ export const PharmacyPosPage: React.FC = () => {
                       customerMode === 'WALK_IN' ? 'bg-pine-700 text-white' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
-                    Walk-in
+                    {t('pharmacy:pos.walkIn', 'Walk-in')}
                   </button>
                   <button
                     type="button"
@@ -634,7 +636,7 @@ export const PharmacyPosPage: React.FC = () => {
                       customerMode === 'EXISTING' ? 'bg-pine-700 text-white' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
-                    Existing
+                    {t('pharmacy:pos.existing', 'Existing')}
                   </button>
                   <button
                     type="button"
@@ -643,7 +645,7 @@ export const PharmacyPosPage: React.FC = () => {
                       customerMode === 'NEW' ? 'bg-pine-700 text-white' : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
-                    New +
+                    {t('pharmacy:pos.newCustomer', 'New +')}
                   </button>
                 </div>
 
@@ -661,7 +663,7 @@ export const PharmacyPosPage: React.FC = () => {
                     onChange={(e) => setSelectedCustomerId(e.target.value)}
                     className="w-full p-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 font-sans"
                   >
-                    <option value="">Select registered patient...</option>
+                    <option value="">{t('pharmacy:pos.selectRegistered', 'Select registered patient...')}</option>
                     {MOCK_CUSTOMERS.map(c => (
                       <option key={c.id} value={c.id}>{c.name} ({c.phone})</option>
                     ))}
@@ -692,13 +694,13 @@ export const PharmacyPosPage: React.FC = () => {
               {/* PAYMENT OPTIONS: Cash / UPI / Card */}
               <div className="space-y-1.5 pt-1 border-t border-sand-200">
                 <span className="font-mono text-[10px] uppercase font-bold text-gray-500 block">
-                  Payment Method
+                  {t('pharmacy:pos.paymentMethod', 'Payment Method')}
                 </span>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
-                    { id: 'CASH', label: 'Cash', icon: Banknote },
-                    { id: 'UPI', label: 'UPI QR', icon: QrCode },
-                    { id: 'CARD', label: 'Card', icon: CreditCard },
+                    { id: 'CASH', label: t('pharmacy:pos.cash', 'Cash'), icon: Banknote },
+                    { id: 'UPI', label: t('pharmacy:pos.upi', 'UPI QR'), icon: QrCode },
+                    { id: 'CARD', label: t('pharmacy:pos.card', 'Card'), icon: CreditCard },
                   ].map((p) => {
                     const Icon = p.icon;
                     const isActive = paymentMethod === p.id;
@@ -724,12 +726,12 @@ export const PharmacyPosPage: React.FC = () => {
               {/* TOTALS: Subtotal, Discount, Total */}
               <div className="space-y-1.5 pt-2 border-t border-sand-200 text-xs">
                 <div className="flex justify-between text-gray-600 font-mono">
-                  <span>Subtotal</span>
+                  <span>{t('pharmacy:pos.subtotal', 'Subtotal')}</span>
                   <span className="text-gray-900 font-semibold">₹{subtotal.toFixed(2)}</span>
                 </div>
 
                 <div className="flex justify-between items-center text-gray-600 font-mono">
-                  <span>Discount (₹)</span>
+                  <span>{t('pharmacy:pos.discount', 'Discount')} (₹)</span>
                   <input
                     type="number"
                     min="0"
@@ -741,7 +743,7 @@ export const PharmacyPosPage: React.FC = () => {
                 </div>
 
                 <div className="flex justify-between items-baseline pt-2 border-t border-sand-300 font-mono">
-                  <span className="font-bold text-sm text-gray-900">Total Payable</span>
+                  <span className="font-bold text-sm text-gray-900">{t('pharmacy:pos.grandTotal', 'Total Payable')}</span>
                   <span className="font-bold text-lg text-pine-800">₹{total.toFixed(2)}</span>
                 </div>
               </div>
@@ -754,7 +756,7 @@ export const PharmacyPosPage: React.FC = () => {
               disabled={isProcessing || cartItems.length === 0}
               className="w-full py-2.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
-              {isProcessing ? 'Processing Sale...' : 'COMPLETE SALE'}
+              {isProcessing ? t('pharmacy:pos.completingSale', 'Processing Sale...') : t('pharmacy:pos.completeSale', 'COMPLETE SALE')}
             </button>
           </div>
         </div>
@@ -766,14 +768,14 @@ export const PharmacyPosPage: React.FC = () => {
           <div className="p-3 border-b border-sand-200 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-bold uppercase font-mono text-gray-900">
-                Terminal Sales Audit Log
+                {t('pharmacy:pos.auditLog', 'Terminal Sales Audit Log')}
               </h2>
               <p className="text-xs text-gray-500">
-                Completed counter receipts recorded in the branch ledger
+                {t('pharmacy:pos.auditSubtitle', 'Completed counter receipts recorded in the branch ledger')}
               </p>
             </div>
             <span className="font-mono text-xs text-gray-600 font-bold">
-              Total Revenue: ₹{salesHistory.reduce((s, r) => s + r.amount, 0).toFixed(2)}
+              {t('pharmacy:reports.netRevenue', 'Total Revenue')}: ₹{salesHistory.reduce((s, r) => s + r.amount, 0).toFixed(2)}
             </span>
           </div>
 
@@ -781,14 +783,14 @@ export const PharmacyPosPage: React.FC = () => {
             <table className="w-full text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                  <th className="py-2.5 px-3">Receipt</th>
-                  <th className="py-2.5 px-3">Date</th>
-                  <th className="py-2.5 px-3">Customer</th>
-                  <th className="py-2.5 px-3">Items</th>
-                  <th className="py-2.5 px-3">Amount</th>
-                  <th className="py-2.5 px-3">Payment</th>
-                  <th className="py-2.5 px-3">Cashier</th>
-                  <th className="py-2.5 px-3 text-right">Reprint</th>
+                  <th className="py-2.5 px-3">{t('pharmacy:purchases.invoiceNo', 'Receipt')}</th>
+                  <th className="py-2.5 px-3">{t('customer:orderList.orderDate', 'Date')}</th>
+                  <th className="py-2.5 px-3">{t('pharmacy:customers.colCustomer', 'Customer')}</th>
+                  <th className="py-2.5 px-3">{t('customer:orderDetail.itemsTitle', 'Items')}</th>
+                  <th className="py-2.5 px-3">{t('customer:cart.total', 'Amount')}</th>
+                  <th className="py-2.5 px-3">{t('pharmacy:pos.paymentMethod', 'Payment')}</th>
+                  <th className="py-2.5 px-3">{t('pharmacy:staff.name', 'Cashier')}</th>
+                  <th className="py-2.5 px-3 text-right">{t('pharmacy:pos.printInvoice', 'Reprint')}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-sand-200 font-sans">
@@ -823,7 +825,7 @@ export const PharmacyPosPage: React.FC = () => {
                         onClick={() => setCompletedReceipt(s)}
                         className="px-2 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-pine-800 font-mono text-[11px] font-semibold"
                       >
-                        Receipt
+                        {t('pharmacy:pos.printInvoice', 'Receipt')}
                       </button>
                     </td>
                   </tr>
@@ -841,7 +843,7 @@ export const PharmacyPosPage: React.FC = () => {
         <Modal
           isOpen={true}
           onClose={() => setCompletedReceipt(null)}
-          title={`Counter Sale Slip — ${completedReceipt.receipt}`}
+          title={`${t('pharmacy:pos.receiptTitle', 'Counter Sale Slip')} — ${completedReceipt.receipt}`}
           size="sm"
           footer={
             <div className="flex items-center justify-between w-full">
@@ -851,14 +853,14 @@ export const PharmacyPosPage: React.FC = () => {
                 className="px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors flex items-center gap-1.5 shadow-sm"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print Slip</span>
+                <span>{t('pharmacy:pos.printInvoice', 'Print Slip')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setCompletedReceipt(null)}
                 className="px-3 py-1.5 rounded border border-sand-300 bg-white text-xs font-semibold text-gray-700 hover:bg-sand-100"
               >
-                Done
+                {t('common:actions.done', 'Done')}
               </button>
             </div>
           }

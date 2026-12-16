@@ -4,8 +4,11 @@ import { Pill, User, Mail, Phone, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, 
 import { Button } from '@/components/ui/Button';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
+import { useTranslation } from 'react-i18next';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
 
 export const RegisterPage: React.FC = () => {
+  const { t } = useTranslation(['auth', 'common']);
   const navigate = useNavigate();
   const { register } = useAuth();
   const { showToast } = useToast();
@@ -112,7 +115,10 @@ export const RegisterPage: React.FC = () => {
   const hasLetter = /[a-zA-Z]/.test(password);
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased">
+    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+      <div className="absolute top-4 right-4">
+        <LanguageSelector />
+      </div>
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         {/* Brand Header */}
         <Link
@@ -128,10 +134,10 @@ export const RegisterPage: React.FC = () => {
           </span>
         </Link>
         <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
-          Create Customer Account
+          {t('auth:signUp.title')}
         </h1>
         <p className="mt-1 text-xs text-gray-600">
-          Register to order verified medications with genuine pharmacy doorstep delivery
+          {t('auth:signUp.subtitle')}
         </p>
       </div>
 
@@ -437,19 +443,30 @@ export const RegisterPage: React.FC = () => {
               className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition-all duration-150 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2 mt-2"
               rightIcon={!isLoading && <ArrowRight className="w-4 h-4" />}
             >
-              {isSuccess ? 'Account Created' : 'Create My Account'}
+              {isSuccess ? t('common:messages.success') : t('auth:signUp.submitBtn')}
             </Button>
           </form>
 
           {/* Login Link */}
-          <div className="text-center pt-2 border-t border-sand-200 text-xs text-gray-600">
-            Already registered on Med Bazar?{' '}
-            <Link
-              to="/login"
-              className="font-bold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
-            >
-              Sign in to your account
-            </Link>
+          <div className="text-center pt-2 border-t border-sand-200 text-xs text-gray-600 space-y-1.5">
+            <div>
+              {t('auth:signUp.hasAccount')}{' '}
+              <Link
+                to="/login"
+                className="font-bold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+              >
+                {t('auth:signUp.signInLink')}
+              </Link>
+            </div>
+            <div>
+              Registering a retail pharmacy?{' '}
+              <Link
+                to="/register-pharmacy"
+                className="font-bold text-pine-700 hover:text-pine-800 hover:underline"
+              >
+                Start Pharmacy Onboarding & Verification →
+              </Link>
+            </div>
           </div>
         </div>
 

@@ -1,0 +1,31 @@
+{
+  "header": {
+    "title": "Med Bazar AI Assistant",
+    "status": "Online • 24/7 Pharmacy Guide",
+    "minimize": "Minimize",
+    "close": "Close Assistant",
+    "language": "Chatbot Language"
+  },
+  "disclaimer": "Med Bazar AI Assistant provides general information only. It does not provide medical diagnoses or replace consultations with licensed healthcare professionals. In emergencies, contact your nearest hospital.",
+  "welcome": "Hello! Welcome to Med Bazar. I am your AI pharmacy assistant. I can help you find medicines, discover pharmacies, track orders, and answer questions about using Med Bazar.\n\nYou can chat with me in English, Hindi, or Marathi.",
+  "suggestions": {
+    "title": "Frequently Asked:",
+    "q1": "Find a medicine",
+    "q2": "Check medicine availability",
+    "q3": "Track my order",
+    "q4": "How can I upload a prescription?",
+    "q5": "Find a pharmacy",
+    "q6": "How do I place an order?"
+  },
+  "input": {
+    "placeholder": "Ask in English, हिन्दी, or मराठी...",
+    "send": "Send",
+    "clearChat": "Clear Conversation",
+    "retry": "Retry"
+  },
+  "states": {
+    "thinking": "Med Bazar AI is typing...",
+    "error": "Unable to process request right now. Please try again.",
+    "emergencyWarning": "Emergency notice: If you have severe symptoms, call 112 or visit an emergency hospital immediately."
+  }
+}
