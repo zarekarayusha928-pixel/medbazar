@@ -1,4 +1,5 @@
 import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
 
 const prisma = new PrismaClient();
 
@@ -557,22 +558,26 @@ async function main() {
   console.log('✅ Suppliers seeded.');
 
   // 7. Users & Roles
+  const staffDemoHash = await bcrypt.hash(process.env.SEED_STAFF_PASSWORD || 'DemoPassword@2026', 10);
+  const customerDemoHash = await bcrypt.hash(process.env.SEED_CUSTOMER_PASSWORD || 'Customer@123', 10);
+
   const usersData = [
-    { id: 'usr_admin_1', email: 'admin@medbazar.com', name: 'Neha Kapoor (Platform Admin)', role: 'PLATFORM_ADMIN' as const, phone: '+91 99999 00001' },
-    { id: 'usr_owner_1', email: 'suresh.mehta@apothecary.com', name: 'Dr. Suresh Mehta', role: 'PHARMACY_OWNER' as const, phone: '+91 98230 11223' },
-    { id: 'usr_owner_2', email: 'anita.joshi@medicure.com', name: 'Dr. Anita Joshi', role: 'PHARMACY_OWNER' as const, phone: '+91 98222 33445' },
-    { id: 'usr_owner_3', email: 'rajiv.nair@medicure.com', name: 'Dr. Rajiv Nair', role: 'PHARMACY_OWNER' as const, phone: '+91 94220 55443' },
-    { id: 'usr_pharm_1', email: 'amit.d@apothecary.com', name: 'Amit Deshmukh (Pharmacist)', role: 'PHARMACIST' as const, phone: '+91 98230 44556' },
-    { id: 'usr_cash_1', email: 'kiran.k@apothecary.com', name: 'Kiran Kulkarni (Cashier)', role: 'CASHIER' as const, phone: '+91 98230 99887' },
-    { id: 'usr_deliv_1', email: 'ramesh.p@apothecary.com', name: 'Ramesh Pawar (Delivery Staff)', role: 'DELIVERY_STAFF' as const, phone: '+91 98230 33221' },
-    { id: 'usr_cust_1', email: 'rajesh.sharma@example.com', name: 'Rajesh Sharma', role: 'CUSTOMER' as const, phone: '+91 98765 43210' },
-    { id: 'usr_cust_2', email: 'priya.v@example.com', name: 'Priya Verma', role: 'CUSTOMER' as const, phone: '+91 97654 32109' },
+    { id: 'usr_admin_1', email: 'admin@medbazar.com', name: 'Neha Kapoor (Platform Admin)', role: 'PLATFORM_ADMIN' as const, phone: '+91 99999 00001', passwordHash: staffDemoHash },
+    { id: 'usr_owner_1', email: 'suresh.mehta@apothecary.com', name: 'Dr. Suresh Mehta', role: 'PHARMACY_OWNER' as const, phone: '+91 98230 11223', passwordHash: staffDemoHash },
+    { id: 'usr_owner_2', email: 'anita.joshi@medicure.com', name: 'Dr. Anita Joshi', role: 'PHARMACY_OWNER' as const, phone: '+91 98222 33445', passwordHash: staffDemoHash },
+    { id: 'usr_owner_3', email: 'rajiv.nair@medicure.com', name: 'Dr. Rajiv Nair', role: 'PHARMACY_OWNER' as const, phone: '+91 94220 55443', passwordHash: staffDemoHash },
+    { id: 'usr_mgr_1', email: 'vikram.s@apothecary.com', name: 'Vikram Singhania', role: 'BRANCH_MANAGER' as const, phone: '+91 98230 77665', passwordHash: staffDemoHash },
+    { id: 'usr_pharm_1', email: 'amit.d@apothecary.com', name: 'Amit Deshmukh (Pharmacist)', role: 'PHARMACIST' as const, phone: '+91 98230 44556', passwordHash: staffDemoHash },
+    { id: 'usr_cash_1', email: 'kiran.k@apothecary.com', name: 'Kiran Kulkarni (Cashier)', role: 'CASHIER' as const, phone: '+91 98230 99887', passwordHash: staffDemoHash },
+    { id: 'usr_deliv_1', email: 'ramesh.p@apothecary.com', name: 'Ramesh Pawar (Delivery Staff)', role: 'DELIVERY_STAFF' as const, phone: '+91 98230 33221', passwordHash: staffDemoHash },
+    { id: 'usr_cust_1', email: 'rajesh.sharma@example.com', name: 'Rajesh Sharma', role: 'CUSTOMER' as const, phone: '+91 98765 43210', passwordHash: customerDemoHash },
+    { id: 'usr_cust_2', email: 'priya.v@example.com', name: 'Priya Verma', role: 'CUSTOMER' as const, phone: '+91 97654 32109', passwordHash: customerDemoHash },
   ];
 
   for (const u of usersData) {
     await prisma.user.upsert({
       where: { email: u.email },
-      update: { name: u.name, role: u.role, phone: u.phone },
+      update: { name: u.name, role: u.role, phone: u.phone, passwordHash: u.passwordHash },
       create: { ...u, status: 'ACTIVE' },
     });
   }
@@ -581,8 +586,10 @@ async function main() {
   // 8. Organization Memberships
   const memberships = [
     { orgId: 'pharm_1', userId: 'usr_owner_1', branchId: 'branch_1', role: 'PHARMACY_OWNER' as const },
+    { orgId: 'pharm_1', userId: 'usr_mgr_1', branchId: 'branch_1', role: 'BRANCH_MANAGER' as const },
     { orgId: 'pharm_1', userId: 'usr_pharm_1', branchId: 'branch_1', role: 'PHARMACIST' as const },
     { orgId: 'pharm_1', userId: 'usr_cash_1', branchId: 'branch_1', role: 'CASHIER' as const },
+    { orgId: 'pharm_1', userId: 'usr_deliv_1', branchId: 'branch_1', role: 'DELIVERY_STAFF' as const },
     { orgId: 'pharm_2', userId: 'usr_owner_2', branchId: 'branch_3', role: 'PHARMACY_OWNER' as const },
     { orgId: 'pharm_2', userId: 'usr_owner_3', branchId: 'branch_3', role: 'PHARMACY_OWNER' as const },
   ];

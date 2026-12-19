@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { AuthenticatedUser } from '../types/index.js';
 import { PrescriptionStatus } from '@prisma/client';
@@ -162,9 +162,11 @@ export class PrescriptionService {
           orderBy: { createdAt: 'desc' },
         });
 
-        if (results.length > 0) return results;
-      } catch (_err) {
-        // Fallback
+        return results;
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 

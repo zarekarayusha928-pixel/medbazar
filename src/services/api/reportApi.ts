@@ -478,23 +478,16 @@ export const reportApi = {
     format: 'csv' | 'json' | 'pdf'
   ): Promise<Blob> {
     if (!isMockMode()) {
-      const token = localStorage.getItem('medbazar_auth_token');
-      const base = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
-      const qs = new URLSearchParams();
-      if (params.period) qs.set('period', params.period);
-      if (params.branchId) qs.set('branchId', params.branchId);
-      if (params.organizationId) qs.set('organizationId', params.organizationId);
-      if (params.startDate) qs.set('startDate', params.startDate);
-      if (params.endDate) qs.set('endDate', params.endDate);
-      qs.set('format', format);
-
-      const res = await fetch(`${base}/reports/export?${qs.toString()}`, {
-        headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+      return apiClient.getBlob('/reports/export', {
+        params: {
+          period: params.period,
+          branchId: params.branchId,
+          organizationId: params.organizationId,
+          startDate: params.startDate,
+          endDate: params.endDate,
+          format,
+        },
       });
-      if (!res.ok) {
-        throw new Error('Failed to export report.');
-      }
-      return res.blob();
     }
 
     await mockDelay(180);

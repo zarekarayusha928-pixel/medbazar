@@ -40,6 +40,10 @@ export class ApiError extends Error {
   get isNetworkError(): boolean {
     return this.statusCode === 0 || this.code === 'NETWORK_ERROR';
   }
+
+  get isTimeoutError(): boolean {
+    return this.statusCode === 408 || this.code === 'TIMEOUT_ERROR';
+  }
 }
 
 /**
@@ -94,8 +98,19 @@ export const mockDelay = (ms = 150): Promise<void> => {
   return new Promise((resolve) => setTimeout(resolve, ms));
 };
 
+export const DEFAULT_API_TIMEOUT_MS = 15000;
+
+export const getApiBaseUrl = (): string => {
+  const envUrl = import.meta.env.VITE_API_URL;
+  if (envUrl && envUrl.trim().length > 0) {
+    return envUrl.replace(/\/+$/, '');
+  }
+  return '/api/v1';
+};
+
 export interface RequestOptions extends RequestInit {
   params?: Record<string, string | number | boolean | undefined>;
+  timeoutMs?: number;
 }
 
 /**
@@ -103,11 +118,7 @@ export interface RequestOptions extends RequestInit {
  */
 export class HttpClient {
   private getBaseUrl(): string {
-    const envUrl = import.meta.env.VITE_API_URL;
-    if (envUrl && envUrl.trim().length > 0) {
-      return envUrl.replace(/\/+$/, '');
-    }
-    return '/api/v1';
+    return getApiBaseUrl();
   }
 
   private buildUrl(endpoint: string, params?: Record<string, string | number | boolean | undefined>): string {
@@ -126,13 +137,14 @@ export class HttpClient {
     return url.toString();
   }
 
-  private async request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+  private async executeFetch(endpoint: string, options: RequestOptions = {}): Promise<Response> {
     const url = this.buildUrl(endpoint, options.params);
     const token = getAuthToken();
+    const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
 
     const headers: Record<string, string> = {
-      'Content-Type': 'application/json',
       Accept: 'application/json',
+      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
       ...(options.headers as Record<string, string>),
     };
 
@@ -140,72 +152,141 @@ export class HttpClient {
       headers['Authorization'] = `Bearer ${token}`;
     }
 
+    const controller = new AbortController();
+    const timeoutMs = options.timeoutMs ?? DEFAULT_API_TIMEOUT_MS;
+    const externalSignal = options.signal;
+
+    const onExternalAbort = () => controller.abort(externalSignal?.reason);
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        controller.abort(externalSignal.reason);
+      } else {
+        externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+      }
+    }
+
+    const timeoutId = setTimeout(() => {
+      controller.abort('REQUEST_TIMEOUT');
+    }, timeoutMs);
+
     try {
       const response = await fetch(url, {
         ...options,
         headers,
+        signal: controller.signal,
       });
 
-      // Handle 401 Unauthorized globally
-      if (response.status === 401) {
-        clearAuthToken();
-        window.dispatchEvent(new CustomEvent('medbazar:unauthorized'));
-        throw new ApiError('Your session has expired. Please sign in again.', 401, 'UNAUTHORIZED');
-      }
+      if (!response.ok) {
+        let errorData: ApiErrorData | null = null;
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          errorData = await response.json().catch(() => null);
+        }
 
-      // Handle 403 Forbidden
-      if (response.status === 403) {
-        throw new ApiError('You do not have permission to perform this action.', 403, 'FORBIDDEN');
-      }
+        if (response.status === 401) {
+          const isAuthCredentialAttempt =
+            endpoint.startsWith('/auth/login') ||
+            endpoint.startsWith('/auth/register') ||
+            endpoint.startsWith('/auth/google');
+          if (!isAuthCredentialAttempt) {
+            clearAuthToken();
+            window.dispatchEvent(new CustomEvent('medbazar:unauthorized'));
+          }
+          throw new ApiError(
+            errorData?.message ||
+              (isAuthCredentialAttempt
+                ? 'Invalid authentication credentials.'
+                : 'Your session has expired. Please sign in again.'),
+            401,
+            errorData?.code || 'UNAUTHORIZED'
+          );
+        }
 
-      // Handle 404 Not Found
-      if (response.status === 404) {
-        throw new ApiError('The requested resource was not found.', 404, 'NOT_FOUND');
-      }
+        if (response.status === 403) {
+          throw new ApiError(
+            errorData?.message || 'You do not have permission to perform this action.',
+            403,
+            errorData?.code || 'FORBIDDEN'
+          );
+        }
 
-      // Parse JSON response
-      let responseData: any = null;
-      const contentType = response.headers.get('content-type');
-      if (contentType && contentType.includes('application/json')) {
-        responseData = await response.json().catch(() => null);
-      }
+        if (response.status === 404) {
+          throw new ApiError(
+            errorData?.message || 'The requested resource was not found.',
+            404,
+            errorData?.code || 'NOT_FOUND'
+          );
+        }
 
-      // Handle 400 / 422 Validation Errors
-      if (response.status === 400 || response.status === 422) {
-        const errorData: ApiErrorData = responseData || {};
+        if (response.status === 400 || response.status === 422) {
+          throw new ApiError(
+            errorData?.message || 'Validation failed. Please review your entries.',
+            response.status,
+            errorData?.code || 'VALIDATION_ERROR',
+            errorData?.errors
+          );
+        }
+
         throw new ApiError(
-          errorData.message || 'Validation failed. Please review your entries.',
+          errorData?.message || `Request failed with status ${response.status}`,
           response.status,
-          errorData.code || 'VALIDATION_ERROR',
-          errorData.errors
+          errorData?.code || 'SERVER_ERROR'
         );
       }
 
-      // Handle other HTTP errors (500+)
-      if (!response.ok) {
-        const message = responseData?.message || `Request failed with status ${response.status}`;
-        throw new ApiError(message, response.status, responseData?.code || 'SERVER_ERROR');
-      }
-
-      // Unwrap standard API envelope if response has `{ success: true, data: ... }`
-      if (responseData && typeof responseData === 'object' && 'data' in responseData && 'success' in responseData) {
-        return responseData.data as T;
-      }
-
-      return (responseData ?? ({} as unknown)) as T;
+      return response;
     } catch (err: unknown) {
       if (err instanceof ApiError) {
         throw err;
       }
 
-      // Handle network errors (offline, CORS, refused connection)
+      if ((err as Error)?.name === 'AbortError' || err === 'REQUEST_TIMEOUT') {
+        throw new ApiError(
+          'Request timed out. The server took too long to respond.',
+          408,
+          'TIMEOUT_ERROR'
+        );
+      }
+
       const isTypeError = err instanceof TypeError;
       const message = isTypeError
-        ? 'Unable to connect to server. Please verify your network connection.'
+        ? 'Unable to connect to the Med Bazar API server. Please ensure the backend server is running and reachable.'
         : (err as Error)?.message || 'An unexpected error occurred.';
 
       throw new ApiError(message, 0, 'NETWORK_ERROR');
+    } finally {
+      clearTimeout(timeoutId);
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
     }
+  }
+
+  private async request<T>(endpoint: string, options: RequestOptions = {}): Promise<T> {
+    const response = await this.executeFetch(endpoint, options);
+    let responseData: any = null;
+    const contentType = response.headers.get('content-type');
+    if (contentType && contentType.includes('application/json')) {
+      responseData = await response.json().catch(() => null);
+    }
+
+    if (responseData && typeof responseData === 'object' && 'data' in responseData && 'success' in responseData) {
+      return responseData.data as T;
+    }
+
+    return (responseData ?? ({} as unknown)) as T;
+  }
+
+  public async getBlob(endpoint: string, options: RequestOptions = {}): Promise<Blob> {
+    const response = await this.executeFetch(endpoint, {
+      ...options,
+      method: 'GET',
+      headers: {
+        Accept: '*/*',
+        ...(options.headers as Record<string, string>),
+      },
+    });
+    return response.blob();
   }
 
   public get<T>(endpoint: string, options?: RequestOptions): Promise<T> {
@@ -213,26 +294,32 @@ export class HttpClient {
   }
 
   public post<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    const payload =
+      body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body);
     return this.request<T>(endpoint, {
       ...options,
       method: 'POST',
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: payload,
     });
   }
 
   public put<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    const payload =
+      body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body);
     return this.request<T>(endpoint, {
       ...options,
       method: 'PUT',
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: payload,
     });
   }
 
   public patch<T>(endpoint: string, body?: unknown, options?: RequestOptions): Promise<T> {
+    const payload =
+      body === undefined ? undefined : body instanceof FormData ? body : JSON.stringify(body);
     return this.request<T>(endpoint, {
       ...options,
       method: 'PATCH',
-      body: body !== undefined ? JSON.stringify(body) : undefined,
+      body: payload,
     });
   }
 

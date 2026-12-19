@@ -1,4 +1,4 @@
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { StockStatus, MovementType, MovementReferenceType } from '@prisma/client';
 import { verificationService } from './verification/verification.service.js';
@@ -707,13 +707,14 @@ export class InventoryService {
   async getBatches(inventoryId: string) {
     if (await isDbReachable()) {
       try {
-        const batches = await prisma.inventoryBatch.findMany({
+        return await prisma.inventoryBatch.findMany({
           where: { inventoryId },
           orderBy: { expiryDate: 'asc' },
         });
-        if (batches.length > 0) return batches;
-      } catch (_err) {
-        // Fallback
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 
@@ -724,14 +725,15 @@ export class InventoryService {
   async getMovements(inventoryId: string) {
     if (await isDbReachable()) {
       try {
-        const movements = await prisma.stockMovement.findMany({
+        return await prisma.stockMovement.findMany({
           where: { inventoryId },
           include: { createdBy: { select: { id: true, name: true, role: true } } },
           orderBy: { createdAt: 'desc' },
         });
-        if (movements.length > 0) return movements;
-      } catch (_err) {
-        // Fallback
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 

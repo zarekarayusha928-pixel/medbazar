@@ -32,8 +32,8 @@ export const AdminReportsPage: React.FC = () => {
       setLoading(true);
       const data = await adminService.getReportsData(period);
       setReportData(data);
-    } catch {
-      showToast('Error', 'Failed to generate platform reports', 'error');
+    } catch (err: any) {
+      showToast('Error', err?.message || 'Failed to generate platform reports', 'error');
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,15 @@ export const AdminReportsPage: React.FC = () => {
   const { summary, salesTrend, pharmacyPerformance, medicineDemand } = reportData || {};
 
   // Maximum value for SVG chart scaling
-  const maxGmv = Math.max(...(salesTrend?.map((t: any) => t.gmv) || [2000000]));
+  const maxGmv = Math.max(1, ...(salesTrend?.map((t: any) => t.gmv) || [1]));
+  const totalDistGmv = (pharmacyPerformance || []).reduce(
+    (sum: number, r: PharmacyReportRow) => sum + (r.gmv || 0),
+    0
+  );
+  const peakMonth = (salesTrend || []).reduce(
+    (best: any, cur: any) => (!best || (cur.gmv ?? 0) > (best.gmv ?? 0) ? cur : best),
+    null as any
+  );
 
   return (
     <div className="space-y-6">
@@ -198,10 +206,10 @@ export const AdminReportsPage: React.FC = () => {
               <TrendingUp className="w-4 h-4 text-emerald-600" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-emerald-800">
-              {formatCurrency(summary?.platformRevenue || 101475)}
+              {formatCurrency(summary?.platformRevenue ?? 0)}
             </div>
             <div className="mt-1 text-[11px] text-gray-500">
-              Standard take-rate: 5.5% avg
+              Platform commission accrued
             </div>
           </CardBody>
         </Card>
@@ -213,10 +221,10 @@ export const AdminReportsPage: React.FC = () => {
               <ShoppingBag className="w-4 h-4 text-purple-600" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-gray-900">
-              {summary?.totalOrdersFulfilled?.toLocaleString() || '2,950'}
+              {(summary?.totalOrdersFulfilled ?? 0).toLocaleString()}
             </div>
             <div className="mt-1 text-[11px] text-gray-500">
-              99.2% on-time fulfillment rate
+              Active online & POS orders
             </div>
           </CardBody>
         </Card>
@@ -228,10 +236,10 @@ export const AdminReportsPage: React.FC = () => {
               <FileCheck className="w-4 h-4 text-blue-600" />
             </div>
             <div className="mt-2 text-2xl font-extrabold text-gray-900">
-              {summary?.prescriptionsProcessed?.toLocaleString() || '1,420'}
+              {(summary?.prescriptionsProcessed ?? 0).toLocaleString()}
             </div>
             <div className="mt-1 text-[11px] text-blue-700 font-medium">
-              100% pharmacist sign-off
+              Verified clinical reviews
             </div>
           </CardBody>
         </Card>
@@ -250,32 +258,38 @@ export const AdminReportsPage: React.FC = () => {
           </CardHeader>
           <CardBody className="p-6">
             {/* Clean SVG Chart */}
-            <div className="h-56 flex items-end justify-between gap-4 pt-6 pb-2 px-2 border-b border-gray-100">
-              {salesTrend?.map((item: any) => {
-                const heightPercent = Math.round((item.gmv / maxGmv) * 100);
-                return (
-                  <div key={item.month} className="flex-1 flex flex-col items-center h-full justify-end group">
-                    <span className="text-[10px] font-mono font-semibold text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity mb-1">
-                      ₹{(item.gmv / 100000).toFixed(1)}L
-                    </span>
-                    <div
-                      style={{ height: `${heightPercent}%` }}
-                      className="w-full max-w-[42px] bg-slate-900 hover:bg-brand-600 rounded-t transition-all duration-200"
-                    />
-                    <span className="text-[11px] font-medium text-gray-600 mt-2 text-center whitespace-nowrap">
-                      {item.month.split(' ')[0]}
-                    </span>
-                  </div>
-                );
-              })}
-            </div>
+            {salesTrend && salesTrend.length > 0 ? (
+              <div className="h-56 flex items-end justify-between gap-4 pt-6 pb-2 px-2 border-b border-gray-100">
+                {salesTrend.map((item: any) => {
+                  const heightPercent = Math.round((item.gmv / maxGmv) * 100);
+                  return (
+                    <div key={item.month} className="flex-1 flex flex-col items-center h-full justify-end group">
+                      <span className="text-[10px] font-mono font-semibold text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity mb-1">
+                        ₹{(item.gmv / 100000).toFixed(1)}L
+                      </span>
+                      <div
+                        style={{ height: `${heightPercent}%` }}
+                        className="w-full max-w-[42px] bg-slate-900 hover:bg-brand-600 rounded-t transition-all duration-200"
+                      />
+                      <span className="text-[11px] font-medium text-gray-600 mt-2 text-center whitespace-nowrap">
+                        {item.month.split(' ')[0]}
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="h-56 flex items-center justify-center border-b border-gray-100 text-xs text-gray-400">
+                No monthly trend series returned for the selected period.
+              </div>
+            )}
             <div className="mt-4 flex items-center justify-between text-xs text-gray-500 px-2">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded bg-slate-900 inline-block" />
                 <span>Gross Merchandise Value (GMV)</span>
               </div>
               <div className="font-mono text-[11px]">
-                Peak Month: Oct 2026 (₹18.45 Lakhs)
+                {peakMonth ? `Peak: ${peakMonth.month} (${formatCurrency(peakMonth.gmv)})` : 'No trend data'}
               </div>
             </div>
           </CardBody>
@@ -288,45 +302,25 @@ export const AdminReportsPage: React.FC = () => {
             <p className="text-xs text-gray-500">Market share by GMV</p>
           </CardHeader>
           <CardBody className="p-5 space-y-4">
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-gray-800 mb-1">
-                <span>Apothecary Healthcare</span>
-                <span>52.4%</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-2">
-                <div className="bg-brand-600 h-2 rounded-full" style={{ width: '52.4%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-gray-800 mb-1">
-                <span>MediCure Pharmacy</span>
-                <span>26.3%</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-2">
-                <div className="bg-emerald-600 h-2 rounded-full" style={{ width: '26.3%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-gray-800 mb-1">
-                <span>Wellness Chemist Network</span>
-                <span>17.4%</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-2">
-                <div className="bg-blue-600 h-2 rounded-full" style={{ width: '17.4%' }} />
-              </div>
-            </div>
-
-            <div>
-              <div className="flex justify-between text-xs font-semibold text-gray-800 mb-1">
-                <span>LifeCare Meds & Diagnostics</span>
-                <span>3.9%</span>
-              </div>
-              <div className="w-full bg-gray-100 rounded-full h-2">
-                <div className="bg-amber-500 h-2 rounded-full" style={{ width: '3.9%' }} />
-              </div>
-            </div>
+            {(pharmacyPerformance || []).length === 0 ? (
+              <p className="text-xs text-gray-400 py-6 text-center">No tenant revenue recorded in this period.</p>
+            ) : (
+              (pharmacyPerformance as PharmacyReportRow[]).slice(0, 5).map((row, idx) => {
+                const pct = totalDistGmv > 0 ? ((row.gmv / totalDistGmv) * 100).toFixed(1) : '0.0';
+                const colors = ['bg-brand-600', 'bg-emerald-600', 'bg-blue-600', 'bg-amber-500', 'bg-purple-600'];
+                return (
+                  <div key={row.pharmacyId}>
+                    <div className="flex justify-between text-xs font-semibold text-gray-800 mb-1">
+                      <span className="truncate pr-2">{row.pharmacyName}</span>
+                      <span>{pct}%</span>
+                    </div>
+                    <div className="w-full bg-gray-100 rounded-full h-2">
+                      <div className={`${colors[idx % colors.length]} h-2 rounded-full`} style={{ width: `${pct}%` }} />
+                    </div>
+                  </div>
+                );
+              })
+            )}
 
             <div className="pt-3 border-t border-gray-100 text-[11px] text-gray-500 leading-relaxed">
               * Calculations based on settled orders during the current billing period.

@@ -63,9 +63,17 @@ let lastCheckTime = 0;
 const HEALTH_CACHE_MS = 30000; // Keep alive cached for 30s to avoid per-request round-trip overhead
 const RECHECK_COOLDOWN_MS = 15000;
 
+export function isTestInMemoryMode(): boolean {
+  const isTestRunner =
+    process.env.NODE_ENV === 'test' ||
+    Boolean(process.env.NODE_TEST_CONTEXT) ||
+    process.argv.some((arg) => /[\\/]tests[\\/]/.test(arg));
+  return isTestRunner && !process.env.FORCE_DB;
+}
+
 export async function isDbReachable(): Promise<boolean> {
   // If running in test mode without an explicit PostgreSQL instance flag, bypass to in-memory store
-  if (process.env.NODE_ENV === 'test' && !process.env.FORCE_DB) {
+  if (isTestInMemoryMode()) {
     return false;
   }
 

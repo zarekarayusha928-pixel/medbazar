@@ -20,29 +20,45 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/components/ui/Toast';
 import { useCart } from '@/context/CartContext';
-import { Medicine, Branch } from '@/types';
+import { Medicine, Branch, Inventory } from '@/types';
 import { medicineService } from '@/services/api/medicineService';
-import { MOCK_INVENTORY, MOCK_BRANCHES, MOCK_PHARMACIES } from '@/services/api/mockData';
+import { inventoryApi } from '@/services/api/inventoryApi';
 
 export const MedicineDetailPage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common']);
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
-  const { addToCart, selectedBranch, setSelectedBranch } = useCart();
+  const { addToCart, branches, selectedBranch, setSelectedBranch } = useCart();
   const { showToast } = useToast();
 
   const [medicine, setMedicine] = useState<Medicine | null>(null);
+  const [inventoriesForMedicine, setInventoriesForMedicine] = useState<Inventory[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [activeBranch, setActiveBranch] = useState<Branch>(selectedBranch);
 
-  useEffect(() => {
+  const loadMedicine = () => {
     if (!id) return;
     setLoading(true);
-    medicineService.getMedicineById(id).then((med) => {
-      setMedicine(med || null);
-      setLoading(false);
-    });
+    setError(null);
+    Promise.all([
+      medicineService.getMedicineById(id),
+      inventoryApi.getInventory({ search: undefined }).catch(() => []),
+    ])
+      .then(([med, allInv]) => {
+        setMedicine(med || null);
+        setInventoriesForMedicine(allInv.filter((inv) => inv.medicineId === id));
+        setLoading(false);
+      })
+      .catch((err: any) => {
+        setError(err?.message || 'Unable to load medicine details from server.');
+        setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    loadMedicine();
   }, [id]);
 
   useEffect(() => {
@@ -50,29 +66,28 @@ export const MedicineDetailPage: React.FC = () => {
   }, [selectedBranch]);
 
   if (loading) return <LoadingState message={t('common:status.loading', 'Retrieving medicine monograph & pharmacy stock...')} />;
+  if (error) return <ErrorState message={error} onRetry={loadMedicine} />;
   if (!medicine) return <ErrorState message={t('customer:marketplace.noMedicinesFound', 'Medicine product not found')} onRetry={() => navigate('/customer/medicines')} />;
 
-  // Find all inventory items for this medicine across all registered branches
-  const inventoriesForMedicine = MOCK_INVENTORY.filter(inv => inv.medicineId === medicine.id);
-  
   // Current active branch stock
-  const currentBranchStock = inventoriesForMedicine.find(inv => inv.branchId === activeBranch.id) 
+  const currentBranchStock = inventoriesForMedicine.find(inv => inv.branchId === activeBranch.id)
     || inventoriesForMedicine[0];
 
-  const currentPrice = currentBranchStock?.sellingPrice || 32.50;
+  const currentPrice = currentBranchStock?.sellingPrice || 0;
   const inStock = (currentBranchStock?.quantity ?? 0) > 0;
 
   const handleAddToCart = () => {
-    addToCart(medicine, qty, activeBranch, currentPrice);
+    const targetBranch = branches.find((b) => b.id === (currentBranchStock?.branchId || activeBranch.id)) || activeBranch;
+    addToCart(medicine, qty, targetBranch, currentPrice);
     showToast(
       t('customer:marketplace.addedToCart', 'Added to Cart'),
-      `${qty}x ${medicine.name} (${activeBranch.name.split('-')[1] || activeBranch.name})`,
+      `${qty}x ${medicine.name} (${targetBranch.name.split('-')[1] || targetBranch.name})`,
       'success'
     );
   };
 
   const handleSelectBranch = (branchId: string) => {
-    const b = MOCK_BRANCHES.find(br => br.id === branchId);
+    const b = branches.find(br => br.id === branchId);
     if (b) {
       setActiveBranch(b);
       setSelectedBranch(b);
@@ -205,7 +220,7 @@ export const MedicineDetailPage: React.FC = () => {
                 </div>
               ) : (
                 inventoriesForMedicine.map((inv) => {
-                  const branch = MOCK_BRANCHES.find(b => b.id === inv.branchId);
+                  const branch = branches.find(b => b.id === inv.branchId);
                   const isCurrent = activeBranch.id === inv.branchId;
 
                   return (

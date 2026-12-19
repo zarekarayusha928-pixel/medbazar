@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import {
@@ -14,22 +14,50 @@ import {
   Search
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/components/ui/Toast';
-import { MOCK_PHARMACIES, MOCK_BRANCHES } from '@/services/api/mockData';
+import { pharmacyApi } from '@/services/api/pharmacyApi';
+import { Branch, Pharmacy } from '@/types';
 
 export const PharmacyListPage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const navigate = useNavigate();
-  const { selectedBranch, setSelectedBranch } = useCart();
+  const { branches, selectedBranch, setSelectedBranch } = useCart();
   const { showToast } = useToast();
 
+  const [pharmacies, setPharmacies] = useState<Pharmacy[]>([]);
+  const [branchList, setBranchList] = useState<Branch[]>(branches);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [cityFilter, setCityFilter] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const branchesWithPharmacy = MOCK_BRANCHES.map(branch => {
-    const pharm = MOCK_PHARMACIES.find(p => p.id === branch.organizationId);
+  const loadDirectory = async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [pharms, brs] = await Promise.all([
+        pharmacyApi.getPharmacies(),
+        pharmacyApi.getBranches(),
+      ]);
+      setPharmacies(pharms);
+      setBranchList(brs);
+    } catch (err: any) {
+      setError(err?.message || 'Unable to load pharmacy network directory.');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadDirectory();
+  }, []);
+
+  const branchesWithPharmacy = branchList.map(branch => {
+    const pharm = pharmacies.find(p => p.id === branch.organizationId);
     return {
       ...branch,
       pharmacy: pharm
@@ -52,10 +80,26 @@ export const PharmacyListPage: React.FC = () => {
     return true;
   });
 
-  const handleSelectBranch = (branch: typeof MOCK_BRANCHES[0]) => {
+  const handleSelectBranch = (branch: Branch) => {
     setSelectedBranch(branch);
     showToast(t('customer:dashboard.branchPicker', 'Active Branch Selected'), `${branch.name}`, 'success');
   };
+
+  if (loading) {
+    return (
+      <div className="py-16">
+        <LoadingState message="Loading verified pharmacy network..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-12 max-w-xl mx-auto">
+        <ErrorState message={error} onRetry={loadDirectory} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-8">

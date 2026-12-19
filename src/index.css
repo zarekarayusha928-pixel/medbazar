@@ -2,40 +2,181 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  /* Core Surfaces & Text */
+  --mb-canvas: #F5F5F6;
+  --mb-surface: #FFFFFF;
+  --mb-surface-subtle: #F8FAFC;
+  --mb-surface-hover: #F1F5F9;
+  --mb-surface-sage: #ECF3EE;
+  --mb-border: #E8EAEC;
+  --mb-border-strong: #D1D5DB;
+  --mb-text: #0F172A;
+  --mb-text-muted: #64748B;
+  --mb-text-subtle: #94A3B8;
+
+  /* Dark Green Sidebar */
+  --mb-sidebar: #0B3B36;
+  --mb-sidebar-hover: #12493F;
+  --mb-sidebar-active: #134436;
+  --mb-sidebar-border: #164C45;
+  --mb-sidebar-text: #E2ECE9;
+  --mb-sidebar-muted: #8DB2AA;
+
+  /* Lime Primary Accent */
+  --mb-accent: #C6F24E;
+  --mb-accent-hover: #B5E43A;
+  --mb-accent-ink: #0B2E2A;
+  --mb-accent-soft: #F2FBE4;
+
+  /* Semantic Statuses */
+  --mb-success: #15803D;
+  --mb-success-bg: #ECFDF3;
+  --mb-success-border: #BBF7D0;
+  --mb-danger: #B91C1C;
+  --mb-danger-bg: #FEF2F2;
+  --mb-danger-border: #FECACA;
+  --mb-warning: #B45309;
+  --mb-warning-bg: #FFFBEB;
+  --mb-warning-border: #FDE68A;
+  --mb-info: #1D4ED8;
+  --mb-info-bg: #EFF6FF;
+  --mb-info-border: #BFDBFE;
+  --mb-neutral: #475569;
+  --mb-neutral-bg: #F1F5F9;
+  --mb-neutral-border: #E2E8F0;
+
+  /* Quick-Action & KPI Soft Tints */
+  --mb-tint-lime-bg: #F0FCD1;
+  --mb-tint-lime-fg: #3A5A00;
+  --mb-tint-green-bg: #E6F7EE;
+  --mb-tint-green-fg: #15803D;
+  --mb-tint-blue-bg: #E8F1FE;
+  --mb-tint-blue-fg: #1D4ED8;
+  --mb-tint-orange-bg: #FEF1E2;
+  --mb-tint-orange-fg: #C2410C;
+  --mb-tint-red-bg: #FDECEC;
+  --mb-tint-red-fg: #B91C1C;
+  --mb-tint-grey-bg: #F1F3F5;
+  --mb-tint-grey-fg: #475569;
+  --mb-tint-violet-bg: #F1ECFE;
+  --mb-tint-violet-fg: #6D28D9;
+
+  /* Chart Series */
+  --mb-chart-sales: #9AD419;
+  --mb-chart-sales-fill: rgba(198, 242, 78, 0.22);
+  --mb-chart-purchase: #0B3B36;
+  --mb-chart-grid: #EEF0F2;
+  --mb-chart-cat-1: #16A34A;
+  --mb-chart-cat-2: #B5E43A;
+  --mb-chart-cat-3: #8B5CF6;
+  --mb-chart-cat-4: #3B82F6;
+  --mb-chart-cat-5: #64748B;
+}
+
+.dark {
+  --mb-canvas: #0B1413;
+  --mb-surface: #111F1D;
+  --mb-surface-subtle: #162724;
+  --mb-surface-hover: #1D332F;
+  --mb-surface-sage: #182E28;
+  --mb-border: #203733;
+  --mb-border-strong: #2E4B46;
+  --mb-text: #F1F5F4;
+  --mb-text-muted: #9DB3AE;
+  --mb-text-subtle: #6E8882;
+
+  --mb-sidebar: #072622;
+  --mb-sidebar-hover: #0E3732;
+  --mb-sidebar-active: #134436;
+  --mb-sidebar-border: #123B35;
+  --mb-sidebar-text: #E2ECE9;
+  --mb-sidebar-muted: #7FA59C;
+
+  --mb-accent: #C6F24E;
+  --mb-accent-hover: #B5E43A;
+  --mb-accent-ink: #0B2E2A;
+  --mb-accent-soft: rgba(198, 242, 78, 0.14);
+
+  --mb-success: #4ADE80;
+  --mb-success-bg: rgba(22, 163, 74, 0.16);
+  --mb-success-border: rgba(74, 222, 128, 0.3);
+  --mb-danger: #F87171;
+  --mb-danger-bg: rgba(185, 28, 28, 0.18);
+  --mb-danger-border: rgba(248, 113, 113, 0.3);
+  --mb-warning: #FBBF24;
+  --mb-warning-bg: rgba(217, 119, 6, 0.18);
+  --mb-warning-border: rgba(251, 191, 36, 0.3);
+  --mb-info: #60A5FA;
+  --mb-info-bg: rgba(29, 78, 216, 0.18);
+  --mb-info-border: rgba(96, 165, 250, 0.3);
+  --mb-neutral: #CBD5E1;
+  --mb-neutral-bg: rgba(100, 116, 139, 0.18);
+  --mb-neutral-border: rgba(148, 163, 184, 0.25);
+
+  --mb-tint-lime-bg: rgba(198, 242, 78, 0.18);
+  --mb-tint-lime-fg: #C6F24E;
+  --mb-tint-green-bg: rgba(22, 163, 74, 0.2);
+  --mb-tint-green-fg: #4ADE80;
+  --mb-tint-blue-bg: rgba(37, 99, 235, 0.2);
+  --mb-tint-blue-fg: #60A5FA;
+  --mb-tint-orange-bg: rgba(234, 88, 12, 0.2);
+  --mb-tint-orange-fg: #FB923C;
+  --mb-tint-red-bg: rgba(220, 38, 38, 0.2);
+  --mb-tint-red-fg: #F87171;
+  --mb-tint-grey-bg: rgba(148, 163, 184, 0.16);
+  --mb-tint-grey-fg: #CBD5E1;
+  --mb-tint-violet-bg: rgba(139, 92, 246, 0.2);
+  --mb-tint-violet-fg: #A78BFA;
+
+  --mb-chart-sales: #C6F24E;
+  --mb-chart-sales-fill: rgba(198, 242, 78, 0.14);
+  --mb-chart-purchase: #60A5FA;
+  --mb-chart-grid: #1E332F;
+}
+
 @layer base {
-  body {
-    @apply bg-sand-50 text-gray-900 font-sans antialiased;
+  html {
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
   }
 
-  /* Quiet transitions: restrained, no abrupt flashes or cinematic movements */
+  body {
+    background-color: var(--mb-canvas);
+    color: var(--mb-text);
+    @apply font-sans text-body antialiased;
+  }
+
   a, button, input, select, textarea {
     @apply transition-colors duration-150;
   }
 
-  /* Accessible focus indicators for keyboard navigation */
   :focus-visible {
-    outline: 2px solid #0d9488;
+    outline: 2px solid var(--mb-sidebar);
     outline-offset: 2px;
+  }
+
+  .dark :focus-visible {
+    outline-color: var(--mb-accent);
   }
 }
 
-/* Custom scrollbars for data tables and sidebars */
+/* Custom subtle scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #F5F2EB;
+  background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #DDD5C2;
-  border-radius: 4px;
+  background: var(--mb-border-strong);
+  border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #C8BEA7;
+  background: var(--mb-text-subtle);
 }
 
-/* Reduced motion preference */
+/* Respect reduced motion */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -43,4 +184,9 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Utility classes for clean tabular numbers */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
 }

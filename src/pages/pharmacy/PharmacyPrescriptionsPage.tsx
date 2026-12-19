@@ -2,8 +2,11 @@ import React, { useState, useEffect } from 'react';
 import { FileCheck, Check, X, Eye, HelpCircle, FileText, AlertCircle, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/components/ui/Toast';
-import { MOCK_PRESCRIPTIONS } from '@/services/api/mockData';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
+import { useAuth } from '@/context/AuthContext';
 import { prescriptionApi } from '@/services/api/prescriptionApi';
 import { Prescription } from '@/types';
 import { useTranslation } from 'react-i18next';
@@ -11,16 +14,29 @@ import { useTranslation } from 'react-i18next';
 export const PharmacyPrescriptionsPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
-  const [prescriptions, setPrescriptions] = useState<Prescription[]>(MOCK_PRESCRIPTIONS);
+  const { selectedPharmacyId } = usePharmacyScope();
+  const { user } = useAuth();
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadPrescriptions = () => {
+    setLoading(true);
+    setError(null);
+    prescriptionApi
+      .getPrescriptions({ organizationId: selectedPharmacyId || undefined })
+      .then((data) => {
+        setPrescriptions(data || []);
+      })
+      .catch((err: any) => {
+        setError(err?.message || 'Unable to load prescription verification queue.');
+      })
+      .finally(() => setLoading(false));
+  };
 
   useEffect(() => {
-    prescriptionApi
-      .getPrescriptions()
-      .then((data) => {
-        if (data && data.length > 0) setPrescriptions(data);
-      })
-      .catch(() => {});
-  }, []);
+    loadPrescriptions();
+  }, [selectedPharmacyId]);
 
   // Modal states
   const [viewingRx, setViewingRx] = useState<Prescription | null>(null);
@@ -36,90 +52,87 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
 
   // Action: APPROVE
   const handleApprove = async (rx: Prescription) => {
+    const reviewer = user?.name || 'Pharmacist';
     try {
-      await prescriptionApi.updatePrescriptionStatus(
+      const updatedRx = await prescriptionApi.updatePrescriptionStatus(
         rx.id,
         'APPROVED',
         'Verified by registered pharmacist',
-        'Amit Deshmukh (Reg. Pharmacist #MH-44091)'
+        reviewer
       );
-    } catch (_err) {
-      // Allow optimistic fallback
+      setPrescriptions((prev) =>
+        prev.map((p) => (p.id === rx.id ? { ...p, ...updatedRx, status: 'APPROVED' } : p))
+      );
+      showToast(
+        'Prescription Approved',
+        `Approved Rx #${rx.id} for ${rx.customerName}. Order marked verified.`,
+        'success'
+      );
+      if (viewingRx?.id === rx.id) setViewingRx(null);
+    } catch (err: any) {
+      showToast('Approval Failed', err?.message || 'Could not approve prescription.', 'error');
     }
-    const updated = prescriptions.map(p =>
-      p.id === rx.id
-        ? {
-            ...p,
-            status: 'APPROVED' as const,
-            reviewedBy: 'Amit Deshmukh (Reg. Pharmacist #MH-44091)',
-            reviewedAt: new Date().toISOString()
-          }
-        : p
-    );
-    setPrescriptions(updated);
-    showToast('Prescription Approved', `Approved Rx #${rx.id} for ${rx.customerName}. Order marked verified.`, 'success');
-    if (viewingRx?.id === rx.id) setViewingRx(null);
   };
 
   // Action: REJECT
   const handleRejectConfirm = async () => {
     if (!rejectingRx) return;
+    const reviewer = user?.name || 'Pharmacist';
     try {
-      await prescriptionApi.updatePrescriptionStatus(
+      const updatedRx = await prescriptionApi.updatePrescriptionStatus(
         rejectingRx.id,
         'REJECTED',
         `Rejected by pharmacist: ${rejectReason}`,
-        'Amit Deshmukh (Reg. Pharmacist #MH-44091)'
+        reviewer
       );
-    } catch (_err) {
-      // Allow optimistic fallback
+      setPrescriptions((prev) =>
+        prev.map((p) => (p.id === rejectingRx.id ? { ...p, ...updatedRx, status: 'REJECTED' } : p))
+      );
+      showToast('Prescription Rejected', `Prescription #${rejectingRx.id} rejected. Reason logged.`, 'error');
+      setRejectingRx(null);
+      if (viewingRx?.id === rejectingRx.id) setViewingRx(null);
+    } catch (err: any) {
+      showToast('Rejection Failed', err?.message || 'Could not reject prescription.', 'error');
     }
-    const updated = prescriptions.map(p =>
-      p.id === rejectingRx.id
-        ? {
-            ...p,
-            status: 'REJECTED' as const,
-            notes: `Rejected by pharmacist: ${rejectReason}`,
-            reviewedBy: 'Amit Deshmukh (Reg. Pharmacist #MH-44091)',
-            reviewedAt: new Date().toISOString()
-          }
-        : p
-    );
-    setPrescriptions(updated);
-    showToast('Prescription Rejected', `Prescription #${rejectingRx.id} rejected. Reason logged.`, 'error');
-    setRejectingRx(null);
-    if (viewingRx?.id === rejectingRx.id) setViewingRx(null);
   };
 
   // Action: REQUEST INFORMATION
   const handleRequestInfoConfirm = async () => {
     if (!requestInfoRx) return;
+    const reviewer = user?.name || 'Pharmacist';
     try {
-      await prescriptionApi.updatePrescriptionStatus(
+      const updatedRx = await prescriptionApi.updatePrescriptionStatus(
         requestInfoRx.id,
         'NEEDS_INFORMATION',
         `Requested information: ${infoRequestText}`,
-        'Amit Deshmukh (Reg. Pharmacist)'
+        reviewer
       );
-    } catch (_err) {
-      // Allow optimistic fallback
+      setPrescriptions((prev) =>
+        prev.map((p) => (p.id === requestInfoRx.id ? { ...p, ...updatedRx, status: 'NEEDS_INFORMATION' } : p))
+      );
+      showToast('Information Requested', `Alert dispatched to ${requestInfoRx.customerName} requesting updated Rx details.`, 'info');
+      setRequestInfoRx(null);
+      if (viewingRx?.id === requestInfoRx.id) setViewingRx(null);
+    } catch (err: any) {
+      showToast('Update Failed', err?.message || 'Could not request additional prescription information.', 'error');
     }
-    const updated = prescriptions.map(p =>
-      p.id === requestInfoRx.id
-        ? {
-            ...p,
-            status: 'NEEDS_INFORMATION' as const,
-            notes: `Requested information: ${infoRequestText}`,
-            reviewedBy: 'Amit Deshmukh (Reg. Pharmacist)',
-            reviewedAt: new Date().toISOString()
-          }
-        : p
-    );
-    setPrescriptions(updated);
-    showToast('Information Requested', `SMS alert dispatched to ${requestInfoRx.customerName} requesting updated Rx details.`, 'info');
-    setRequestInfoRx(null);
-    if (viewingRx?.id === requestInfoRx.id) setViewingRx(null);
   };
+
+  if (loading) {
+    return (
+      <div className="py-16">
+        <LoadingState message="Loading prescription verification queue..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-12 max-w-xl mx-auto">
+        <ErrorState message={error} onRetry={loadPrescriptions} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 font-sans text-gray-900">

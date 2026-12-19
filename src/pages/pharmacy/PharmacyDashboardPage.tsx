@@ -1,387 +1,527 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useTranslation } from 'react-i18next';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import {
-  TrendingUp,
-  ShoppingBag,
-  Calculator,
-  AlertTriangle,
-  FileCheck,
-  ArrowRight,
-  Clock,
-  Calendar,
-  AlertCircle,
+  ShoppingCart,
+  Pill,
+  FileText,
+  UserPlus,
   Package,
-  Layers,
-  ArrowUpRight
+  ShieldAlert,
+  BarChart3,
+  AlertTriangle,
+  PackageX,
+  Building2,
 } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
-import { MOCK_ORDERS, MOCK_INVENTORY, MOCK_PRESCRIPTIONS, MOCK_BRANCHES } from '@/services/api/mockData';
+import { useTranslation } from 'react-i18next';
+import { useAuth } from '@/context/AuthContext';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { reportApi } from '@/services/api/reportApi';
+import { orderApi } from '@/services/api/orderApi';
+import { inventoryApi } from '@/services/api/inventoryApi';
+import { purchaseApi } from '@/services/api/purchaseApi';
+import { Order, Inventory, PurchaseOrder } from '@/types';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { QuickAction } from '@/components/ui/QuickAction';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { ChartCard, AreaLineChart, DonutChart, AreaLinePoint, DonutSlice } from '@/components/ui/ChartCard';
+import { DataTable, DataTableColumn } from '@/components/ui/DataTable';
+import { StatusPill } from '@/components/ui/StatusPill';
+import { ErrorState } from '@/components/ui/ErrorState';
+import { SkeletonKpiCard, Skeleton } from '@/components/ui/Skeleton';
+
+type ChartPeriod = 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY';
+
+interface ExpiringRow {
+  id: string;
+  medicineName: string;
+  batchNumber: string;
+  stock: number;
+  expiryDate: string;
+  daysLeft: number;
+  status: 'CRITICAL' | 'SOON' | 'MONITOR';
+}
+
+const formatINR = (amount: number): string =>
+  new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    maximumFractionDigits: 0,
+  }).format(amount || 0);
+
+const formatDateShort = (iso: string): string => {
+  const dt = new Date(iso);
+  if (Number.isNaN(dt.getTime())) return iso;
+  return dt.toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+};
 
 export const PharmacyDashboardPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common']);
-  const [timeRange, setTimeRange] = useState<'TODAY' | 'WEEK' | 'MONTH'>('TODAY');
+  const { user } = useAuth();
+  const {
+    activeBranch,
+    availableBranches,
+    selectedPharmacyId,
+    setSelectedBranchId,
+  } = usePharmacyScope();
+
+  const [chartPeriod, setChartPeriod] = useState<ChartPeriod>('MONTHLY');
   const [telemetry, setTelemetry] = useState<any>(null);
-  const activeBranch = MOCK_BRANCHES[0];
+  const [inventoryList, setInventoryList] = useState<Inventory[]>([]);
+  const [ordersList, setOrdersList] = useState<Order[]>([]);
+  const [purchasesList, setPurchasesList] = useState<PurchaseOrder[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const periodParam =
+      chartPeriod === 'DAILY'
+        ? 'today'
+        : chartPeriod === 'WEEKLY'
+        ? '7d'
+        : chartPeriod === 'MONTHLY'
+        ? '30d'
+        : 'ytd';
+
+    try {
+      const [tele, inv, orders, purchases] = await Promise.all([
+        reportApi.getDashboardTelemetry({
+          organizationId: selectedPharmacyId || undefined,
+          branchId: activeBranch.id || undefined,
+          period: periodParam as any,
+        }),
+        inventoryApi
+          .getInventory({
+            organizationId: selectedPharmacyId || undefined,
+            branchId: activeBranch.id || undefined,
+          })
+          .catch(() => []),
+        orderApi
+          .getOrders({
+            organizationId: selectedPharmacyId || undefined,
+            branchId: activeBranch.id || undefined,
+          })
+          .catch(() => []),
+        purchaseApi
+          .getPurchases({
+            organizationId: selectedPharmacyId || undefined,
+            branchId: activeBranch.id || undefined,
+          })
+          .catch(() => []),
+      ]);
+      setTelemetry(tele);
+      setInventoryList(inv || []);
+      setOrdersList(orders || []);
+      setPurchasesList(purchases || []);
+    } catch (err: any) {
+      setError(err?.message || 'Failed to load pharmacy telemetry.');
+    } finally {
+      setLoading(false);
+    }
+  }, [chartPeriod, selectedPharmacyId, activeBranch.id]);
 
   useEffect(() => {
-    reportApi.getDashboardTelemetry({ period: timeRange.toLowerCase() as any })
-      .then((data) => {
-        if (data) setTelemetry(data);
-      })
-      .catch(() => {});
-  }, [timeRange]);
+    loadDashboard();
+    const onModeChange = () => loadDashboard();
+    window.addEventListener('medbazar:mock-mode-changed', onModeChange);
+    return () => window.removeEventListener('medbazar:mock-mode-changed', onModeChange);
+  }, [loadDashboard]);
 
-  // Priority action queues and stock items
-  const pendingRx = MOCK_PRESCRIPTIONS.filter((p) => p.status === 'PENDING_REVIEW');
-  const lowStockItems = MOCK_INVENTORY.filter((i) => i.status === 'LOW_STOCK' || i.status === 'OUT_OF_STOCK');
+  // Real derived KPIs (zero invented numbers)
+  const todayTotalSales = Number(telemetry?.sales?.todayTotal ?? 0);
+  const totalRevenue = Number(
+    telemetry?.sales?.periodTotal ??
+      telemetry?.sales?.totalRevenue ??
+      ordersList.reduce((acc, o) => acc + (o.total || 0), 0)
+  );
+  const totalPurchasesAmount = purchasesList.reduce((acc, p) => acc + (p.total || 0), 0);
+  const totalMedicinesCount = inventoryList.length;
+  const lowStockCount =
+    telemetry?.lowStockCount ??
+    inventoryList.filter((i) => i.status === 'LOW_STOCK').length;
+  const outOfStockCount = inventoryList.filter((i) => i.quantity <= 0 || i.status === 'OUT_OF_STOCK').length;
+  const pendingPOsCount = purchasesList.filter((p) => p.status === 'PENDING').length;
 
-  // Derived counts from telemetry or isolated mock data
-  const pendingRxCount = telemetry?.pendingPrescriptionsCount ?? pendingRx.length;
-  const lowStockCount = telemetry?.lowStockCount ?? lowStockItems.length;
-  const expiringSoonCount = telemetry?.expiringBatchesCount ?? 3; // Batches expiring within 90 days
-  const todayTotalSales = telemetry?.sales?.todayTotal ?? 18450;
-  const todayOnlineSales = telemetry?.sales?.todayOnline ?? 5820;
-  const todayOfflineSales = telemetry?.sales?.todayOffline ?? 12630;
-  const totalOrdersCount = telemetry?.sales?.totalOrders ?? 24;
+  // Compute expiring soon rows from REAL inventory batches (no fabricated fallback date!)
+  const expiringRows: ExpiringRow[] = useMemo(() => {
+    const now = Date.now();
+    const rows: ExpiringRow[] = [];
 
-  // Hourly sales points for the restrained pine line chart (no gridlines, single highlighted peak)
-  // X: 09:00, 11:00, 13:00, 15:00, 17:00 (Peak), 19:00, 21:00
-  const salesData = [
-    { time: '09:00', total: 1200, online: 350, offline: 850, x: 20, y: 130 },
-    { time: '11:00', total: 2450, online: 800, offline: 1650, x: 100, y: 95 },
-    { time: '13:00', total: 2100, online: 650, offline: 1450, x: 180, y: 105 },
-    { time: '15:00', total: 2900, online: 1100, offline: 1800, x: 260, y: 80 },
-    { time: '17:00', total: 3950, online: 1220, offline: 2730, x: 340, y: 40, isPeak: true }, // Highlighted point
-    { time: '19:00', total: 3400, online: 950, offline: 2450, x: 420, y: 60 },
-    { time: '21:00', total: 2450, online: 750, offline: 1700, x: 500, y: 95 }
+    inventoryList.forEach((item) => {
+      const batches = item.batches || [];
+      batches.forEach((batch) => {
+        if (!batch.expiryDate) return;
+        const expTime = new Date(batch.expiryDate).getTime();
+        if (Number.isNaN(expTime)) return;
+        const daysLeft = Math.ceil((expTime - now) / (1000 * 60 * 60 * 24));
+        if (daysLeft <= 120) {
+          rows.push({
+            id: `${item.id}-${batch.id}`,
+            medicineName: item.medicine?.name || 'Medicine',
+            batchNumber: batch.batchNumber || '—',
+            stock: batch.quantity ?? item.quantity,
+            expiryDate: batch.expiryDate,
+            daysLeft,
+            status: daysLeft <= 30 ? 'CRITICAL' : daysLeft <= 60 ? 'SOON' : 'MONITOR',
+          });
+        }
+      });
+    });
+
+    return rows.sort((a, b) => a.daysLeft - b.daysLeft).slice(0, 8);
+  }, [inventoryList]);
+
+  const expiringSoonCount = telemetry?.expiringBatchesCount ?? expiringRows.length;
+
+  // Build real trend chart points from telemetry / orders / purchases (never hard-coded placeholder series)
+  const chartSeries: AreaLinePoint[] = useMemo(() => {
+    const rawTrend = telemetry?.salesTrend || telemetry?.revenueTrend;
+    if (Array.isArray(rawTrend) && rawTrend.length > 0) {
+      return rawTrend.map((pt: any) => ({
+        label: String(pt.label ?? pt.month ?? pt.date ?? ''),
+        primary: Number(pt.sales ?? pt.revenue ?? pt.total ?? pt.gmv ?? 0),
+        secondary: pt.purchases !== undefined ? Number(pt.purchases) : undefined,
+      }));
+    }
+
+    // Group real orders & purchases by time bucket based on selected period
+    const buckets = new Map<string, { label: string; sales: number; purchases: number; order: number }>();
+    const makeKey = (dateStr: string) => {
+      const d = new Date(dateStr);
+      if (Number.isNaN(d.getTime())) return null;
+      if (chartPeriod === 'DAILY') {
+        const hr = `${String(d.getHours()).padStart(2, '0')}:00`;
+        return { key: hr, label: hr, order: d.getHours() };
+      }
+      if (chartPeriod === 'WEEKLY') {
+        const label = d.toLocaleDateString('en-IN', { weekday: 'short' });
+        return { key: d.toISOString().slice(0, 10), label, order: d.getTime() };
+      }
+      if (chartPeriod === 'YEARLY') {
+        const label = d.toLocaleDateString('en-IN', { month: 'short' });
+        return { key: `${d.getFullYear()}-${d.getMonth()}`, label, order: d.getFullYear() * 12 + d.getMonth() };
+      }
+      const label = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+      return { key: d.toISOString().slice(0, 10), label, order: d.getTime() };
+    };
+
+    ordersList.forEach((o) => {
+      const b = makeKey(o.createdAt);
+      if (!b) return;
+      const cur = buckets.get(b.key) || { label: b.label, sales: 0, purchases: 0, order: b.order };
+      cur.sales += o.total || 0;
+      buckets.set(b.key, cur);
+    });
+
+    purchasesList.forEach((p) => {
+      const b = makeKey(p.purchaseDate);
+      if (!b) return;
+      const cur = buckets.get(b.key) || { label: b.label, sales: 0, purchases: 0, order: b.order };
+      cur.purchases += p.total || 0;
+      buckets.set(b.key, cur);
+    });
+
+    return Array.from(buckets.values())
+      .sort((a, b) => a.order - b.order)
+      .slice(-8)
+      .map((b) => ({
+        label: b.label,
+        primary: Math.round(b.sales),
+        secondary: Math.round(b.purchases),
+      }));
+  }, [telemetry, ordersList, purchasesList, chartPeriod]);
+
+  // Inventory distribution by category computed from REAL inventory
+  const categorySlices: DonutSlice[] = useMemo(() => {
+    const counts = new Map<string, number>();
+    inventoryList.forEach((item) => {
+      const cat = item.medicine?.categoryName || 'General';
+      counts.set(cat, (counts.get(cat) || 0) + Math.max(1, item.quantity || 0));
+    });
+    const total = Array.from(counts.values()).reduce((s, v) => s + v, 0);
+    if (total === 0) return [];
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 4)
+      .map(([label, value]) => ({
+        label,
+        value,
+        percentage: Math.round((value / total) * 100),
+      }));
+  }, [inventoryList]);
+
+  const expiringColumns: DataTableColumn<ExpiringRow>[] = [
+    {
+      key: 'medicineName',
+      header: 'Medicine',
+      sortable: true,
+      render: (r) => <span className="font-medium text-ink">{r.medicineName}</span>,
+    },
+    {
+      key: 'batchNumber',
+      header: 'Batch',
+      sortable: true,
+      render: (r) => <span className="text-ink-muted tabular-nums">{r.batchNumber}</span>,
+    },
+    {
+      key: 'stock',
+      header: 'Stock',
+      sortable: true,
+      sortValue: (r) => r.stock,
+      render: (r) => <span className="tabular-nums">{r.stock}</span>,
+    },
+    {
+      key: 'expiryDate',
+      header: 'Expires',
+      sortable: true,
+      sortValue: (r) => new Date(r.expiryDate),
+      render: (r) => <span className="text-ink-muted tabular-nums">{formatDateShort(r.expiryDate)}</span>,
+    },
+    {
+      key: 'status',
+      header: 'Status',
+      align: 'right',
+      sortable: true,
+      render: (r) => <StatusPill status={r.status} />,
+    },
   ];
 
-  const svgPath = salesData.map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x} ${pt.y}`).join(' ');
-  const areaPath = `${svgPath} L 500 170 L 20 170 Z`;
+  const firstName = (user?.name || 'Owner').replace(/^Dr\.\s*/i, '').split(' ')[0];
+
+  if (error && !telemetry) {
+    return (
+      <div className="py-12 max-w-xl mx-auto">
+        <ErrorState message={error} onRetry={loadDashboard} />
+      </div>
+    );
+  }
 
   return (
-    <div className="space-y-6 font-sans antialiased text-gray-900">
-      {/* Header Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-4">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              {t('pharmacy:dashboard.title')}
-            </h1>
-            <span className="font-mono text-[11px] text-gray-600 bg-sand-200/80 px-2 py-0.5 rounded border border-sand-300">
-              Single Stock Mode
+    <div className="space-y-6">
+      {/* Page Header */}
+      <PageHeader
+        title={t('pharmacy:dashboard.title', 'Dashboard')}
+        subtitle={`Welcome back, ${firstName}. Here's your pharmacy overview.`}
+        actions={
+          availableBranches.length > 1 ? (
+            <div className="flex xl:hidden items-center gap-2 bg-surface border border-line rounded-lg px-3 py-1.5 text-label-md">
+              <Building2 className="w-4 h-4 text-ink-muted shrink-0" strokeWidth={1.7} />
+              <label htmlFor="dash-branch-select" className="sr-only">Select branch</label>
+              <select
+                id="dash-branch-select"
+                value={activeBranch.id}
+                onChange={(e) => setSelectedBranchId(e.target.value)}
+                className="bg-transparent font-medium text-ink focus:outline-none cursor-pointer"
+              >
+                {availableBranches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+          ) : null
+        }
+      />
+
+      {/* Quick Actions Card */}
+      <section className="bg-surface rounded-card border border-line shadow-card p-5" aria-labelledby="quick-actions-heading">
+        <h2 id="quick-actions-heading" className="text-card-title text-ink mb-4">
+          Quick Actions
+        </h2>
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-4">
+          <QuickAction
+            label="New Sale"
+            tint="lime"
+            to="/pharmacy/pos"
+            icon={<ShoppingCart className="w-5 h-5" strokeWidth={1.7} />}
+          />
+          <QuickAction
+            label="Add Medicine"
+            tint="lime"
+            to="/pharmacy/inventory?view=medicines"
+            icon={<Pill className="w-5 h-5" strokeWidth={1.7} />}
+          />
+          <QuickAction
+            label="Create PO"
+            tint="blue"
+            to="/pharmacy/purchases"
+            icon={<FileText className="w-5 h-5" strokeWidth={1.7} />}
+          />
+          <QuickAction
+            label="Add Customer"
+            tint="green"
+            to="/pharmacy/customers"
+            icon={<UserPlus className="w-5 h-5" strokeWidth={1.7} />}
+          />
+          <QuickAction
+            label="Add Supplier"
+            tint="orange"
+            to="/pharmacy/purchases"
+            icon={<Package className="w-5 h-5" strokeWidth={1.7} />}
+          />
+          <QuickAction
+            label="Expiry Alerts"
+            tint="red"
+            to="/pharmacy/inventory?view=expiry"
+            icon={<ShieldAlert className="w-5 h-5" strokeWidth={1.7} />}
+          />
+        </div>
+      </section>
+
+      {/* 8 KPI Cards Grid (4x2 on desktop) */}
+      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5" aria-label="Key metrics">
+        {loading && !telemetry ? (
+          Array.from({ length: 8 }).map((_, i) => <SkeletonKpiCard key={i} />)
+        ) : (
+          <>
+            <KpiCard
+              label="Today's sales"
+              value={formatINR(todayTotalSales)}
+              delta={`${ordersList.length} total orders`}
+              deltaTone="positive"
+              tint="lime"
+              icon={<ShoppingCart className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Total revenue"
+              value={formatINR(totalRevenue)}
+              delta={`Branch: ${activeBranch.city || 'Active'}`}
+              deltaTone="positive"
+              tint="green"
+              icon={<BarChart3 className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Total purchases"
+              value={formatINR(totalPurchasesAmount)}
+              delta={`${purchasesList.length} purchase orders`}
+              deltaTone="neutral"
+              tint="blue"
+              icon={<FileText className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Total medicines"
+              value={totalMedicinesCount.toLocaleString('en-IN')}
+              delta={`${categorySlices.length} active categories`}
+              deltaTone="positive"
+              tint="grey"
+              icon={<Package className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Low stock"
+              value={lowStockCount}
+              delta={lowStockCount > 0 ? 'Needs attention' : 'All stocked'}
+              deltaTone={lowStockCount > 0 ? 'negative' : 'positive'}
+              tint="orange"
+              icon={<AlertTriangle className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Expiring soon"
+              value={expiringSoonCount}
+              delta={expiringSoonCount > 0 ? 'Within 120 days' : 'No alerts'}
+              deltaTone={expiringSoonCount > 0 ? 'negative' : 'positive'}
+              tint="orange"
+              icon={<ShieldAlert className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Out of stock"
+              value={outOfStockCount}
+              delta={outOfStockCount > 0 ? 'Reorder required' : 'None depleted'}
+              deltaTone={outOfStockCount > 0 ? 'negative' : 'positive'}
+              tint="red"
+              icon={<PackageX className="w-4 h-4" strokeWidth={1.7} />}
+            />
+            <KpiCard
+              label="Pending POs"
+              value={pendingPOsCount}
+              delta={pendingPOsCount > 0 ? 'Awaiting delivery' : 'No pending POs'}
+              deltaTone="neutral"
+              tint="blue"
+              icon={<FileText className="w-4 h-4" strokeWidth={1.7} />}
+            />
+          </>
+        )}
+      </section>
+
+      {/* Charts Row: Sales & Purchase Overview (2/3) + Inventory by Category Donut (1/3) */}
+      <section className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className="lg:col-span-2 min-w-0">
+          <ChartCard
+            title="Sales & purchase overview"
+            subtitle="Revenue and expenditure comparison"
+            actions={
+              <SegmentedControl<ChartPeriod>
+                ariaLabel="Chart time range"
+                value={chartPeriod}
+                onChange={setChartPeriod}
+                options={[
+                  { value: 'DAILY', label: 'Daily' },
+                  { value: 'WEEKLY', label: 'Weekly' },
+                  { value: 'MONTHLY', label: 'Monthly' },
+                  { value: 'YEARLY', label: 'Yearly' },
+                ]}
+              />
+            }
+          >
+            {loading && chartSeries.length === 0 ? (
+              <Skeleton className="h-[220px] w-full rounded-lg" />
+            ) : (
+              <AreaLineChart
+                data={chartSeries}
+                primaryLabel="Sales"
+                secondaryLabel="Purchases"
+                formatValue={formatINR}
+                height={220}
+                emptyMessage="No sales or purchase transactions recorded for this period yet."
+              />
+            )}
+          </ChartCard>
+        </div>
+
+        <div className="min-w-0">
+          <ChartCard
+            title="Inventory by category"
+            subtitle="Product distribution across categories"
+          >
+            {loading && categorySlices.length === 0 ? (
+              <div className="flex flex-col items-center gap-4 py-4">
+                <Skeleton className="w-36 h-36 rounded-full" />
+                <Skeleton className="h-3 w-full" />
+                <Skeleton className="h-3 w-4/5" />
+              </div>
+            ) : (
+              <DonutChart
+                slices={categorySlices}
+                emptyMessage="No categorized inventory found for this branch."
+              />
+            )}
+          </ChartCard>
+        </div>
+      </section>
+
+      {/* Bottom Expiring Soon Table */}
+      <section className="space-y-3" aria-labelledby="expiring-soon-heading">
+        <div className="bg-surface rounded-card border border-line shadow-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-line flex items-center justify-between">
+            <h2 id="expiring-soon-heading" className="text-card-title text-ink">
+              Expiring soon
+            </h2>
+            <span className="text-label text-ink-muted tabular-nums">
+              {expiringRows.length} batch{expiringRows.length === 1 ? '' : 'es'}
             </span>
           </div>
-          <p className="text-xs text-gray-600 mt-0.5">
-            {t('pharmacy:dashboard.branchSelect')}: <span className="font-medium text-gray-900">{activeBranch.name}</span>
-          </p>
+          <DataTable
+            columns={expiringColumns}
+            data={expiringRows}
+            rowKey={(r) => r.id}
+            loading={loading && inventoryList.length === 0}
+            emptyTitle="No expiring batches"
+            emptyDescription="No batches with expiry dates within the next 120 days."
+            className="border-0 rounded-none"
+          />
         </div>
-
-        <div className="flex items-center gap-2">
-          <div className="flex rounded border border-sand-300 bg-white p-0.5 text-xs font-mono">
-            {(['TODAY', 'WEEK', 'MONTH'] as const).map(tab => (
-              <button
-                key={tab}
-                type="button"
-                onClick={() => setTimeRange(tab)}
-                className={`px-2.5 py-1 rounded transition-colors text-[11px] font-medium ${
-                  timeRange === tab ? 'bg-pine-700 text-white font-bold' : 'text-gray-600 hover:text-gray-900'
-                }`}
-              >
-                {tab}
-              </button>
-            ))}
-          </div>
-
-          <Link
-            to="/pharmacy/pos"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
-          >
-            <Calculator className="w-3.5 h-3.5" />
-            <span>{t('pharmacy:dashboard.quickPos')}</span>
-          </Link>
-        </div>
-      </div>
-
-      {/* KPI Disciplined Grid - 7 specific metrics, no excessive cards */}
-      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
-        {/* 1. Today's Sales */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
-            {t('pharmacy:dashboard.todaySales')}
-          </span>
-          <div className="font-mono text-base font-bold text-gray-900">₹{todayTotalSales.toLocaleString('en-IN')}</div>
-          <span className="text-[10px] text-emerald-700 font-mono font-medium block">
-            ↑ 12.4%
-          </span>
-        </div>
-
-        {/* 2. Online Sales */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
-            {t('pharmacy:dashboard.onlineShare')}
-          </span>
-          <div className="font-mono text-base font-bold text-pine-800">₹{todayOnlineSales.toLocaleString('en-IN')}</div>
-          <span className="text-[10px] text-gray-500 font-mono block">6 orders (31.5%)</span>
-        </div>
-
-        {/* 3. Offline Sales */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
-            {t('pharmacy:dashboard.offlineShare')}
-          </span>
-          <div className="font-mono text-base font-bold text-gray-900">₹{todayOfflineSales.toLocaleString('en-IN')}</div>
-          <span className="text-[10px] text-gray-500 font-mono block">18 counter sales</span>
-        </div>
-
-        {/* 4. Orders */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-gray-500 block truncate">
-            {t('common:nav.orders')}
-          </span>
-          <div className="font-mono text-base font-bold text-gray-900">{totalOrdersCount}</div>
-          <span className="text-[10px] text-gray-500 font-mono block">4 fulfillment ready</span>
-        </div>
-
-        {/* 5. Pending Prescriptions */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-800 block truncate">
-            {t('pharmacy:dashboard.activePrescriptions')}
-          </span>
-          <div className="font-mono text-base font-bold text-amber-700">{pendingRxCount}</div>
-          <Link to="/pharmacy/prescriptions" className="text-[10px] text-pine-800 font-semibold hover:underline block truncate">
-            {t('pharmacy:prescriptions.reviewRx')} →
-          </Link>
-        </div>
-
-        {/* 6. Low Stock */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-red-800 block truncate">
-            {t('pharmacy:dashboard.lowStockAlerts')}
-          </span>
-          <div className="font-mono text-base font-bold text-red-600">{lowStockCount}</div>
-          <Link to="/pharmacy/ai-inventory" className="text-[10px] text-pine-800 font-semibold hover:underline block truncate">
-            {t('pharmacy:aiInventory.navLabel', 'AI Smart Reorder')} →
-          </Link>
-        </div>
-
-        {/* 7. Expiring Soon */}
-        <div className="bg-white border border-sand-300 rounded-md p-3 space-y-1 shadow-sm">
-          <span className="text-[10px] uppercase font-mono font-bold tracking-wider text-amber-800 block truncate">
-            {t('pharmacy:inventory.expiringFilter')}
-          </span>
-          <div className="font-mono text-base font-bold text-amber-700">{expiringSoonCount}</div>
-          <span className="text-[10px] text-gray-500 font-mono block">&lt; 90 days shelf</span>
-        </div>
-      </div>
-
-      {/* Sales Overview Area - Disciplined Grid with Restrained Pine Line Chart */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Left 2 Cols: Sales Overview & Restrained Line Chart */}
-        <div className="lg:col-span-2 bg-white border border-sand-300 rounded-md p-4 space-y-4 shadow-sm">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-sand-200 pb-3">
-            <div>
-              <h2 className="text-sm font-bold uppercase tracking-wider text-gray-900 font-mono">
-                {t('pharmacy:dashboard.salesOverview')}
-              </h2>
-              <p className="text-xs text-gray-500">
-                Single inventory throughput across counter POS and digital marketplace orders
-              </p>
-            </div>
-
-            {/* Sales breakdown badges */}
-            <div className="flex items-center gap-3 font-mono text-xs">
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-pine-700" />
-                <span className="text-gray-600">{t('common:labels.total')}:</span>
-                <span className="font-bold text-gray-900">₹18,450</span>
-              </div>
-              <span className="text-gray-300">|</span>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-                <span className="text-gray-600">{t('pharmacy:dashboard.onlineShare')}:</span>
-                <span className="font-bold text-gray-900">₹5,820</span>
-              </div>
-              <span className="text-gray-300">|</span>
-              <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-600" />
-                <span className="text-gray-600">{t('pharmacy:dashboard.offlineShare')}:</span>
-                <span className="font-bold text-gray-900">₹12,630</span>
-              </div>
-            </div>
-          </div>
-
-          {/* Chart Canvas: Restrained Line Chart (No gridlines, single highlighted peak point, pine accent) */}
-          <div className="relative pt-2">
-            {/* SVG line chart */}
-            <div className="w-full h-44 flex items-center justify-center">
-              <svg viewBox="0 0 520 180" className="w-full h-full overflow-visible" preserveAspectRatio="none">
-                {/* Subtle base baseline only (No gridlines) */}
-                <line x1="20" y1="170" x2="500" y2="170" stroke="#DDD5C2" strokeWidth="1" />
-
-                {/* Filled Area (Subtle flat pine tint, no gradients) */}
-                <path d={areaPath} fill="#1B4332" fillOpacity="0.04" />
-
-                {/* Main Smooth Curve Line (Restrained Pine #1B4332) */}
-                <path
-                  d={svgPath}
-                  fill="none"
-                  stroke="#1B4332"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-
-                {/* Normal data dots (subtle) */}
-                {salesData.map((pt) => {
-                  if (pt.isPeak) return null;
-                  return (
-                    <circle
-                      key={pt.time}
-                      cx={pt.x}
-                      cy={pt.y}
-                      r="3"
-                      fill="#FFFFFF"
-                      stroke="#1B4332"
-                      strokeWidth="1.5"
-                    />
-                  );
-                })}
-
-                {/* Single Highlighted Peak Point */}
-                <g>
-                  {/* Subtle pulsing outer ring */}
-                  <circle cx="340" cy="40" r="8" fill="#1B4332" fillOpacity="0.15" />
-                  {/* Solid dot */}
-                  <circle cx="340" cy="40" r="4.5" fill="#1B4332" stroke="#FFFFFF" strokeWidth="2" />
-                  {/* Peak Marker Tag Box */}
-                  <rect x="285" y="10" width="110" height="20" rx="3" fill="#143427" />
-                  <text x="340" y="24" textAnchor="middle" fill="#FFFFFF" fontSize="9.5" fontFamily="monospace" fontWeight="600">
-                    Peak: 17:00 • ₹3,950
-                  </text>
-                  {/* Pointer line */}
-                  <line x1="340" y1="30" x2="340" y2="35" stroke="#143427" strokeWidth="1.5" />
-                </g>
-              </svg>
-            </div>
-
-            {/* X-Axis Time Labels */}
-            <div className="flex justify-between px-2 pt-1 font-mono text-[10px] text-gray-500 border-t border-sand-200">
-              {salesData.map(pt => (
-                <span key={pt.time} className={pt.isPeak ? 'font-bold text-pine-800' : ''}>
-                  {pt.time}
-                </span>
-              ))}
-            </div>
-          </div>
-        </div>
-
-        {/* Right Col: Priority Action Queue */}
-        <div className="bg-white border border-sand-300 rounded-md p-4 space-y-3.5 shadow-sm flex flex-col justify-between">
-          <div className="space-y-3">
-            <div className="flex items-center justify-between border-b border-sand-200 pb-2">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 font-mono">
-                {t('pharmacy:prescriptions.pendingVerification')}
-              </h2>
-              <span className="font-mono text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
-                {pendingRx.length} {t('common:status.pending')}
-              </span>
-            </div>
-
-            <div className="space-y-2">
-              {pendingRx.map((p: any) => (
-                <div key={p.id} className="p-2.5 rounded border border-sand-200 bg-sand-50/60 space-y-1 text-xs">
-                  <div className="flex items-center justify-between">
-                    <span className="font-bold text-gray-900">{p.customerName}</span>
-                    <span className="font-mono text-[10px] text-gray-500">Order #MB-2026-8801</span>
-                  </div>
-                  <p className="text-[11px] text-gray-600 truncate">{p.fileName}</p>
-                  <div className="flex items-center justify-between pt-1">
-                    <span className="font-mono text-[10px] text-amber-800 font-medium">Pharmacist sign-off required</span>
-                    <Link
-                      to="/pharmacy/prescriptions"
-                      className="text-[11px] font-bold text-pine-700 hover:text-pine-800 hover:underline"
-                    >
-                      {t('pharmacy:prescriptions.reviewRx')} →
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="pt-3 border-t border-sand-200 space-y-2">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-mono text-[11px] text-gray-500 uppercase font-semibold">Low Stock Threshold</span>
-              <span className="font-mono text-xs font-bold text-red-600">{lowStockItems.length} items critical</span>
-            </div>
-            <Link
-              to="/pharmacy/inventory"
-              className="block w-full text-center py-2 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-xs font-semibold text-gray-800 transition-colors"
-            >
-              {t('pharmacy:dashboard.quickInventory')}
-            </Link>
-          </div>
-        </div>
-      </div>
-
-      {/* Recent Orders Compact Table */}
-      <div className="bg-white border border-sand-300 rounded-md p-4 space-y-3 shadow-sm">
-        <div className="flex items-center justify-between border-b border-sand-200 pb-2">
-          <div className="flex items-center gap-2">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-gray-900 font-mono">
-              {t('pharmacy:dashboard.recentOrders')}
-            </h2>
-            <span className="text-[10px] font-mono text-gray-500">Showing last 4 transactions</span>
-          </div>
-          <Link to="/pharmacy/orders" className="text-xs font-bold text-pine-700 hover:underline font-mono">
-            {t('pharmacy:orders.allOrders')} →
-          </Link>
-        </div>
-
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/70">
-                <th className="py-2 px-3">{t('common:labels.orderNumber')}</th>
-                <th className="py-2 px-3">{t('pharmacy:orders.orderType')}</th>
-                <th className="py-2 px-3">{t('common:labels.customer')}</th>
-                <th className="py-2 px-3">{t('pharmacy:orders.itemsList')}</th>
-                <th className="py-2 px-3">{t('common:labels.total')}</th>
-                <th className="py-2 px-3">{t('common:labels.status')}</th>
-                <th className="py-2 px-3">{t('common:labels.date')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sand-200 font-sans">
-              {MOCK_ORDERS.slice(0, 4).map(ord => (
-                <tr key={ord.id} className="hover:bg-sand-50/50 transition-colors">
-                  <td className="py-2 px-3 font-mono font-bold text-gray-900">{ord.orderNumber}</td>
-                  <td className="py-2 px-3">
-                    <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sand-100 border border-sand-300 text-gray-700">
-                      {ord.orderType}
-                    </span>
-                  </td>
-                  <td className="py-2 px-3 font-medium text-gray-900">{ord.customerName}</td>
-                  <td className="py-2 px-3 text-gray-600 text-[11px] truncate max-w-[200px]">
-                    {ord.items.map(i => `${i.quantity}x ${i.medicineName}`).join(', ')}
-                  </td>
-                  <td className="py-2 px-3 font-mono font-bold text-gray-900">₹{ord.total.toFixed(2)}</td>
-                  <td className="py-2 px-3">
-                    <Badge variant={ord.status === 'PRESCRIPTION_REVIEW' ? 'warning' : 'success'} size="sm">
-                      {ord.status.replace('_', ' ')}
-                    </Badge>
-                  </td>
-                  <td className="py-2 px-3 font-mono text-[10px] text-gray-500">
-                    {new Date(ord.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+      </section>
     </div>
   );
 };

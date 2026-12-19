@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import { UserRole, UserStatus } from '@prisma/client';
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { hashPassword } from '../utils/password.js';
 import { mockUsers, mockStaff, MockUserRecord } from './mockUserStore.js';
@@ -43,27 +43,27 @@ export class UserService {
           orderBy: { createdAt: 'desc' },
         });
 
-        if (users.length > 0) {
-          return users.map((u) => {
-            const membership = u.organizationMembers[0];
-            return {
-              id: u.id,
-              name: u.name,
-              email: u.email,
-              phone: u.phone || '',
-              role: u.role,
-              status: u.status,
-              avatarUrl: u.avatarUrl,
-              pharmacyId: membership?.organizationId,
-              pharmacyName: membership?.organization?.name,
-              branchId: membership?.branchId,
-              branchName: membership?.branch?.name,
-              createdAt: u.createdAt.toISOString().split('T')[0],
-            };
-          });
+        return users.map((u) => {
+          const membership = u.organizationMembers[0];
+          return {
+            id: u.id,
+            name: u.name,
+            email: u.email,
+            phone: u.phone || '',
+            role: u.role,
+            status: u.status,
+            avatarUrl: u.avatarUrl,
+            pharmacyId: membership?.organizationId,
+            pharmacyName: membership?.organization?.name,
+            branchId: membership?.branchId,
+            branchName: membership?.branch?.name,
+            createdAt: u.createdAt.toISOString().split('T')[0],
+          };
+        });
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
         }
-      } catch (_err) {
-        // Fallback
       }
     }
 
@@ -338,24 +338,24 @@ export class UserService {
           },
         });
 
-        if (members.length > 0) {
-          return members.map((m) => ({
-            id: m.id,
-            userId: m.userId,
-            name: m.user.name,
-            email: m.user.email,
-            phone: m.user.phone || '',
-            role: m.role,
-            status: m.status,
-            organizationId: m.organizationId,
-            organizationName: m.organization.name,
-            branchId: m.branchId,
-            branchName: m.branch?.name,
-            joinedAt: m.joinedAt.toISOString().split('T')[0],
-          }));
+        return members.map((m) => ({
+          id: m.id,
+          userId: m.userId,
+          name: m.user.name,
+          email: m.user.email,
+          phone: m.user.phone || '',
+          role: m.role,
+          status: m.status,
+          organizationId: m.organizationId,
+          organizationName: m.organization.name,
+          branchId: m.branchId,
+          branchName: m.branch?.name,
+          joinedAt: m.joinedAt.toISOString().split('T')[0],
+        }));
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
         }
-      } catch (_err) {
-        // Fallback
       }
     }
 

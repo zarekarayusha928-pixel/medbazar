@@ -19,8 +19,8 @@ export const SearchInput: React.FC<SearchInputProps> = ({
 }) => {
   return (
     <div className="relative w-full">
-      <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-        <Search className="w-4 h-4" />
+      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-subtle">
+        <Search className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
       </div>
       <input
         type="text"
@@ -29,7 +29,7 @@ export const SearchInput: React.FC<SearchInputProps> = ({
         placeholder={placeholder}
         className={twMerge(
           clsx(
-            'w-full pl-10 pr-9 py-2 rounded-lg border border-sand-300 text-sm bg-white text-gray-900 placeholder-gray-400 hover:border-sand-400 transition-colors focus:outline-none focus:ring-2 focus:ring-brand-100 focus:border-brand-500',
+            'w-full pl-9 pr-9 py-2 rounded-lg border border-line text-body bg-surface-subtle text-ink placeholder:text-ink-subtle hover:border-line-strong transition-colors duration-150 focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar dark:focus:ring-accent/20 dark:focus:border-accent',
             className
           )
         )}
@@ -43,9 +43,9 @@ export const SearchInput: React.FC<SearchInputProps> = ({
             if (onClear) onClear();
           }}
           aria-label="Clear search input"
-          className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded"
+          className="absolute inset-y-0 right-0 pr-3 flex items-center text-ink-subtle hover:text-ink focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar rounded"
         >
-          <X className="w-4 h-4" aria-hidden="true" />
+          <X className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />
         </button>
       )}
     </div>

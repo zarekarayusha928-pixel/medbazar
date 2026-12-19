@@ -1,24 +1,29 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Settings, Building, Store, ShieldCheck, Bell, Save, CheckCircle2 } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
+import { pharmacyApi } from '@/services/api/pharmacyApi';
+import { notificationApi } from '@/services/api/notificationApi';
 import { useTranslation } from 'react-i18next';
 
 export const PharmacySettingsPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
+  const { activePharmacy, activeBranch } = usePharmacyScope();
   const [activeTab, setActiveTab] = useState<'PROFILE' | 'BRANCH' | 'STAFF' | 'NOTIFICATIONS'>('PROFILE');
+  const [saving, setSaving] = useState(false);
 
   // Pharmacy Profile State
-  const [legalName, setLegalName] = useState('Apothecary Healthcare Private Limited');
-  const [tradeName, setTradeName] = useState('Apothecary Healthcare');
-  const [licenseNumber, setLicenseNumber] = useState('20B/MH-PUN-104928');
-  const [gstin, setGstin] = useState('27AABCA1234F1Z5');
-  const [phone, setPhone] = useState('+91 98230 11223');
-  const [email, setEmail] = useState('contact@apothecary.com');
+  const [legalName, setLegalName] = useState('');
+  const [tradeName, setTradeName] = useState('');
+  const [licenseNumber, setLicenseNumber] = useState('');
+  const [gstin, setGstin] = useState('');
+  const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
 
   // Branch Configuration State
-  const [branchName, setBranchName] = useState('Apothecary Main Branch - Pune Station');
-  const [branchAddress, setBranchAddress] = useState('Shop 12-14, Central Plaza, Station Road');
+  const [branchName, setBranchName] = useState('');
+  const [branchAddress, setBranchAddress] = useState('');
   const [operatingHours, setOperatingHours] = useState('08:00 AM - 11:00 PM');
   const [deliveryRadius, setDeliveryRadius] = useState('8.5');
   const [minOrderValue, setMinOrderValue] = useState('199');
@@ -35,9 +40,78 @@ export const PharmacySettingsPage: React.FC = () => {
   const [lowStockManagerAlerts, setLowStockManagerAlerts] = useState(true);
   const [dailySalesEmailReport, setDailySalesEmailReport] = useState(true);
 
-  const handleSave = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (activePharmacy) {
+      setLegalName(activePharmacy.legalName || activePharmacy.name || '');
+      setTradeName(activePharmacy.name || '');
+      setLicenseNumber(activePharmacy.licenseNumber || '');
+      setGstin(activePharmacy.gstNumber || '');
+      setPhone(activePharmacy.phone || '');
+      setEmail(activePharmacy.email || '');
+    }
+  }, [activePharmacy]);
+
+  useEffect(() => {
+    if (activeBranch?.id) {
+      setBranchName(activeBranch.name || '');
+      setBranchAddress(activeBranch.address || '');
+      setOperatingHours(activeBranch.operatingHours || '08:00 AM - 11:00 PM');
+    }
+  }, [activeBranch]);
+
+  useEffect(() => {
+    notificationApi
+      .getPreferences()
+      .then((prefs) => {
+        if (prefs) {
+          setSmsOnOrderConfirm(prefs.sms ?? true);
+          setWhatsappDeliveryUpdates(prefs.whatsapp ?? true);
+          setDailySalesEmailReport(prefs.email ?? true);
+        }
+      })
+      .catch(() => {});
+  }, []);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    showToast('Configuration Saved', 'Pharmacy and branch operational settings updated successfully.', 'success');
+    setSaving(true);
+    try {
+      const ops: Promise<unknown>[] = [];
+      if (activePharmacy?.id) {
+        ops.push(
+          pharmacyApi.updatePharmacy(activePharmacy.id, {
+            name: tradeName.trim(),
+            legalName: legalName.trim(),
+            licenseNumber: licenseNumber.trim(),
+            gstNumber: gstin.trim(),
+            phone: phone.trim(),
+            email: email.trim(),
+          })
+        );
+      }
+      if (activeBranch?.id) {
+        ops.push(
+          pharmacyApi.updateBranch(activeBranch.id, {
+            name: branchName.trim(),
+            address: branchAddress.trim(),
+            operatingHours: operatingHours.trim(),
+          })
+        );
+      }
+      ops.push(
+        notificationApi.updatePreferences({
+          sms: smsOnOrderConfirm,
+          whatsapp: whatsappDeliveryUpdates,
+          email: dailySalesEmailReport,
+        })
+      );
+      await Promise.all(ops);
+      showToast('Configuration Saved', 'Pharmacy, branch, and notification settings persisted successfully.', 'success');
+    } catch (err: any) {
+      showToast('Save Failed', err?.message || 'Unable to save pharmacy settings.', 'error');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -56,10 +130,11 @@ export const PharmacySettingsPage: React.FC = () => {
         <button
           type="button"
           onClick={handleSave}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
+          disabled={saving}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm disabled:opacity-50"
         >
           <Save className="w-3.5 h-3.5" />
-          <span>{t('pharmacy:settings.saveSettings', 'Save All Settings')}</span>
+          <span>{saving ? 'Saving...' : t('pharmacy:settings.saveSettings', 'Save All Settings')}</span>
         </button>
       </div>
 

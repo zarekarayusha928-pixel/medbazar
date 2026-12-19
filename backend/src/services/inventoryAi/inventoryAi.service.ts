@@ -1,4 +1,4 @@
-import { prisma, isDbReachable } from '../../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../../config/prisma.js';
 import { ApiError } from '../../utils/apiError.js';
 import { AuthenticatedUser } from '../../types/index.js';
 import { inventoryService } from '../inventory.service.js';
@@ -469,13 +469,14 @@ export class InventoryAiService {
   ): Promise<Array<{ id: string; name: string; city: string; organizationId: string }>> {
     if (await isDbReachable()) {
       try {
-        const dbBranches = await prisma.branch.findMany({
+        return await prisma.branch.findMany({
           where: { organizationId },
           select: { id: true, name: true, city: true, organizationId: true },
         });
-        if (dbBranches.length > 0) return dbBranches;
-      } catch (_err) {
-        // Fallback
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 

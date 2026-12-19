@@ -838,6 +838,73 @@ medbazar-new/
 
 ---
 
+## Real API Mode Audit & Integration Fixes (COMPLETED — Live PostgreSQL Connectivity Blocked by Local DNS)
+
+- **Audit Scope:** Full inspection of React/Vite frontend, API client & all API service modules (`client`, `authApi`, `inventoryApi`, `medicineApi`, `orderApi`, `pharmacyApi`, `posApi`, `prescriptionApi`, `purchaseApi`, `reportApi`, `userApi`, `searchApi`, `deliveryApi`, `supplierApi`, `adminService`, `verificationApi`), Node/Express backend routes/validators/controllers/services, `prisma/schema.prisma`, `prisma/seed.ts`, `.env`, and `.env.example`.
+- **Root Causes Identified & Fixed:**
+  1. **HTTP Client & Blob Error/Timeout Handling (`src/services/api/client.ts`, `src/services/api/reportApi.ts`, `src/services/api/verificationApi.ts`):**
+     - Added 15s default `AbortController` timeout (`TIMEOUT_ERROR` HTTP 408) across JSON and blob requests.
+     - Parsed backend JSON error bodies before throwing `ApiError` on `401`/`403`/`404` so server error messages propagate instead of generic strings, and prevented `/auth/login`, `/auth/register`, `/auth/google` 401 responses from triggering session-expired resets.
+     - Avoided forcing `Content-Type: application/json` when `FormData` payloads are sent; added `apiClient.getBlob()` for report exports and verification documents.
+  2. **Auth Session Hydration & User Overwrite Bug (`src/context/AuthContext.tsx`, `src/pages/auth/LoginPage.tsx`, `src/pages/auth/RegisterPage.tsx`, `src/components/auth/AuthModal.tsx`):**
+     - Fixed `AuthContext` `useEffect([role])` overwriting authenticated API user state with `DEMO_USERS[role]` right after login/registration/Google OAuth.
+     - Added JWT session hydration via `authApi.getCurrentUser()` (`/auth/me`) on mount and mode-switch synchronization.
+     - Propagated real `ApiError` messages to `LoginPage`, `RegisterPage`, and `AuthModal`; removed hardcoded `'CUSTOMER'` role restriction on `LoginPage` and fixed stale role redirect in `AuthModal`.
+  3. **Frontend Service Contracts & Silent Mock Fallbacks (`src/services/api/searchApi.ts`, `src/services/api/userApi.ts`, `src/services/api/adminService.ts`, `src/services/api/inventoryApi.ts`, `src/services/api/purchaseApi.ts`):**
+     - Removed silent `try/catch` mock fallbacks in `searchApi.ts` (`searchMedicines`, `getAutocomplete`, `getSubstitutes`) when `!isMockMode()`.
+     - Fixed `userApi.updateUserRole` and `userApi.updateUserStatus` from `PATCH` to `PUT` (matching backend routes) and added `PATCH` aliases in `backend/src/routes/user.routes.ts`.
+     - Wired `adminService.getDashboardMetrics()` and `adminService.getReportsData()` to `reportApi.getAdminReports()` in Real API Mode; added `inventoryApi.createInventory` and `organizationId` filtering on `purchaseApi.getPurchases`.
+     - Updated `AdminReportsPage.tsx`, `AdminMedicinesPage.tsx`, and `AdminOverviewPage.tsx` to use real categories/metrics, supply required `composition` and optional `barcode` fields, and remove hardcoded fallback figures.
+  4. **Direct `MOCK_*` & Hardcoded Tenant ID Elimination (`src/context/CartContext.tsx`, `src/layouts/CustomerLayout.tsx`, `src/layouts/PharmacyDashboardLayout.tsx`, customer pages, pharmacy pages):**
+     - Loaded real branches/pharmacies dynamically in `CartContext`, `CustomerLayout`, and `PharmacyDashboardLayout` (exposing `usePharmacyScope()`).
+     - Replaced direct `MOCK_*` imports, optimistic `catch` swallows, and hardcoded `'br_1'` / `'pharm_1'` IDs across `CustomerDashboardPage`, `MedicineCatalogPage`, `MedicineDetailPage`, `PharmacyListPage`, `CheckoutPage`, `OrderDetailPage`, `PrescriptionsPage`, `ProfilePage`, `PharmacyDashboardPage`, `PharmacyOrdersPage`, `PharmacyPosPage`, `PharmacyPrescriptionsPage`, `PharmacyCustomersPage`, `PharmacyPurchasesPage`, `PharmacyInventoryPage`, `PharmacyStaffPage`, `PharmacySettingsPage`, `PharmacyReportsPage`, and `PharmacyInventoryAiPage`.
+  5. **Backend Fail-Closed DB Gate, Empty-Table Bugs, Seed Data & Env Config (`backend/src/config/prisma.ts`, `backend/src/routes/index.ts`, `backend/src/services/*.ts`, `prisma/seed.ts`, `.env.example`):**
+     - Added `isTestInMemoryMode()` and API router middleware in `backend/src/routes/index.ts` so non-test Real API Mode (`NODE_ENV=development` / `production`) fails closed with HTTP `503 DATABASE_UNAVAILABLE` whenever PostgreSQL is unreachable instead of silently falling back to in-memory mock data, while preserving `tsx --test` in-memory test execution.
+     - Fixed empty-table fallback bugs (`if (rows.length > 0) return rows;`) and real-mode `catch` fallbacks across `auth`, `inventory`, `order`, `organization`, `pos`, `prescription`, `purchase`, `supplier`, `user`, `inventoryAi`, and `search` services.
+     - Added `passwordHash` generation and complete memberships (`usr_mgr_1`, `usr_deliv_1`) to `prisma/seed.ts`; updated `.env.example` (`CORS_ORIGIN` includes `http://localhost:3000`, cleaned `SECURE_STORAGE_PATH`).
+  6. **Development Mode Indicator (`src/components/ui/MockModeToggle.tsx`, `LoginPage.tsx`, `RegisterPage.tsx`):**
+     - Upgraded `MockModeToggle` to display `DEV: MOCK MODE` vs `DEV: REAL API MODE`, active API endpoint, and live `/health` status pill (`DB Connected`, `DB Offline`, `API Offline`), and surfaced it on `LoginPage` and `RegisterPage`.
+- **Verification Executed (Current Session):**
+  - `npm run lint` (`tsc --noEmit`): passed (exit code 0).
+  - `npm run server:build` (`tsc -p backend/tsconfig.json`): passed (exit code 0).
+  - `npm run build` (`tsc && vite build`): passed (exit code 0, 1711 modules built in 19.41s).
+  - `npm run test:backend`: **255/255 tests passing across 88 suites** (`fail 0`, `skipped 0`, `cancelled 0`) exercising in-memory test store mode.
+  - `npx prisma validate`: passed (exit code 0).
+  - Live Express server check (`NODE_ENV=development`, ephemeral port, `Origin: http://localhost:3000`): `/api/v1/health` returned `200` (`database: "DISCONNECTED"`, `Access-Control-Allow-Origin: http://localhost:3000`); `/api/v1/pharmacies`, `/api/v1/auth/login`, `/api/v1/orders` returned `503 DATABASE_UNAVAILABLE`.
+- **Remaining Issue / Environment Blocker:**
+  - Live PostgreSQL (`prisma migrate status`, `prisma db seed`, and end-to-end live DB workflow execution) could not be completed on this host because the system DNS resolvers reject queries for Neon (`*.aws.neon.tech` returns `P1001` / `EREFUSED`), and no local PostgreSQL instance is installed. Once DNS resolves the Neon hostname (or a reachable PostgreSQL `DATABASE_URL` is provided) and `npx prisma migrate deploy && npm run db:seed` runs, live DB operations can be verified end-to-end.
+
+---
+
+## UI/UX Redesign (Reference Mockups: `docs/design/*.jpg`) — Completed
+
+- **Audit & Design References:**
+  - Extracted `MedBazar-1-pharmacy-dashboard.jpg`, `MedBazar-2-admin-dashboard.jpg`, and `MedBazar-3-customer-marketplace.jpg` to `docs/design/`.
+  - Wrote full Phase 1 audit & plan in `docs/ui-audit.md` before any code changes.
+- **Phase 2 — Design System & Shared Components:**
+  - Updated `tailwind.config.js` (`darkMode: 'class'`, semantic CSS-variable-backed tokens for `#0B3B36` sidebar, `#12493F` hover, `#134436` active, `#C6F24E` lime accent with `#0B2E2A` dark ink, `#F5F5F6` canvas, `#E8EAEC` borders, `#0F172A`/`#64748B` text, 6+ soft KPI/quick-action tints, chart series colors, Inter typography scale, `12px` card radius, backward-compatible remapping of `brand`/`pine`/`sand`/`pharmacy`).
+  - Updated `src/index.css` (light + dark CSS custom properties, subtle scrollbars, `prefers-reduced-motion`) and `index.html` (Inter 400/500/600/700).
+  - Refactored existing primitives: `Button`, `Card` (+ `CardTitle`/`CardSubtitle`), `Badge`, `Input`, `Select`, `SearchInput`, `Tabs`, `Table`, `Modal`, `Pagination`, `EmptyState`, `ErrorState`, `LoadingState`, `Breadcrumbs`, `Toast`, `LanguageSelector`, `MockModeToggle`.
+  - Added new shared components: `AppShell` (collapsible sidebar groups, 3px lime left active indicator, tablet icon rail, mobile drawer), `ThemeToggle`, `PageHeader`, `KpiCard`, `QuickAction`, `StatusPill`, `SegmentedControl`, `Textarea`, `DataTable` (sticky header, sortable columns, empty/loading/error states), `Drawer`, `ProductCard`, `Skeleton` (`SkeletonKpiCard`, `SkeletonTableRows`, `SkeletonProductCard`), and `ChartCard` (responsive SVG `AreaLineChart` + `DonutChart` with zero extra npm deps).
+- **Phase 3 — Portal Rollout:**
+  - **Pharmacy Portal:** Refactored `PharmacyDashboardLayout` onto `AppShell` (real `useAuth().user`, working `logout()`, live order/Rx badges, collapsible `Inventory` submenu). Redesigned `PharmacyDashboardPage` (6-tile Quick Actions card, 8 KPI cards, Sales & Purchase overview chart with Daily/Weekly/Monthly/Yearly toggle backed by real API data instead of hard-coded `salesData`, Inventory-by-category donut, Expiring soon table). Upgraded `PharmacyInventoryPage` (supports `?view=medicines|categories|brands|batches|levels|expiry|barcode` & `?q=`, removed fabricated batch/branch/expiry fallbacks), `PharmacyPosPage` (fast 2-col layout: focused barcode/search + category chips + product grid left, cart/totals + large lime `Complete sale` button right), `PharmacyCustomersPage`, `PharmacyOrdersPage`, and removed hard-coded SVG hex codes from `PharmacyReportsPage` and `PharmacyInventoryAiPage`.
+  - **Admin Portal:** Refactored `AdminLayout` onto `AppShell` (real `useAuth().user`, working `logout()`). Redesigned `AdminOverviewPage` (`Export` CSV + lime `Add pharmacy`, 4 KPI cards, Pharmacies table with `StatusPill`, Pending approvals queue with `Review` actions). Added `AdminAuditLogPage` (`/admin/audit-log` backed by `adminService.getPharmacyActivities`) and wired `?q=` search into `AdminPharmaciesPage`.
+  - **Customer Marketplace & Auth:** Redesigned `CustomerLayout` (clean topnav with lime `Cart (n)` + `Upload prescription`, compact secondary utility nav, branch selector, dark green footer), `CustomerDashboardPage` (dark green `#0B3B36` hero banner, category chips, 4-col `ProductCard` grid), `PortalLauncherPage`, `AuthModal` (brand mark/tabs), and replaced the raw `fixed inset-0` overlay in `MedicineCatalogPage` with shared `Modal`.
+- **Verification Results:**
+  - `npm run lint` (`tsc --noEmit`): **passed** (0 errors).
+  - `npm run build` (`tsc && vite build`): **passed** (1723 modules built, `dist/assets/index-BZd0dUgv.js`).
+  - `npm run test:backend`: **255/255 tests passing across 88 suites** (`fail 0`, `skipped 0`).
+  - Hard-coded hex audit across `src/pages/`: **0 color hex literals remaining** (only placeholder string `MMC Reg #84920` in `PrescriptionsPage.tsx`).
+  - **Not run (environment blocker):** Automated browser visual/responsive inspection at `1440px`, `768px`, and `390px` could not connect because Chrome remote debugging (`DevToolsActivePort`) is not enabled on this host.
+- **Deferred / Known Issues:**
+  - Pre-existing ~55 modified files in `git status` were left untouched; changes were **not** auto-committed into git so you can stage/commit cleanly per phase or alongside your existing working-tree changes.
+  - Some secondary pages (`PharmacyDeliveriesPage`, `PharmacyPurchasesPage`, `PharmacyPrescriptionsPage`, `PharmacyStaffPage`, `PharmacySettingsPage`, `PharmacyOnboardingPage`, `AdminVerificationPage`, `AdminLoyaltyPage`, `AdminReportsPage`, `AdminSettingsPage`, `CustomerWalletPage`, `CheckoutPage`, `ProfilePage`, standalone auth pages) inherit the new palette via remapped tokens (`sand`/`pine`/`brand`/`pharmacy`) but were not yet individually refactored onto `PageHeader`/`DataTable`/`KpiCard`.
+  - Standalone backend endpoints for `brands`, `units`, `barcode`, and `audit-log` do not exist yet; current UI views derive from existing `inventory`, `medicine`, and pharmacy activity endpoints.
+  - Dark mode CSS variables are implemented and toggled via `ThemeToggle`; a few secondary pages still use Tailwind `gray-*` utilities directly and may need follow-up contrast polish in dark mode.
+  - No live PostgreSQL instance was reachable in this environment, so Real API Mode verification with a live DB remains pending.
+
+---
+
 ## Strict Execution Control — Standby Mode
 
 > [!IMPORTANT]

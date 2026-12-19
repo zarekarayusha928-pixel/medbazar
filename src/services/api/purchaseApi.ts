@@ -5,6 +5,7 @@ import { MOCK_PURCHASES } from './mockData';
 let mockPurchasesList: PurchaseOrder[] = [...MOCK_PURCHASES];
 
 export interface PurchaseQueryParams {
+  organizationId?: string;
   branchId?: string;
   status?: string;
   search?: string;
@@ -19,6 +20,9 @@ export const purchaseApi = {
     await mockDelay(150);
     let list = [...mockPurchasesList];
 
+    if (params?.organizationId) {
+      list = list.filter((p) => p.organizationId === params.organizationId);
+    }
     if (params?.branchId) {
       list = list.filter((p) => p.branchId === params.branchId);
     }

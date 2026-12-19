@@ -376,27 +376,23 @@ export const searchApi = {
    */
   async searchMedicines(options: SmartSearchOptions): Promise<SearchResultPayload> {
     if (!isMockMode()) {
-      try {
-        return await apiClient.get<SearchResultPayload>('/medicines/search', {
-          params: {
-            q: options.query,
-            branchId: options.branchId,
-            categoryId: options.categoryId,
-            brand: options.brand,
-            genericName: options.genericName,
-            rx: options.rx,
-            dosageForm: options.dosageForm,
-            inStockOnly: options.inStockOnly,
-            minPrice: options.minPrice,
-            maxPrice: options.maxPrice,
-            sortBy: options.sortBy,
-            page: options.page,
-            limit: options.limit,
-          },
-        });
-      } catch (err) {
-        // Fall back to client search if backend has issues
-      }
+      return apiClient.get<SearchResultPayload>('/medicines/search', {
+        params: {
+          q: options.query,
+          branchId: options.branchId,
+          categoryId: options.categoryId,
+          brand: options.brand,
+          genericName: options.genericName,
+          rx: options.rx,
+          dosageForm: options.dosageForm,
+          inStockOnly: options.inStockOnly,
+          minPrice: options.minPrice,
+          maxPrice: options.maxPrice,
+          sortBy: options.sortBy,
+          page: options.page,
+          limit: options.limit,
+        },
+      });
     }
 
     await mockDelay(120);
@@ -408,13 +404,9 @@ export const searchApi = {
    */
   async getAutocomplete(query: string, branchId?: string, limit: number = 8): Promise<AutocompleteResult> {
     if (!isMockMode()) {
-      try {
-        return await apiClient.get<AutocompleteResult>('/medicines/autocomplete', {
-          params: { q: query, branchId, limit },
-        });
-      } catch (err) {
-        // Fall back to client autocomplete
-      }
+      return apiClient.get<AutocompleteResult>('/medicines/autocomplete', {
+        params: { q: query, branchId, limit },
+      });
     }
 
     await mockDelay(60);
@@ -446,13 +438,9 @@ export const searchApi = {
    */
   async getSubstitutes(medicineId: string, branchId?: string): Promise<SubstituteResult> {
     if (!isMockMode()) {
-      try {
-        return await apiClient.get<SubstituteResult>(`/medicines/${medicineId}/substitutes`, {
-          params: { branchId },
-        });
-      } catch (err) {
-        // Fallback
-      }
+      return apiClient.get<SubstituteResult>(`/medicines/${medicineId}/substitutes`, {
+        params: { branchId },
+      });
     }
 
     await mockDelay(100);

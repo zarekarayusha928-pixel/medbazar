@@ -21,18 +21,19 @@ import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { EmptyState } from '@/components/ui/EmptyState';
+import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
 import { useCart } from '@/context/CartContext';
 import { useToast } from '@/components/ui/Toast';
 import { useTranslation } from 'react-i18next';
 import { Medicine } from '@/types';
 import { searchApi, SearchMedicineItem, SearchResultPayload, SubstituteResult } from '@/services/api/searchApi';
-import { MOCK_BRANCHES } from '@/services/api/mockData';
 import { SmartSearchBar } from '@/components/search/SmartSearchBar';
 
 export const MedicineCatalogPage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common']);
   const [searchParams, setSearchParams] = useSearchParams();
-  const { addToCart, selectedBranch, setSelectedBranch } = useCart();
+  const { addToCart, branches, selectedBranch, setSelectedBranch } = useCart();
   const { showToast } = useToast();
 
   const initialQuery = searchParams.get('query') || '';
@@ -59,6 +60,12 @@ export const MedicineCatalogPage: React.FC = () => {
   // Substitutes Modal State
   const [selectedSubstitute, setSelectedSubstitute] = useState<SubstituteResult | null>(null);
   const [substituteLoading, setSubstituteLoading] = useState(false);
+
+  useEffect(() => {
+    if (selectedBranch.id && !activeBranchId) {
+      setActiveBranchId(selectedBranch.id);
+    }
+  }, [selectedBranch.id, activeBranchId]);
 
   // Sync category or query when URL params change
   useEffect(() => {
@@ -171,7 +178,7 @@ export const MedicineCatalogPage: React.FC = () => {
   };
 
   const handleAddToCart = (medicine: SearchMedicineItem) => {
-    const curBranch = MOCK_BRANCHES.find((b) => b.id === activeBranchId) || selectedBranch;
+    const curBranch = branches.find((b) => b.id === activeBranchId) || selectedBranch;
     // Map to base Medicine domain interface
     const baseMed: Medicine = {
       id: medicine.id,
@@ -209,7 +216,7 @@ export const MedicineCatalogPage: React.FC = () => {
     }
   };
 
-  const currentBranchObj = MOCK_BRANCHES.find((b) => b.id === activeBranchId) || selectedBranch;
+  const currentBranchObj = branches.find((b) => b.id === activeBranchId) || selectedBranch;
   const medicines = searchResult?.items || [];
   const pagination = searchResult?.pagination;
   const filters = searchResult?.filters;
@@ -251,16 +258,20 @@ export const MedicineCatalogPage: React.FC = () => {
               aria-label="Select fulfillment branch"
               onChange={(e) => {
                 setActiveBranchId(e.target.value);
-                const b = MOCK_BRANCHES.find((br) => br.id === e.target.value);
+                const b = branches.find((br) => br.id === e.target.value);
                 if (b) setSelectedBranch(b);
               }}
               className="font-semibold text-gray-800 bg-transparent focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 cursor-pointer"
             >
-              {MOCK_BRANCHES.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {b.city} — {b.name.split('-')[1] || b.name}
-                </option>
-              ))}
+              {branches.length === 0 ? (
+                <option value="">Loading branches...</option>
+              ) : (
+                branches.map((b) => (
+                  <option key={b.id} value={b.id}>
+                    {b.city} — {b.name.split('-')[1] || b.name}
+                  </option>
+                ))
+              )}
             </select>
           </div>
         </div>
@@ -672,108 +683,97 @@ export const MedicineCatalogPage: React.FC = () => {
       )}
 
       {/* Generic Substitutes Modal */}
-      {selectedSubstitute && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs animate-in fade-in-50">
-          <div className="bg-white rounded-2xl border border-sand-300 shadow-2xl max-w-xl w-full p-5 sm:p-6 space-y-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-start justify-between">
-              <div>
-                <span className="font-mono text-[10px] text-pine-700 font-semibold uppercase tracking-wider">
-                  Generic Substitute Matcher
-                </span>
-                <h3 className="text-lg font-bold text-gray-900 mt-0.5">
-                  Alternatives for {selectedSubstitute.targetMedicine.name}
-                </h3>
-                <p className="text-xs text-gray-500">
-                  Active Molecule:{' '}
-                  <span className="font-semibold text-gray-800">
-                    {selectedSubstitute.targetMedicine.genericName}
-                  </span>
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setSelectedSubstitute(null)}
-                className="p-1 text-gray-400 hover:text-gray-700 rounded-lg hover:bg-sand-100"
-              >
-                ✕
-              </button>
+      <Modal
+        isOpen={Boolean(selectedSubstitute)}
+        onClose={() => setSelectedSubstitute(null)}
+        size="lg"
+        title={
+          selectedSubstitute ? (
+            <div>
+              <span className="block text-label text-ink-muted font-medium">Generic Substitute Matcher</span>
+              <span className="block text-card-title text-ink mt-0.5">
+                Alternatives for {selectedSubstitute.targetMedicine.name}
+              </span>
             </div>
+          ) : undefined
+        }
+        footer={
+          <Button variant="secondary" size="sm" onClick={() => setSelectedSubstitute(null)}>
+            Close
+          </Button>
+        }
+      >
+        {selectedSubstitute && (
+          <div className="space-y-4">
+            <p className="text-label-md text-ink-muted">
+              Active molecule:{' '}
+              <span className="font-semibold text-ink">
+                {selectedSubstitute.targetMedicine.genericName}
+              </span>
+            </p>
 
             {selectedSubstitute.substitutes.length === 0 ? (
-              <div className="py-8 text-center text-xs text-gray-500">
+              <div className="py-8 text-center text-body text-ink-muted">
                 No alternative brands currently registered with identical active composition.
               </div>
             ) : (
               <div className="space-y-3">
-                <p className="text-xs text-gray-600">
+                <p className="text-label-md text-ink-muted">
                   The following medications contain the same active pharmaceutical compound. Consult your doctor or dispensing pharmacist before switching.
                 </p>
 
-                <div className="divide-y divide-sand-200 border border-sand-200 rounded-xl overflow-hidden">
+                <div className="divide-y divide-line border border-line rounded-card overflow-hidden">
                   {selectedSubstitute.substitutes.map((sub) => (
                     <div
                       key={sub.id}
-                      className="p-3.5 bg-white hover:bg-sand-50 flex items-center justify-between gap-3 text-xs"
+                      className="p-3.5 bg-surface hover:bg-surface-subtle flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-gray-900">{sub.name}</span>
+                          <span className="font-semibold text-body text-ink">{sub.name}</span>
                           {sub.savingsPercent > 0 && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800">
-                              Save {sub.savingsPercent}%
-                            </span>
+                            <Badge variant="success" size="sm">Save {sub.savingsPercent}%</Badge>
                           )}
                         </div>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-label text-ink-muted">
                           {sub.brand} • {sub.manufacturer}
                         </p>
-                        <p className="text-[10px] text-emerald-700 font-medium">
-                          {sub.inStock ? `In Stock (${sub.stockQuantity} units)` : 'Out of Stock'}
+                        <p className={`text-label font-medium ${sub.inStock ? 'text-status-success' : 'text-status-danger'}`}>
+                          {sub.inStock ? `In stock (${sub.stockQuantity} units)` : 'Out of stock'}
                         </p>
                       </div>
 
                       <div className="text-right shrink-0 flex items-center gap-3">
                         <div>
-                          <div className="font-bold text-gray-900 font-sans text-sm">
+                          <div className="font-semibold text-ink text-body tabular-nums">
                             ₹{sub.price.toFixed(2)}
                           </div>
                           {sub.priceDifference > 0 && (
-                            <div className="text-[10px] text-emerald-700 font-mono">
+                            <div className="text-label text-status-success tabular-nums">
                               -₹{sub.priceDifference.toFixed(2)} less
                             </div>
                           )}
                         </div>
 
-                        <button
-                          type="button"
+                        <Button
+                          size="sm"
+                          disabled={!sub.inStock}
                           onClick={() => {
                             handleAddToCart(sub);
                             setSelectedSubstitute(null);
                           }}
-                          disabled={!sub.inStock}
-                          className="px-3 py-1.5 bg-pine-700 hover:bg-pine-800 disabled:bg-sand-200 disabled:text-gray-400 text-white rounded-lg text-xs font-semibold shadow-xs transition-colors"
                         >
                           Add
-                        </button>
+                        </Button>
                       </div>
                     </div>
                   ))}
                 </div>
               </div>
             )}
-
-            <div className="pt-2 flex justify-end">
-              <button
-                type="button"
-                onClick={() => setSelectedSubstitute(null)}
-                className="px-4 py-2 border border-sand-300 rounded-xl text-xs font-semibold text-gray-700 hover:bg-sand-50"
-              >
-                Close
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </Modal>
     </div>
   );
 };

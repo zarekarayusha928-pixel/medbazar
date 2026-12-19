@@ -42,16 +42,16 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         {label && (
           <label
             htmlFor={inputId}
-            className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
+            className="block text-label-md text-ink select-none"
           >
             {label}
-            {props.required && <span className="text-red-500 ml-1" aria-hidden="true">*</span>}
+            {props.required && <span className="text-status-danger ml-1" aria-hidden="true">*</span>}
           </label>
         )}
 
-        <div className="relative rounded-lg shadow-sm">
+        <div className="relative rounded-lg">
           {leftIcon && (
-            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400">
+            <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-subtle">
               {leftIcon}
             </div>
           )}
@@ -64,31 +64,31 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
             aria-describedby={error ? errorId : helperText ? helperId : undefined}
             className={twMerge(
               clsx(
-                'block w-full rounded-lg border text-sm font-sans transition-all duration-150',
-                'bg-white text-gray-900 placeholder:text-gray-400',
-                'hover:border-sand-400 focus:outline-none focus:ring-2 focus:ring-offset-0',
-                'disabled:bg-sand-100 disabled:text-gray-400 disabled:border-sand-200 disabled:cursor-not-allowed',
+                'block w-full rounded-lg border text-body font-sans transition-colors duration-150',
+                'bg-surface text-ink placeholder:text-ink-subtle',
+                'hover:border-line-strong focus:outline-none focus:ring-2 focus:ring-offset-0',
+                'disabled:bg-surface-subtle disabled:text-ink-subtle disabled:border-line disabled:cursor-not-allowed',
                 leftIcon ? 'pl-9' : 'pl-3.5',
-                (rightIcon || isLoading || error || hasSuccess) ? 'pr-9' : 'pr-3.5',
+                rightIcon || isLoading || error || hasSuccess ? 'pr-9' : 'pr-3.5',
                 'py-2',
                 error
-                  ? 'border-red-400 focus:border-red-500 focus:ring-red-100 text-red-950'
+                  ? 'border-status-danger focus:border-status-danger focus:ring-status-danger/20'
                   : hasSuccess
-                  ? 'border-emerald-500 focus:border-emerald-600 focus:ring-emerald-100 text-emerald-950'
-                  : 'border-sand-300 focus:border-brand-500 focus:ring-brand-100',
+                  ? 'border-status-success focus:border-status-success focus:ring-status-success/20'
+                  : 'border-line focus:border-sidebar focus:ring-sidebar/15 dark:focus:border-accent dark:focus:ring-accent/20',
                 className
               )
             )}
             {...props}
           />
 
-          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-gray-400">
+          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none text-ink-subtle">
             {isLoading ? (
-              <Loader2 className="w-4 h-4 animate-spin text-brand-600" />
+              <Loader2 className="w-4 h-4 animate-spin text-sidebar dark:text-accent" strokeWidth={1.7} />
             ) : error ? (
-              <AlertCircle className="w-4 h-4 text-red-500" />
+              <AlertCircle className="w-4 h-4 text-status-danger" strokeWidth={1.7} />
             ) : hasSuccess ? (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+              <CheckCircle2 className="w-4 h-4 text-status-success" strokeWidth={1.7} />
             ) : rightIcon ? (
               <div className="pointer-events-auto">{rightIcon}</div>
             ) : null}
@@ -96,19 +96,19 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
         </div>
 
         {error && (
-          <p id={errorId} role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
+          <p id={errorId} role="alert" className="text-label text-status-danger flex items-center gap-1 mt-1">
             <span>{error}</span>
           </p>
         )}
 
         {!error && successMessage && (
-          <p className="text-xs text-emerald-600 font-medium flex items-center gap-1 mt-1">
+          <p className="text-label text-status-success flex items-center gap-1 mt-1">
             <span>{successMessage}</span>
           </p>
         )}
 
         {!error && !successMessage && helperText && (
-          <p id={helperId} className="text-xs text-gray-500 mt-1">
+          <p id={helperId} className="text-label text-ink-muted mt-1">
             {helperText}
           </p>
         )}

@@ -1,31 +1,58 @@
-import React, { useState, useEffect, useCallback } from 'react';
-import { Link } from 'react-router-dom';
-import { Package, Search, Plus, Edit2, AlertTriangle, ArrowUpDown, Filter, Loader2, RefreshCw, ArrowRightLeft, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Package, Search, Plus, RefreshCw, ArrowRightLeft, Sparkles, Barcode, Layers, Tag, ShieldAlert, Box, Loader2 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
+import { StatusPill } from '@/components/ui/StatusPill';
+import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { Tabs } from '@/components/ui/Tabs';
 import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { inventoryApi } from '@/services/api/inventoryApi';
 import { medicineApi } from '@/services/api/medicineApi';
 import { pharmacyApi } from '@/services/api/pharmacyApi';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { Inventory, Category, Branch } from '@/types';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
+
+type InventoryView = 'levels' | 'medicines' | 'categories' | 'brands' | 'batches' | 'expiry' | 'barcode';
 
 export const PharmacyInventoryPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const rawView = (searchParams.get('view') || 'levels') as InventoryView;
+  const validViews: InventoryView[] = ['levels', 'medicines', 'categories', 'brands', 'batches', 'expiry', 'barcode'];
+  const activeView: InventoryView = validViews.includes(rawView) ? rawView : 'levels';
+
+  const { activeBranch, selectedPharmacyId } = usePharmacyScope();
   const [inventory, setInventory] = useState<Inventory[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
   const [branches, setBranches] = useState<Branch[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [search, setSearch] = useState('');
+  const [search, setSearch] = useState(searchParams.get('q') || '');
   const [branchFilter, setBranchFilter] = useState('ALL');
   const [categoryFilter, setCategoryFilter] = useState('ALL');
   const [stockFilter, setStockFilter] = useState('ALL'); // ALL, IN_STOCK, LOW_STOCK, OUT_OF_STOCK
-  const [expiryFilter, setExpiryFilter] = useState('ALL'); // ALL, EXPIRING, VALID
+  const [expiryFilter, setExpiryFilter] = useState(rawView === 'expiry' ? 'EXPIRING' : 'ALL'); // ALL, EXPIRING, VALID
+
+  useEffect(() => {
+    const qParam = searchParams.get('q');
+    if (qParam !== null) setSearch(qParam);
+    if (searchParams.get('view') === 'expiry') setExpiryFilter('EXPIRING');
+    else if (expiryFilter === 'EXPIRING' && searchParams.get('view') !== 'expiry') setExpiryFilter('ALL');
+  }, [searchParams]);
+
+  const setView = (v: InventoryView) => {
+    const next = new URLSearchParams(searchParams);
+    next.set('view', v);
+    setSearchParams(next, { replace: true });
+  };
 
   // Stock Adjustment modal
   const [editingItem, setEditingItem] = useState<Inventory | null>(null);
@@ -56,9 +83,9 @@ export const PharmacyInventoryPage: React.FC = () => {
       setIsLoading(true);
       setError(null);
       const [invData, catData, branchData] = await Promise.all([
-        inventoryApi.getInventory(),
+        inventoryApi.getInventory({ organizationId: selectedPharmacyId || undefined }),
         medicineApi.getCategories().catch(() => []),
-        pharmacyApi.getBranches().catch(() => []),
+        pharmacyApi.getBranches(selectedPharmacyId || undefined).catch(() => []),
       ]);
       setInventory(invData);
       setCategories(catData);
@@ -74,14 +101,40 @@ export const PharmacyInventoryPage: React.FC = () => {
     loadData();
   }, [loadData]);
 
-  // Helper to check if expiring soon (< 90 days)
+  // Helper to check if expiring soon (<= 90 days) using ONLY real batch expiry dates
   const isExpiringSoon = (item: Inventory) => {
-    const expStr = item.batches?.[0]?.expiryDate || '2027-08-31';
+    const expStr = item.batches?.[0]?.expiryDate;
+    if (!expStr) return false;
     const expDate = new Date(expStr).getTime();
-    const now = Date.now();
-    const diffDays = (expDate - now) / (1000 * 3600 * 24);
-    return diffDays > 0 && diffDays <= 90;
+    if (Number.isNaN(expDate)) return false;
+    const diffDays = (expDate - Date.now()) / (1000 * 3600 * 24);
+    return diffDays <= 90;
   };
+
+  const brandSummary = useMemo(() => {
+    const map = new Map<string, { brand: string; items: number; units: number }>();
+    inventory.forEach((item) => {
+      const brand = item.medicine?.brand?.trim() || 'Unspecified';
+      const cur = map.get(brand) || { brand, items: 0, units: 0 };
+      cur.items += 1;
+      cur.units += item.quantity || 0;
+      map.set(brand, cur);
+    });
+    return Array.from(map.values()).sort((a, b) => b.units - a.units);
+  }, [inventory]);
+
+  const categorySummary = useMemo(() => {
+    return categories.map((cat) => {
+      const matched = inventory.filter((i) => i.medicine?.categoryId === cat.id);
+      return {
+        id: cat.id,
+        name: cat.name,
+        description: cat.description || '—',
+        skus: matched.length,
+        units: matched.reduce((s, i) => s + (i.quantity || 0), 0),
+      };
+    });
+  }, [categories, inventory]);
 
   const getComputedState = (item: Inventory): 'IN_STOCK' | 'LOW_STOCK' | 'OUT_OF_STOCK' | 'EXPIRING' => {
     if (isExpiringSoon(item)) return 'EXPIRING';
@@ -179,44 +232,23 @@ export const PharmacyInventoryPage: React.FC = () => {
           prev.map((item) => (item.id === targetItem.id ? { ...item, ...updated } : item))
         );
       } else {
-        // Mock fallback insertion
-        const newItem: Inventory = {
-          id: `inv_${Date.now()}`,
-          organizationId: 'pharm_1',
-          branchId: branchFilter !== 'ALL' ? branchFilter : (branches[0]?.id || 'br_1'),
-          branchName: branches[0]?.name || 'Apothecary Main Branch',
-          medicineId: 'med_1',
-          medicine: {
-            id: 'med_1',
-            name: newMedicineName,
-            genericName: 'Paracetamol',
-            brand: 'Direct Batch',
-            composition: '500mg',
-            dosageForm: 'TABLET',
-            strength: '500mg',
-            categoryId: categories[0]?.id || 'cat_pain',
-            prescriptionRequired: false,
-            manufacturer: 'Pharma Lab',
-            status: 'ACTIVE',
-          },
-          quantity: Number(newQuantity),
-          reorderLevel: 20,
+        const meds = await medicineApi.getMedicines({ search: newMedicineName });
+        const matchedMed = meds[0];
+        if (!matchedMed) {
+          showToast('Medicine Not Found', `No catalog medicine matching "${newMedicineName}".`, 'error');
+          return;
+        }
+        const targetBranchId = branchFilter !== 'ALL' ? branchFilter : (activeBranch.id || branches[0]?.id);
+        const created = await inventoryApi.createInventory({
+          medicineId: matchedMed.id,
+          organizationId: selectedPharmacyId || activeBranch.organizationId,
+          branchId: targetBranchId,
           sellingPrice: Number(newPrice),
-          mrp: Number(newPrice) * 1.15,
-          status: 'IN_STOCK',
-          batches: [
-            {
-              id: `bch_${Date.now()}`,
-              inventoryId: `inv_${Date.now()}`,
-              batchNumber: newBatchNo,
-              expiryDate: newExpiry,
-              quantity: Number(newQuantity),
-              purchasePrice: Number(newPrice) * 0.75,
-            },
-          ],
-          updatedAt: new Date().toISOString(),
-        };
-        setInventory([newItem, ...inventory]);
+          mrp: Number((Number(newPrice) * 1.15).toFixed(2)),
+          reorderLevel: 20,
+          initialQuantity: Number(newQuantity),
+        });
+        setInventory((prev) => [created, ...prev]);
       }
 
       showToast('Batch Registered', `Batch ${newBatchNo} added to branch stock.`, 'success');
@@ -263,16 +295,7 @@ export const PharmacyInventoryPage: React.FC = () => {
   };
 
   const renderStateBadge = (state: ReturnType<typeof getComputedState>) => {
-    switch (state) {
-      case 'IN_STOCK':
-        return <Badge variant="success" size="sm">{t('customer:medicineDetail.inStock', 'In Stock')}</Badge>;
-      case 'LOW_STOCK':
-        return <Badge variant="warning" size="sm">{t('pharmacy:inventory.lowStockFilter', 'Low Stock')}</Badge>;
-      case 'OUT_OF_STOCK':
-        return <Badge variant="danger" size="sm">{t('customer:medicineDetail.outOfStock', 'Out of Stock')}</Badge>;
-      case 'EXPIRING':
-        return <Badge variant="warning" size="sm">{t('pharmacy:inventory.expiringFilter', 'Expiring')}</Badge>;
-    }
+    return <StatusPill status={state} />;
   };
 
   if (isLoading) {
@@ -296,56 +319,167 @@ export const PharmacyInventoryPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4 font-sans text-gray-900">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              {t('pharmacy:inventory.title', 'Branch Stock & Inventory')}
-            </h1>
-            <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
-              Single Inventory Mode
+      <PageHeader
+        title={t('pharmacy:inventory.title', 'Inventory')}
+        subtitle="Real-time branch stock shared across POS counter and online marketplace."
+        badge={<Badge variant="neutral" size="sm">{filtered.length} SKUs</Badge>}
+        actions={
+          <>
+            <Link to="/pharmacy/ai-inventory">
+              <Button variant="secondary" size="sm" leftIcon={<Sparkles className="w-4 h-4" strokeWidth={1.7} />}>
+                {t('pharmacy:aiInventory.navLabel', 'AI Inventory')}
+              </Button>
+            </Link>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadData}
+              leftIcon={<RefreshCw className="w-4 h-4" strokeWidth={1.7} />}
+              aria-label="Refresh inventory"
+            >
+              Refresh
+            </Button>
+            <Button
+              size="sm"
+              onClick={() => setIsAddBatchOpen(true)}
+              leftIcon={<Plus className="w-4 h-4" strokeWidth={1.7} />}
+            >
+              {t('pharmacy:inventory.addBatch', 'Add Stock Batch')}
+            </Button>
+          </>
+        }
+      />
+
+      {/* Inventory Sub-View Tabs */}
+      <Tabs
+        activeTab={activeView}
+        onChange={(id) => setView(id as InventoryView)}
+        tabs={[
+          { id: 'levels', label: 'Stock levels', count: inventory.length, icon: <Box className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'medicines', label: 'Medicines', icon: <Package className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'categories', label: 'Categories', count: categories.length, icon: <Layers className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'brands', label: 'Brands', count: brandSummary.length, icon: <Tag className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'batches', label: 'Batches' },
+          { id: 'expiry', label: 'Expiry management', icon: <ShieldAlert className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'barcode', label: 'Barcode', icon: <Barcode className="w-4 h-4" strokeWidth={1.7} /> },
+        ]}
+      />
+
+      {activeView === 'categories' ? (
+        <div className="bg-surface border border-line rounded-card overflow-hidden shadow-card">
+          {categorySummary.length === 0 ? (
+            <div className="p-6">
+              <EmptyState title="No categories found" description="Medicine categories will appear once catalog data loads." />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-subtle border-b border-line">
+                  <tr>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted">Category</th>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted">Description</th>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted">SKUs</th>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted text-right">Total units</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {categorySummary.map((c) => (
+                    <tr key={c.id} className="hover:bg-surface-subtle transition-colors">
+                      <td className="px-5 py-3.5 text-body font-medium text-ink">{c.name}</td>
+                      <td className="px-5 py-3.5 text-label-md text-ink-muted">{c.description}</td>
+                      <td className="px-5 py-3.5 text-body tabular-nums">{c.skus}</td>
+                      <td className="px-5 py-3.5 text-body font-medium text-right tabular-nums">{c.units}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : activeView === 'brands' ? (
+        <div className="bg-surface border border-line rounded-card overflow-hidden shadow-card">
+          {brandSummary.length === 0 ? (
+            <div className="p-6">
+              <EmptyState title="No brands found" description="Brands are derived from stocked medicines in this pharmacy." />
+            </div>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-subtle border-b border-line">
+                  <tr>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted">Brand / Manufacturer</th>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted">SKUs</th>
+                    <th className="px-5 py-3 text-label-md font-medium text-ink-muted text-right">Total units</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {brandSummary.map((b) => (
+                    <tr key={b.brand} className="hover:bg-surface-subtle transition-colors">
+                      <td className="px-5 py-3.5 text-body font-medium text-ink">{b.brand}</td>
+                      <td className="px-5 py-3.5 text-body tabular-nums">{b.items}</td>
+                      <td className="px-5 py-3.5 text-body font-medium text-right tabular-nums">{b.units}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      ) : activeView === 'barcode' ? (
+        <div className="bg-surface border border-line rounded-card shadow-card p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+            <div className="relative flex-1 max-w-md">
+              <Barcode className="w-4 h-4 text-ink-subtle absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.7} />
+              <input
+                type="text"
+                autoFocus
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Scan or enter barcode / batch / medicine name..."
+                className="w-full pl-9 pr-3 py-2 rounded-lg border border-line bg-surface-subtle text-body text-ink focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
+              />
+            </div>
+            <span className="text-label-md text-ink-muted">
+              Matches active inventory barcodes & batch numbers
             </span>
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Single source of truth inventory shared in real-time across POS counter and online marketplace
-          </p>
+          {filtered.length === 0 ? (
+            <EmptyState title="No barcode matches" description="Scan a medicine barcode or type a medicine name or batch number." />
+          ) : (
+            <div className="overflow-x-auto border border-line rounded-lg">
+              <table className="w-full text-left border-collapse">
+                <thead className="bg-surface-subtle border-b border-line">
+                  <tr>
+                    <th className="px-4 py-2.5 text-label font-medium text-ink-muted">Medicine</th>
+                    <th className="px-4 py-2.5 text-label font-medium text-ink-muted">Barcode</th>
+                    <th className="px-4 py-2.5 text-label font-medium text-ink-muted">Batch</th>
+                    <th className="px-4 py-2.5 text-label font-medium text-ink-muted text-right">Stock</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-line">
+                  {filtered.slice(0, 20).map((item) => (
+                    <tr key={item.id} className="hover:bg-surface-subtle">
+                      <td className="px-4 py-3 text-body font-medium text-ink">{item.medicine?.name || '—'}</td>
+                      <td className="px-4 py-3 text-label-md text-ink-muted font-mono">{item.medicine?.barcode || '—'}</td>
+                      <td className="px-4 py-3 text-label-md text-ink-muted tabular-nums">{item.batches?.[0]?.batchNumber || '—'}</td>
+                      <td className="px-4 py-3 text-body font-medium text-right tabular-nums">{item.quantity}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            to="/pharmacy/ai-inventory"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-pine-700/30 bg-pine-50 hover:bg-pine-100 text-pine-800 font-semibold text-xs transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5" />
-            <span>{t('pharmacy:aiInventory.navLabel', 'AI Inventory & Reorder')}</span>
-          </Link>
-          <button
-            type="button"
-            onClick={loadData}
-            title={t('common:actions.filter', 'Refresh Inventory')}
-            className="p-1.5 rounded border border-sand-300 text-gray-600 hover:text-pine-800 hover:bg-sand-100 transition-colors"
-          >
-            <RefreshCw className="w-4 h-4" />
-          </button>
-          <button
-            type="button"
-            onClick={() => setIsAddBatchOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs transition-colors shadow-sm"
-          >
-            <Plus className="w-3.5 h-3.5" />
-            <span>{t('pharmacy:inventory.addBatch', 'Add Stock Batch')}</span>
-          </button>
-        </div>
-      </div>
-
+      ) : (
+      <>
       {/* Filter Bar: branch, category, stock, expiry, search */}
-      <div className="bg-white border border-sand-300 rounded-md p-3 space-y-2.5 shadow-sm">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5 text-xs">
+      <div className="bg-surface border border-line rounded-card p-4 shadow-card">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {/* Search */}
           <div className="relative lg:col-span-1">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" strokeWidth={1.7} aria-hidden="true" />
             <label htmlFor="inventory-search" className="sr-only">{t('pharmacy:inventory.search', 'Search inventory')}</label>
             <input
               id="inventory-search"
@@ -354,7 +488,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('pharmacy:inventory.search', 'Search medicine, batch...')}
               aria-label="Search medicine name, brand, or batch number"
-              className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-line text-label-md bg-surface-subtle text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             />
           </div>
 
@@ -366,7 +500,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
               aria-label="Filter inventory by branch"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="w-full px-3 py-2 rounded-lg border border-line text-label-md bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             >
               <option value="ALL">{t('common:labels.all', 'All Branches')}</option>
               {branches.map((b) => (
@@ -383,7 +517,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter inventory by category"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="w-full px-3 py-2 rounded-lg border border-line text-label-md bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             >
               <option value="ALL">{t('common:labels.all', 'All Categories')}</option>
               {categories.map((c) => (
@@ -400,7 +534,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               value={stockFilter}
               onChange={(e) => setStockFilter(e.target.value)}
               aria-label="Filter inventory by stock level"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="w-full px-3 py-2 rounded-lg border border-line text-label-md bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             >
               <option value="ALL">{t('common:labels.all', 'All Stock Levels')}</option>
               <option value="IN_STOCK">{t('customer:medicineDetail.inStock', 'In Stock')}</option>
@@ -417,7 +551,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               value={expiryFilter}
               onChange={(e) => setExpiryFilter(e.target.value)}
               aria-label="Filter inventory by expiry date"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="w-full px-3 py-2 rounded-lg border border-line text-label-md bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             >
               <option value="ALL">{t('common:labels.all', 'All Expiry Dates')}</option>
               <option value="EXPIRING">{t('pharmacy:inventory.expiringFilter', 'Expiring < 90 Days')}</option>
@@ -428,26 +562,26 @@ export const PharmacyInventoryPage: React.FC = () => {
       </div>
 
       {/* Table: Medicine, Batch, Branch, Stock, Reorder Level, Expiry, Price, Status */}
-      <div className="bg-white border border-sand-300 rounded-md overflow-hidden shadow-sm">
+      <div className="bg-surface border border-line rounded-card overflow-hidden shadow-card">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">{t('pharmacy:inventory.medicine', 'Medicine')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:pos.batch', 'Batch')}</th>
-                <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:inventory.currentStock', 'Stock')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:inventory.reorderLevel', 'Reorder Level')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:pos.expiry', 'Expiry')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:pos.price', 'Price')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:inventory.status', 'Status')}</th>
-                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Action')}</th>
+          <table className="w-full text-left border-collapse">
+            <thead className="bg-surface-subtle sticky top-0 border-b border-line">
+              <tr>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:inventory.medicine', 'Medicine')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:pos.batch', 'Batch')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('common:labels.branch', 'Branch')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:inventory.currentStock', 'Stock')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:inventory.reorderLevel', 'Reorder')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:pos.expiry', 'Expiry')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:pos.price', 'Price')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap">{t('pharmacy:inventory.status', 'Status')}</th>
+                <th className="py-3 px-4 text-label-md font-medium text-ink-muted whitespace-nowrap text-right">{t('common:actions.actions', 'Action')}</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-sand-200 font-sans">
+            <tbody className="divide-y divide-line">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={9} className="py-8 text-center text-gray-500 text-xs">
+                  <td colSpan={9} className="py-10 text-center text-ink-muted text-body">
                     No medicine inventory matches the selected criteria.
                   </td>
                 </tr>
@@ -455,45 +589,37 @@ export const PharmacyInventoryPage: React.FC = () => {
                 filtered.map((item) => {
                   const state = getComputedState(item);
                   return (
-                    <tr key={item.id} className="hover:bg-sand-50/50 transition-colors">
-                      {/* Medicine */}
-                      <td className="py-2.5 px-3">
-                        <div className="font-bold text-gray-900">{item.medicine?.name}</div>
-                        <div className="text-[10px] text-gray-500">{item.medicine?.brand} • {item.medicine?.composition}</div>
+                    <tr key={item.id} className="hover:bg-surface-subtle transition-colors">
+                      <td className="py-3 px-4">
+                        <div className="font-medium text-ink">{item.medicine?.name || '—'}</div>
+                        <div className="text-label text-ink-muted">{item.medicine?.brand || '—'} • {item.medicine?.composition || '—'}</div>
                       </td>
 
-                      {/* Batch */}
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-gray-700">
-                        {item.batches?.[0]?.batchNumber || 'BCH-2025-091'}
+                      <td className="py-3 px-4 text-label-md text-ink-muted tabular-nums">
+                        {item.batches?.[0]?.batchNumber || '—'}
                       </td>
 
-                      {/* Branch */}
-                      <td className="py-2.5 px-3 text-gray-700 text-[11px]">
-                        {item.branchName?.split('-')[1]?.trim() || item.branchName || 'Pune Station'}
+                      <td className="py-3 px-4 text-label-md text-ink-muted">
+                        {item.branchName?.split('-')[1]?.trim() || item.branchName || '—'}
                       </td>
 
-                      {/* Stock */}
-                      <td className="py-2.5 px-3 font-mono font-bold text-gray-900 text-xs">
-                        {item.quantity} units
+                      <td className="py-3 px-4 font-semibold text-ink tabular-nums">
+                        {item.quantity}
                       </td>
 
-                      {/* Reorder Level */}
-                      <td className="py-2.5 px-3 font-mono text-gray-500 text-[11px]">
-                        {item.reorderLevel} units
+                      <td className="py-3 px-4 text-ink-muted tabular-nums">
+                        {item.reorderLevel}
                       </td>
 
-                      {/* Expiry */}
-                      <td className="py-2.5 px-3 font-mono text-[11px] text-gray-700">
-                        {item.batches?.[0]?.expiryDate?.split('T')[0] || '2027-08-31'}
+                      <td className="py-3 px-4 text-label-md text-ink-muted tabular-nums">
+                        {item.batches?.[0]?.expiryDate?.split('T')[0] || '—'}
                       </td>
 
-                      {/* Price */}
-                      <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
+                      <td className="py-3 px-4 font-medium text-ink tabular-nums">
                         ₹{Number(item.sellingPrice).toFixed(2)}
                       </td>
 
-                      {/* Status */}
-                      <td className="py-2.5 px-3">
+                      <td className="py-3 px-4">
                         {renderStateBadge(state)}
                       </td>
 
@@ -535,6 +661,8 @@ export const PharmacyInventoryPage: React.FC = () => {
           </table>
         </div>
       </div>
+      </>
+      )}
 
       {/* Adjust Stock Modal */}
       {editingItem && (

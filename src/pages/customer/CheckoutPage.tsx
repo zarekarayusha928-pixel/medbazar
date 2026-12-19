@@ -22,23 +22,51 @@ import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useToast } from '@/components/ui/Toast';
 import { useCart } from '@/context/CartContext';
-import { MOCK_CUSTOMERS, MOCK_PRESCRIPTIONS } from '@/services/api/mockData';
+import { useAuth } from '@/context/AuthContext';
 import { orderApi } from '@/services/api/orderApi';
 import { prescriptionApi } from '@/services/api/prescriptionApi';
+import { CustomerAddress, Prescription } from '@/types';
 import {
   CheckoutRewardEvaluation,
   loyaltyApi,
   LoyaltyWalletSummary,
 } from '@/services/api/loyaltyApi';
 
+const DEFAULT_FALLBACK_ADDRESS: CustomerAddress = {
+  id: 'addr_default',
+  type: 'HOME',
+  addressLine: 'Flat 402, Sunshine Heights, MG Road',
+  city: 'Pune',
+  state: 'Maharashtra',
+  pincode: '411001',
+  isDefault: true,
+};
+
 export const CheckoutPage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const navigate = useNavigate();
   const { items, selectedBranch, subtotal, discount, deliveryFee, total, hasRxItems, clearCart } = useCart();
+  const { user, isAuthenticated } = useAuth();
   const { showToast } = useToast();
 
-  const customer = MOCK_CUSTOMERS[0];
-  const [selectedAddressId, setSelectedAddressId] = useState(customer.addresses[0]?.id || 'addr_1');
+  const [savedAddresses] = useState<CustomerAddress[]>(() => {
+    try {
+      const raw = localStorage.getItem(`medbazar_addresses_${user?.id || 'guest'}`);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      }
+    } catch {
+      // ignore
+    }
+    return [
+      {
+        ...DEFAULT_FALLBACK_ADDRESS,
+        city: selectedBranch.city || 'Pune',
+      },
+    ];
+  });
+  const [selectedAddressId, setSelectedAddressId] = useState(savedAddresses[0]?.id || 'addr_default');
   const [isAddingNewAddress, setIsAddingNewAddress] = useState(false);
   const [newAddressLine, setNewAddressLine] = useState('');
   const [newCity, setNewCity] = useState(selectedBranch.city);
@@ -47,11 +75,10 @@ export const CheckoutPage: React.FC = () => {
   const [fulfillmentType, setFulfillmentType] = useState<'DELIVERY' | 'PICKUP'>('DELIVERY');
   const [paymentOption, setPaymentOption] = useState<'ONLINE_UPI' | 'COD' | 'CARD'>('ONLINE_UPI');
   
-  // Prescription requirement state
-  const [prescriptionChoice, setPrescriptionChoice] = useState<'EXISTING' | 'UPLOAD_NEW'>(
-    MOCK_PRESCRIPTIONS.length > 0 ? 'EXISTING' : 'UPLOAD_NEW'
-  );
-  const [selectedPrescriptionId, setSelectedPrescriptionId] = useState(MOCK_PRESCRIPTIONS[0]?.id || '');
+  // Prescription requirement state loaded from API
+  const [existingPrescriptions, setExistingPrescriptions] = useState<Prescription[]>([]);
+  const [prescriptionChoice, setPrescriptionChoice] = useState<'EXISTING' | 'UPLOAD_NEW'>('UPLOAD_NEW');
+  const [selectedPrescriptionId, setSelectedPrescriptionId] = useState('');
   const [newPrescriptionFile, setNewPrescriptionFile] = useState<File | null>(null);
   const [newDoctorName, setNewDoctorName] = useState('Dr. S. K. Joshi (MD Medicine)');
 
@@ -63,6 +90,20 @@ export const CheckoutPage: React.FC = () => {
   const [rewardPreview, setRewardPreview] = useState<CheckoutRewardEvaluation | null>(null);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    prescriptionApi
+      .getPrescriptions({ customerId: user.id })
+      .then((list) => {
+        setExistingPrescriptions(list);
+        if (list.length > 0) {
+          setPrescriptionChoice('EXISTING');
+          setSelectedPrescriptionId(list[0].id);
+        }
+      })
+      .catch(() => {});
+  }, [isAuthenticated, user?.id]);
 
   useEffect(() => {
     loyaltyApi.getMyWallet().then(setWallet).catch(() => {});
@@ -155,7 +196,7 @@ export const CheckoutPage: React.FC = () => {
         finalRxId = uploaded.id;
       }
 
-      const selectedAddr = customer.addresses.find(a => a.id === selectedAddressId) || customer.addresses[0];
+      const selectedAddr = savedAddresses.find(a => a.id === selectedAddressId) || savedAddresses[0];
       const deliveryAddress = fulfillmentType === 'DELIVERY'
         ? (isAddingNewAddress
             ? `${newAddressLine}, ${newCity} - ${newPincode}`
@@ -171,8 +212,8 @@ export const CheckoutPage: React.FC = () => {
         paymentRef: paymentOption === 'COD' ? undefined : `PAY-${Date.now()}`,
         deliveryAddress,
         prescriptionId: finalRxId,
-        customerName: customer.name,
-        customerPhone: customer.phone,
+        customerName: user?.name || 'Customer',
+        customerPhone: user?.phone || '',
         ...(appliedCoupon ? { couponCode: appliedCoupon } : {}),
         ...(redeemPointsInput > 0 ? { redeemPoints: redeemPointsInput } : {}),
         idempotencyKey: `idemp_order_${Date.now()}`,
@@ -291,7 +332,7 @@ export const CheckoutPage: React.FC = () => {
 
               {/* Saved Addresses List */}
               <div className="space-y-3">
-                {customer.addresses.map((addr) => (
+                {savedAddresses.map((addr) => (
                   <label
                     key={addr.id}
                     className={`p-3.5 sm:p-4 rounded-lg border flex items-start justify-between cursor-pointer transition-colors ${
@@ -320,7 +361,7 @@ export const CheckoutPage: React.FC = () => {
                           )}
                         </div>
                         <p className="text-gray-700">{addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}</p>
-                        <p className="text-gray-500 font-mono text-[11px]">Recipient: {customer.name} ({customer.phone})</p>
+                        <p className="text-gray-500 font-mono text-[11px]">Recipient: {user?.name || 'Customer'} ({user?.phone || 'N/A'})</p>
                       </div>
                     </div>
                   </label>
@@ -424,34 +465,40 @@ export const CheckoutPage: React.FC = () => {
                 <div className="space-y-2 pt-2">
                   <label className="block text-xs font-semibold text-gray-700">{t('customer:checkout.selectPrescription', 'Choose from profile prescriptions')}:</label>
                   <div className="space-y-2">
-                    {MOCK_PRESCRIPTIONS.map((rx) => (
-                      <label
-                        key={rx.id}
-                        className={`p-3 rounded-lg border flex items-center justify-between text-xs cursor-pointer transition-colors ${
-                          selectedPrescriptionId === rx.id ? 'border-pine-700 bg-sand-50' : 'border-sand-300 bg-white hover:border-sand-400'
-                        }`}
-                      >
-                        <div className="flex items-center gap-3">
-                          <input
-                            type="radio"
-                            name="rx_choice"
-                            value={rx.id}
-                            checked={selectedPrescriptionId === rx.id}
-                            onChange={() => setSelectedPrescriptionId(rx.id)}
-                            className="text-pine-700 focus:ring-pine-600"
-                          />
-                          <div>
-                            <span className="font-bold text-gray-900 block">{rx.doctorName || 'Doctor Prescription'}</span>
-                            <span className="text-gray-500 font-mono text-[11px]">
-                              Uploaded on {new Date(rx.uploadedAt || rx.createdAt).toLocaleDateString()} • Verified format: {rx.fileType}
-                            </span>
+                    {existingPrescriptions.length === 0 ? (
+                      <div className="p-3 rounded-lg border border-sand-300 bg-sand-50 text-xs text-gray-500">
+                        No previously uploaded prescriptions found. Please choose Upload New Prescription above.
+                      </div>
+                    ) : (
+                      existingPrescriptions.map((rx) => (
+                        <label
+                          key={rx.id}
+                          className={`p-3 rounded-lg border flex items-center justify-between text-xs cursor-pointer transition-colors ${
+                            selectedPrescriptionId === rx.id ? 'border-pine-700 bg-sand-50' : 'border-sand-300 bg-white hover:border-sand-400'
+                          }`}
+                        >
+                          <div className="flex items-center gap-3">
+                            <input
+                              type="radio"
+                              name="rx_choice"
+                              value={rx.id}
+                              checked={selectedPrescriptionId === rx.id}
+                              onChange={() => setSelectedPrescriptionId(rx.id)}
+                              className="text-pine-700 focus:ring-pine-600"
+                            />
+                            <div>
+                              <span className="font-bold text-gray-900 block">{rx.doctorName || 'Doctor Prescription'}</span>
+                              <span className="text-gray-500 font-mono text-[11px]">
+                                Uploaded on {new Date(rx.uploadedAt || rx.createdAt).toLocaleDateString()} • Verified format: {rx.fileType}
+                              </span>
+                            </div>
                           </div>
-                        </div>
-                        <Badge variant={rx.status === 'APPROVED' ? 'success' : 'warning'} size="sm">
-                          {rx.status}
-                        </Badge>
-                      </label>
-                    ))}
+                          <Badge variant={rx.status === 'APPROVED' ? 'success' : 'warning'} size="sm">
+                            {rx.status}
+                          </Badge>
+                        </label>
+                      ))
+                    )}
                   </div>
                 </div>
               ) : (

@@ -24,6 +24,7 @@ import { isMockMode } from './client';
 import { pharmacyApi } from './pharmacyApi';
 import { medicineApi } from './medicineApi';
 import { userApi } from './userApi';
+import { reportApi } from './reportApi';
 
 
 const STORAGE_KEYS = {
@@ -88,15 +89,31 @@ export interface MedicineDemandRow {
 
 export const adminService = {
   async getDashboardMetrics(): Promise<AdminDashboardMetrics> {
-    const pharmacies = await this.getPharmacies();
-    const branches = await this.getBranches();
-    const users = await this.getUsers();
+    const [pharmacies, branches, users] = await Promise.all([
+      this.getPharmacies(),
+      this.getBranches(),
+      this.getUsers(),
+    ]);
 
     const activePharmacies = pharmacies.filter(p => p.status === 'ACTIVE').length;
     const customersCount = users.filter(u => u.role === 'CUSTOMER').length;
+    const pendingVerifications = pharmacies.filter(p => p.status === 'PENDING').length;
+
+    if (!isMockMode()) {
+      const adminReport: any = await reportApi.getAdminReports('ytd');
+      return {
+        totalPharmacies: pharmacies.length,
+        activePharmacies,
+        branches: branches.length,
+        customers: customersCount,
+        orders: adminReport?.summary?.totalOrders ?? 0,
+        platformSales: adminReport?.summary?.totalGmv ?? 0,
+        pendingVerifications,
+      };
+    }
+
     const totalOrdersCount = MOCK_ORDERS.length;
     const platformSales = MOCK_ORDERS.reduce((acc, curr) => acc + curr.total, 0) + 1845000; // Simulated historical + current
-    const pendingVerifications = pharmacies.filter(p => p.status === 'PENDING').length;
 
     return {
       totalPharmacies: pharmacies.length,
@@ -469,10 +486,71 @@ export const adminService = {
   },
 
   async getReportsData(period: string = '30d') {
-    const pharmacies = await this.getPharmacies();
-    const medicines = await this.getGlobalMedicines();
+    const [pharmacies, medicines] = await Promise.all([
+      this.getPharmacies(),
+      this.getGlobalMedicines(),
+    ]);
 
-    // Pharmacy financial performance summary
+    if (!isMockMode()) {
+      const apiReport: any = await reportApi.getAdminReports(period as any);
+      const pharmMap = new Map(pharmacies.map((p) => [p.id, p]));
+
+      const pharmacyPerformance: PharmacyReportRow[] = (apiReport?.pharmacyPerformance || []).map(
+        (row: any) => {
+          const pharmId = row.pharmacyId || row.id;
+          const pharm = pharmMap.get(pharmId);
+          return {
+            pharmacyId: pharmId,
+            pharmacyName: row.pharmacyName || pharm?.name || 'Pharmacy',
+            licenseNumber: row.licenseNumber || pharm?.licenseNumber || 'N/A',
+            branchCount: row.branchCount ?? pharm?.branchCount ?? 0,
+            totalOrders: row.totalOrders ?? 0,
+            gmv: row.gmv ?? 0,
+            platformCommission: row.platformCommission ?? 0,
+            netPayout: row.netPayout ?? 0,
+            payoutStatus: row.payoutStatus || 'SETTLED',
+          };
+        }
+      );
+
+      const medicineDemand: MedicineDemandRow[] = (apiReport?.medicineDemand || []).map((m: any) => {
+        const med = medicines.find((x) => x.id === (m.medicineId || m.id));
+        return {
+          medicineId: m.medicineId || m.id,
+          name: m.name || med?.name || 'Medicine',
+          genericName: m.genericName || med?.genericName || '',
+          category: m.category || med?.categoryName || 'General',
+          ordersCount: m.ordersCount ?? m.unitsSold ?? 0,
+          unitsSold: m.unitsSold ?? 0,
+          totalSales: m.totalSales ?? m.revenue ?? 0,
+          prescriptionRequired: m.prescriptionRequired ?? med?.prescriptionRequired ?? false,
+        };
+      });
+
+      const salesTrend = (apiReport?.salesTrend || []).map((item: any) => ({
+        month: item.month,
+        gmv: item.gmv ?? 0,
+        orders: item.orders ?? 0,
+        commission: item.commission ?? Math.round((item.gmv ?? 0) * 0.15),
+      }));
+
+      return {
+        period,
+        summary: {
+          totalGmv: apiReport?.summary?.totalGmv ?? 0,
+          platformRevenue:
+            apiReport?.summary?.platformCommissions ?? apiReport?.summary?.totalRevenue ?? 0,
+          totalOrdersFulfilled: apiReport?.summary?.totalOrders ?? 0,
+          prescriptionsProcessed: apiReport?.summary?.prescriptionsProcessed ?? 0,
+          activePharmaciesCount: pharmacies.filter((p) => p.status === 'ACTIVE').length,
+        },
+        salesTrend,
+        pharmacyPerformance,
+        medicineDemand,
+      };
+    }
+
+    // Pharmacy financial performance summary (Mock Mode)
     const pharmacyPerformance: PharmacyReportRow[] = [
       {
         pharmacyId: 'pharm_1',

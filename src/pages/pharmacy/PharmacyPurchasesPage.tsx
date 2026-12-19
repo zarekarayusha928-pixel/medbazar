@@ -5,7 +5,9 @@ import { Modal } from '@/components/ui/Modal';
 import { useToast } from '@/components/ui/Toast';
 import { purchaseApi } from '@/services/api/purchaseApi';
 import { supplierApi } from '@/services/api/supplierApi';
-import { PurchaseOrder, Supplier } from '@/types';
+import { medicineApi } from '@/services/api/medicineApi';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
+import { PurchaseOrder, Supplier, Medicine } from '@/types';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useTranslation } from 'react-i18next';
@@ -13,8 +15,10 @@ import { useTranslation } from 'react-i18next';
 export const PharmacyPurchasesPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
+  const { activeBranch, selectedPharmacyId } = usePharmacyScope();
   const [purchases, setPurchases] = useState<PurchaseOrder[]>([]);
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
+  const [medicines, setMedicines] = useState<Medicine[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
@@ -33,12 +37,14 @@ export const PharmacyPurchasesPage: React.FC = () => {
     try {
       setIsLoading(true);
       setError(null);
-      const [poData, supData] = await Promise.all([
-        purchaseApi.getPurchases(),
+      const [poData, supData, medData] = await Promise.all([
+        purchaseApi.getPurchases({ organizationId: selectedPharmacyId || undefined }),
         supplierApi.getSuppliers().catch(() => []),
+        medicineApi.getMedicines().catch(() => []),
       ]);
       setPurchases(poData);
       setSuppliers(supData);
+      setMedicines(medData);
       if (supData.length > 0 && !selectedSupplierId) {
         setSelectedSupplierId(supData[0].id);
         setSupplierName(supData[0].name);
@@ -52,7 +58,7 @@ export const PharmacyPurchasesPage: React.FC = () => {
 
   useEffect(() => {
     loadData();
-  }, []);
+  }, [selectedPharmacyId]);
 
   const filtered = purchases.filter(
     (p) =>
@@ -66,15 +72,15 @@ export const PharmacyPurchasesPage: React.FC = () => {
       setIsSubmitting(true);
       const newPO = await purchaseApi.createPurchase({
         supplierName,
-        organizationId: 'pharm_1',
-        branchId: 'br_1',
-        branchName: 'Apothecary Main Branch - Pune Station',
+        organizationId: selectedPharmacyId || activeBranch.organizationId,
+        branchId: activeBranch.id,
+        branchName: activeBranch.name,
         itemsCount: Number(itemsCount),
         itemsSummary,
         total: Number(total),
         items: [
           {
-            medicineId: 'med_1',
+            medicineId: medicines[0]?.id || 'med_1',
             batchNumber: `BAT-${Date.now().toString().slice(-4)}`,
             expiryDate: new Date(Date.now() + 180 * 86400000).toISOString().split('T')[0],
             quantity: Number(itemsCount),

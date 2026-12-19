@@ -17,16 +17,16 @@ export interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
   ({ className, label, options, error, helperText, id, ...props }, ref) => {
-    const selectId = id || (label ? label.toLowerCase().replace(/\s+/g, '-') : undefined);
+    const selectId = id || (label ? label.toLowerCase().replace(/[^a-z0-9]+/g, '-') : undefined);
     const errorId = selectId ? `${selectId}-error` : undefined;
     const helperId = selectId ? `${selectId}-helper` : undefined;
 
     return (
-      <div className="w-full space-y-1.5">
+      <div className="w-full space-y-1.5 text-left">
         {label && (
-          <label htmlFor={selectId} className="block text-xs font-semibold text-gray-700 tracking-wider">
+          <label htmlFor={selectId} className="block text-label-md text-ink">
             {label}
-            {props.required && <span className="text-red-500 ml-1" aria-hidden="true">*</span>}
+            {props.required && <span className="text-status-danger ml-1" aria-hidden="true">*</span>}
           </label>
         )}
         <select
@@ -36,10 +36,10 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           aria-describedby={error ? errorId : helperText ? helperId : undefined}
           className={twMerge(
             clsx(
-              'block w-full rounded-lg border text-sm py-2 px-3 transition-colors bg-white focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-sand-100 disabled:text-gray-400 disabled:border-sand-200 disabled:cursor-not-allowed',
+              'block w-full rounded-lg border text-body py-2 px-3 transition-colors duration-150 bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-offset-0 disabled:bg-surface-subtle disabled:text-ink-subtle disabled:border-line disabled:cursor-not-allowed',
               error
-                ? 'border-red-300 text-red-900 focus:border-red-500 focus:ring-red-200'
-                : 'border-sand-300 text-gray-900 hover:border-sand-400 focus:border-brand-500 focus:ring-brand-100',
+                ? 'border-status-danger focus:border-status-danger focus:ring-status-danger/20'
+                : 'border-line hover:border-line-strong focus:border-sidebar focus:ring-sidebar/15 dark:focus:border-accent dark:focus:ring-accent/20',
               className
             )
           )}
@@ -51,8 +51,8 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
             </option>
           ))}
         </select>
-        {error && <p id={errorId} role="alert" className="text-xs text-red-600 font-medium">{error}</p>}
-        {!error && helperText && <p id={helperId} className="text-xs text-gray-500">{helperText}</p>}
+        {error && <p id={errorId} role="alert" className="text-label text-status-danger">{error}</p>}
+        {!error && helperText && <p id={helperId} className="text-label text-ink-muted">{helperText}</p>}
       </div>
     );
   }

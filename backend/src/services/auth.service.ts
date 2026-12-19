@@ -1,5 +1,5 @@
 import { UserRole } from '@prisma/client';
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { env } from '../config/env.js';
 import { ApiError } from '../utils/apiError.js';
 import { hashPassword, verifyPassword } from '../utils/password.js';
@@ -36,66 +36,71 @@ export class AuthService {
           },
         });
 
-        if (user) {
-          if (user.status !== 'ACTIVE') {
-            throw ApiError.forbidden('Your account is currently inactive or suspended. Please contact support.');
-          }
-
-          // Role check if preferred role specified
-          if (role && user.role !== role) {
-            throw ApiError.unauthorized(`Account is registered under role '${user.role}', not '${role}'.`);
-          }
-
-          // Password validation — fail closed when password or passwordHash is missing
-          if (!password) {
-            throw ApiError.unauthorized('Password is required.');
-          }
-          if (!user.passwordHash) {
-            throw ApiError.unauthorized(
-              'This account uses Google Sign-In. Please sign in with Google or set a password.'
-            );
-          }
-          const isMatch = await verifyPassword(password, user.passwordHash);
-          if (!isMatch) {
-            throw ApiError.unauthorized('Invalid email or password.');
-          }
-
-          const membership = user.organizationMembers[0];
-
-          const token = signJwtToken({
-            userId: user.id,
-            email: user.email,
-            role: user.role,
-            organizationId: membership?.organizationId,
-            branchId: membership?.branchId || undefined,
-          });
-
-          return {
-            user: {
-              id: user.id,
-              name: user.name,
-              email: user.email,
-              phone: user.phone || '',
-              role: user.role,
-              status: user.status,
-              avatarUrl: user.avatarUrl,
-              pharmacyId: membership?.organizationId,
-              pharmacyName: membership?.organization?.name,
-              branchId: membership?.branchId,
-              branchName: membership?.branch?.name,
-              preferredLanguage: user.preferredLanguage || 'en',
-              createdAt: user.createdAt.toISOString(),
-            },
-            token,
-          };
+        if (!user) {
+          throw ApiError.unauthorized('Invalid email or password.');
         }
+
+        if (user.status !== 'ACTIVE') {
+          throw ApiError.forbidden('Your account is currently inactive or suspended. Please contact support.');
+        }
+
+        // Role check if preferred role specified
+        if (role && user.role !== role) {
+          throw ApiError.unauthorized(`Account is registered under role '${user.role}', not '${role}'.`);
+        }
+
+        // Password validation — fail closed when password or passwordHash is missing
+        if (!password) {
+          throw ApiError.unauthorized('Password is required.');
+        }
+        if (!user.passwordHash) {
+          throw ApiError.unauthorized(
+            'This account uses Google Sign-In. Please sign in with Google or set a password.'
+          );
+        }
+        const isMatch = await verifyPassword(password, user.passwordHash);
+        if (!isMatch) {
+          throw ApiError.unauthorized('Invalid email or password.');
+        }
+
+        const membership = user.organizationMembers[0];
+
+        const token = signJwtToken({
+          userId: user.id,
+          email: user.email,
+          role: user.role,
+          organizationId: membership?.organizationId,
+          branchId: membership?.branchId || undefined,
+        });
+
+        return {
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            phone: user.phone || '',
+            role: user.role,
+            status: user.status,
+            avatarUrl: user.avatarUrl,
+            pharmacyId: membership?.organizationId,
+            pharmacyName: membership?.organization?.name,
+            branchId: membership?.branchId,
+            branchName: membership?.branch?.name,
+            preferredLanguage: user.preferredLanguage || 'en',
+            createdAt: user.createdAt.toISOString(),
+          },
+          token,
+        };
       } catch (err: any) {
         if (err instanceof ApiError) throw err;
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 
-    if (env.NODE_ENV === 'production') {
-      throw ApiError.unauthorized('Invalid email or password.');
+    if (!isTestInMemoryMode()) {
+      throw ApiError.serviceUnavailable('Authentication service unavailable: database unreachable.');
     }
 
     // In-memory fallback (non-production only)
@@ -206,10 +211,13 @@ export class AuthService {
         };
       } catch (err: any) {
         if (err instanceof ApiError) throw err;
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 
-    if (env.NODE_ENV === 'production') {
+    if (!isTestInMemoryMode()) {
       throw ApiError.serviceUnavailable('Registration service unavailable: database unreachable.');
     }
 
@@ -268,28 +276,37 @@ export class AuthService {
           },
         });
 
-        if (user) {
-          const membership = user.organizationMembers[0];
-
-          return {
-            id: user.id,
-            name: user.name,
-            email: user.email,
-            phone: user.phone || '',
-            role: user.role,
-            status: user.status,
-            avatarUrl: user.avatarUrl,
-            pharmacyId: membership?.organizationId,
-            pharmacyName: membership?.organization?.name,
-            branchId: membership?.branchId,
-            branchName: membership?.branch?.name,
-            preferredLanguage: user.preferredLanguage || 'en',
-            createdAt: user.createdAt.toISOString(),
-          };
+        if (!user) {
+          throw ApiError.notFound('User not found.');
         }
-      } catch (_err) {
-        // Fallback
+
+        const membership = user.organizationMembers[0];
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          phone: user.phone || '',
+          role: user.role,
+          status: user.status,
+          avatarUrl: user.avatarUrl,
+          pharmacyId: membership?.organizationId,
+          pharmacyName: membership?.organization?.name,
+          branchId: membership?.branchId,
+          branchName: membership?.branch?.name,
+          preferredLanguage: user.preferredLanguage || 'en',
+          createdAt: user.createdAt.toISOString(),
+        };
+      } catch (err: any) {
+        if (err instanceof ApiError) throw err;
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
+    }
+
+    if (!isTestInMemoryMode()) {
+      throw ApiError.serviceUnavailable('User session service unavailable: database unreachable.');
     }
 
     const mock = mockUsers.find((u) => u.id === userId);

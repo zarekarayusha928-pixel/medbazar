@@ -90,7 +90,7 @@ export const userApi = {
 
   async updateUserRole(id: string, role: UserRole): Promise<User> {
     if (!isMockMode()) {
-      return apiClient.patch<User>(`/users/${id}/role`, { role });
+      return apiClient.put<User>(`/users/${id}/role`, { role });
     }
 
     await mockDelay(150);
@@ -105,7 +105,7 @@ export const userApi = {
 
   async updateUserStatus(id: string, status: 'ACTIVE' | 'INACTIVE'): Promise<User> {
     if (!isMockMode()) {
-      return apiClient.patch<User>(`/users/${id}/status`, { status });
+      return apiClient.put<User>(`/users/${id}/status`, { status });
     }
 
     await mockDelay(150);

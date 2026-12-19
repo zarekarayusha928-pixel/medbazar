@@ -76,6 +76,38 @@ export const inventoryApi = {
     return mockInventoryList.find((inv) => inv.id === id);
   },
 
+  async createInventory(data: {
+    medicineId: string;
+    organizationId: string;
+    branchId: string;
+    sellingPrice: number;
+    mrp: number;
+    reorderLevel?: number;
+    initialQuantity?: number;
+  }): Promise<Inventory> {
+    if (!isMockMode()) {
+      return apiClient.post<Inventory>('/inventory', data);
+    }
+
+    await mockDelay(150);
+    const created: Inventory = {
+      id: `inv_${Date.now()}`,
+      organizationId: data.organizationId,
+      branchId: data.branchId,
+      branchName: 'Selected Branch',
+      medicineId: data.medicineId,
+      quantity: data.initialQuantity ?? 0,
+      reorderLevel: data.reorderLevel ?? 10,
+      sellingPrice: data.sellingPrice,
+      mrp: data.mrp,
+      status: (data.initialQuantity ?? 0) === 0 ? 'OUT_OF_STOCK' : 'IN_STOCK',
+      batches: [],
+      updatedAt: new Date().toISOString(),
+    };
+    mockInventoryList.unshift(created);
+    return created;
+  },
+
   async adjustStock(inventoryId: string, newQuantity: number, reason: string): Promise<Inventory> {
     if (!isMockMode()) {
       return apiClient.post<Inventory>(`/inventory/${inventoryId}/adjust`, { newQuantity, reason });

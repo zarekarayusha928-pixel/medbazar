@@ -1,5 +1,5 @@
 import { OrganizationStatus } from '@prisma/client';
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 
 let mockOrganizations: any[] = [
@@ -245,19 +245,19 @@ export class OrganizationService {
           take: 20,
         });
 
-        if (activities.length > 0) {
-          return activities.map((act) => ({
-            id: act.id,
-            pharmacyId: act.organizationId,
-            type: act.type,
-            title: act.title,
-            description: act.description,
-            actor: act.actor,
-            timestamp: act.createdAt.toISOString(),
-          }));
+        return activities.map((act) => ({
+          id: act.id,
+          pharmacyId: act.organizationId,
+          type: act.type,
+          title: act.title,
+          description: act.description,
+          actor: act.actor,
+          timestamp: act.createdAt.toISOString(),
+        }));
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
         }
-      } catch (_err) {
-        // Fallback
       }
     }
 

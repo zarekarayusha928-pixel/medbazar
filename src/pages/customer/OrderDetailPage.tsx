@@ -16,37 +16,46 @@ import {
 } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/components/ui/Toast';
 import { useCart } from '@/context/CartContext';
-import { MOCK_ORDERS, MOCK_MEDICINES } from '@/services/api/mockData';
 import { orderApi } from '@/services/api/orderApi';
-import { Order } from '@/types';
+import { Order, Medicine } from '@/types';
 
 export const OrderDetailPage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const { id } = useParams<{ id: string }>();
-  const { addToCart } = useCart();
+  const { addToCart, selectedBranch } = useCart();
   const { showToast } = useToast();
 
-  const [order, setOrder] = useState<Order>(() => {
-    return MOCK_ORDERS.find((o) => o.id === id) || MOCK_ORDERS[0];
-  });
-  const [loading, setLoading] = useState(false);
+  const [order, setOrder] = useState<Order | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
+  const loadOrder = () => {
     if (!id) return;
     setLoading(true);
+    setError(null);
     orderApi
       .getOrderById(id)
       .then((data) => {
-        if (data) setOrder(data);
+        if (!data) {
+          setError('Order record not found.');
+        } else {
+          setOrder(data);
+        }
       })
-      .catch((_err) => {
-        // Fallback to initial state
+      .catch((err: any) => {
+        setError(err?.message || 'Unable to load order details.');
       })
       .finally(() => {
         setLoading(false);
       });
+  };
+
+  useEffect(() => {
+    loadOrder();
   }, [id]);
 
   // Exact 6 timeline stages required
@@ -80,8 +89,25 @@ export const OrderDetailPage: React.FC = () => {
     }
   };
 
-  const currentStageIndex = getStageIndex(order.status);
   const [reordering, setReordering] = useState(false);
+
+  if (loading) {
+    return (
+      <div className="py-16">
+        <LoadingState message="Loading order fulfillment telemetry..." />
+      </div>
+    );
+  }
+
+  if (error || !order) {
+    return (
+      <div className="py-12 max-w-xl mx-auto">
+        <ErrorState message={error || 'Order not found.'} onRetry={loadOrder} />
+      </div>
+    );
+  }
+
+  const currentStageIndex = getStageIndex(order.status);
 
   const handleReorder = async () => {
     try {
@@ -93,14 +119,11 @@ export const OrderDetailPage: React.FC = () => {
         'success'
       );
     } catch (err: any) {
-      // Fallback: add items to cart for manual checkout
-      (order.items || []).forEach((i: any) => {
-        const med = MOCK_MEDICINES.find((m) => m.id === i.medicineId);
-        if (med) {
-          addToCart(med, i.quantity, undefined, Number(i.unitPrice));
-        }
-      });
-      showToast(t('customer:orders.reorderSuccess', 'Items Added to Cart'), err?.message || 'Items from this order have been added to your cart.', 'info');
+      showToast(
+        'Reorder Failed',
+        err?.message || 'Unable to place reorder from server.',
+        'error'
+      );
     } finally {
       setReordering(false);
     }

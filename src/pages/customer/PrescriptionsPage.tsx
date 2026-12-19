@@ -5,14 +5,17 @@ import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
+import { useCart } from '@/context/CartContext';
 import { prescriptionApi } from '@/services/api/prescriptionApi';
 import { Prescription } from '@/types';
 
 export const PrescriptionsPage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common', 'pharmacy']);
   const { showToast } = useToast();
+  const { selectedBranch } = useCart();
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [isUploading, setIsUploading] = useState(false);
   const [doctorName, setDoctorName] = useState('');
   const [patientNotes, setPatientNotes] = useState('');
@@ -20,11 +23,12 @@ export const PrescriptionsPage: React.FC = () => {
 
   useEffect(() => {
     setLoading(true);
+    setError(null);
     prescriptionApi
       .getPrescriptions()
       .then((data) => setPrescriptions(data))
-      .catch((_err) => {
-        // Fallback
+      .catch((err: any) => {
+        setError(err?.message || 'Unable to load prescriptions.');
       })
       .finally(() => setLoading(false));
   }, []);
@@ -38,8 +42,8 @@ export const PrescriptionsPage: React.FC = () => {
 
     try {
       const newRx = await prescriptionApi.uploadPrescription({
-        organizationId: 'pharm_1',
-        doctorName: doctorName.trim() || 'Dr. Deshpande (MBBS, MD)',
+        organizationId: selectedBranch.organizationId || 'pharm_1',
+        doctorName: doctorName.trim() || 'Consulting Physician',
         fileName: selectedFile ? selectedFile.name : 'Prescription_Scan.pdf',
         fileType: (selectedFile?.type.includes('image') ? 'IMAGE' : 'PDF') as 'IMAGE' | 'PDF',
         notes: patientNotes,
@@ -83,6 +87,14 @@ export const PrescriptionsPage: React.FC = () => {
           <span>{isUploading ? t('common:actions.cancel', 'Close Upload Form') : t('customer:prescriptions.uploadNew', 'Upload New Prescription')}</span>
         </button>
       </div>
+
+      {/* Error Banner */}
+      {error && (
+        <div role="alert" className="p-3 rounded-lg border border-red-200 bg-red-50 text-xs text-red-700 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
       {/* Upload Box Modal / Inline Panel */}
       {isUploading && (

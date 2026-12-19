@@ -1,6 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { User, UserRole } from '@/types';
 import { authApi } from '@/services/api/authApi';
+import { getAuthToken, clearAuthToken, isMockMode } from '@/services/api/client';
 import { switchLanguage } from '@/i18n';
 
 export const DEMO_USERS: Record<UserRole, User> = {
@@ -73,9 +74,10 @@ interface AuthContextType {
   user: User;
   role: UserRole;
   isAuthenticated: boolean;
-  login: (email: string, password?: string, role?: UserRole) => Promise<boolean>;
-  loginWithGoogle: (credential: string) => Promise<boolean>;
-  register: (name: string, email: string, phone: string, password?: string, role?: UserRole) => Promise<boolean>;
+  isHydrating: boolean;
+  login: (email: string, password?: string, role?: UserRole) => Promise<User>;
+  loginWithGoogle: (credential: string) => Promise<User>;
+  register: (name: string, email: string, phone: string, password?: string, role?: UserRole) => Promise<User>;
   logout: () => void;
   switchRole: (role: UserRole) => void;
   demoLogin: (role: UserRole) => void;
@@ -83,97 +85,196 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
+const USER_STORAGE_KEY = 'medbazar_user';
+
+const readStoredUser = (fallbackRole: UserRole): User => {
+  if (!isMockMode()) {
+    const raw = localStorage.getItem(USER_STORAGE_KEY);
+    if (raw) {
+      try {
+        return JSON.parse(raw) as User;
+      } catch {
+        localStorage.removeItem(USER_STORAGE_KEY);
+      }
+    }
+    const token = getAuthToken();
+    if (!token) {
+      return {
+        id: 'guest',
+        name: 'Guest User',
+        email: '',
+        phone: '',
+        role: 'CUSTOMER',
+        status: 'ACTIVE',
+        createdAt: new Date().toISOString(),
+      };
+    }
+  }
+  return DEMO_USERS[fallbackRole] || DEMO_USERS.CUSTOMER;
+};
+
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [role, setRole] = useState<UserRole>(() => {
+    if (!isMockMode()) {
+      const raw = localStorage.getItem(USER_STORAGE_KEY);
+      if (raw) {
+        try {
+          const parsed = JSON.parse(raw) as User;
+          if (parsed?.role) return parsed.role;
+        } catch {
+          // ignore invalid JSON
+        }
+      }
+    }
     const saved = localStorage.getItem('medbazar_role');
     return (saved as UserRole) || 'CUSTOMER';
   });
 
-  const [user, setUser] = useState<User>(() => {
-    return DEMO_USERS[role] || DEMO_USERS.CUSTOMER;
-  });
+  const [user, setUser] = useState<User>(() => readStoredUser(role));
 
   const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    return localStorage.getItem('medbazar_auth') === 'true';
+    if (isMockMode()) {
+      return localStorage.getItem('medbazar_auth') === 'true';
+    }
+    return Boolean(getAuthToken()) && localStorage.getItem('medbazar_auth') === 'true';
   });
 
+  const [isHydrating, setIsHydrating] = useState<boolean>(() => !isMockMode() && Boolean(getAuthToken()));
+
   useEffect(() => {
-    setUser(DEMO_USERS[role] || DEMO_USERS.CUSTOMER);
     localStorage.setItem('medbazar_role', role);
   }, [role]);
+
+  const applyAuthenticatedUser = useCallback((authenticatedUser: User) => {
+    setUser(authenticatedUser);
+    setRole(authenticatedUser.role);
+    setIsAuthenticated(true);
+    localStorage.setItem('medbazar_auth', 'true');
+    localStorage.setItem('medbazar_role', authenticatedUser.role);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(authenticatedUser));
+    if (authenticatedUser.preferredLanguage) {
+      switchLanguage(authenticatedUser.preferredLanguage as any).catch(() => {});
+    }
+  }, []);
+
+  const clearAuthenticatedSession = useCallback(() => {
+    clearAuthToken();
+    setIsAuthenticated(false);
+    localStorage.removeItem('medbazar_auth');
+    localStorage.removeItem(USER_STORAGE_KEY);
+    if (isMockMode()) {
+      setUser(DEMO_USERS[role] || DEMO_USERS.CUSTOMER);
+    } else {
+      setRole('CUSTOMER');
+      setUser({
+        id: 'guest',
+        name: 'Guest User',
+        email: '',
+        phone: '',
+        role: 'CUSTOMER',
+        status: 'ACTIVE',
+        createdAt: new Date().toISOString(),
+      });
+    }
+  }, [role]);
+
+  // Hydrate real API session from /auth/me on mount or when mode changes
+  useEffect(() => {
+    let active = true;
+
+    const syncSession = async () => {
+      if (isMockMode()) {
+        setIsHydrating(false);
+        const savedRole = (localStorage.getItem('medbazar_role') as UserRole) || 'CUSTOMER';
+        setRole(savedRole);
+        setUser(DEMO_USERS[savedRole] || DEMO_USERS.CUSTOMER);
+        setIsAuthenticated(localStorage.getItem('medbazar_auth') === 'true');
+        return;
+      }
+
+      const token = getAuthToken();
+      if (!token) {
+        setIsHydrating(false);
+        clearAuthenticatedSession();
+        return;
+      }
+
+      setIsHydrating(true);
+      try {
+        const currentUser = await authApi.getCurrentUser();
+        if (active && currentUser?.id) {
+          applyAuthenticatedUser(currentUser);
+        }
+      } catch (err: any) {
+        if (active && err?.statusCode === 401) {
+          clearAuthenticatedSession();
+        }
+      } finally {
+        if (active) setIsHydrating(false);
+      }
+    };
+
+    syncSession();
+
+    const handleModeChanged = () => {
+      syncSession();
+    };
+    window.addEventListener('medbazar:mock-mode-changed', handleModeChanged);
+    return () => {
+      active = false;
+      window.removeEventListener('medbazar:mock-mode-changed', handleModeChanged);
+    };
+  }, [applyAuthenticatedUser, clearAuthenticatedSession]);
 
   // Global centralized listener for 401 Unauthorized responses dispatched by HttpClient
   useEffect(() => {
     const handleUnauthorized = () => {
-      setIsAuthenticated(false);
-      localStorage.removeItem('medbazar_auth');
+      clearAuthenticatedSession();
     };
     window.addEventListener('medbazar:unauthorized', handleUnauthorized);
     return () => window.removeEventListener('medbazar:unauthorized', handleUnauthorized);
-  }, []);
+  }, [clearAuthenticatedSession]);
 
-  const login = async (email: string, password?: string, preferredRole?: UserRole): Promise<boolean> => {
-    try {
-      const targetRole = preferredRole || role;
-      const res = await authApi.login({ email, password, role: targetRole });
-      setRole(res.user.role);
-      setUser(res.user);
-      setIsAuthenticated(true);
-      localStorage.setItem('medbazar_auth', 'true');
-      if (res.user.preferredLanguage) {
-        switchLanguage(res.user.preferredLanguage as any).catch(() => {});
-      }
-      return true;
-    } catch {
-      return false;
-    }
+  const login = async (email: string, password?: string, preferredRole?: UserRole): Promise<User> => {
+    const res = await authApi.login({ email, password, role: preferredRole });
+    applyAuthenticatedUser(res.user);
+    return res.user;
   };
 
-  const loginWithGoogle = async (credential: string): Promise<boolean> => {
-    try {
-      const res = await authApi.googleLogin(credential);
-      setRole(res.user.role);
-      setUser(res.user);
-      setIsAuthenticated(true);
-      localStorage.setItem('medbazar_auth', 'true');
-      if (res.user.preferredLanguage) {
-        switchLanguage(res.user.preferredLanguage as any).catch(() => {});
-      }
-      return true;
-    } catch {
-      return false;
-    }
+  const loginWithGoogle = async (credential: string): Promise<User> => {
+    const res = await authApi.googleLogin(credential);
+    applyAuthenticatedUser(res.user);
+    return res.user;
   };
 
-  const register = async (name: string, email: string, phone: string, password?: string, preferredRole?: UserRole): Promise<boolean> => {
-    try {
-      const targetRole = preferredRole || 'CUSTOMER';
-      const res = await authApi.register({ name, email, phone, password, role: targetRole });
-      setRole(res.user.role);
-      setUser(res.user);
-      setIsAuthenticated(true);
-      localStorage.setItem('medbazar_auth', 'true');
-      if (res.user.preferredLanguage) {
-        switchLanguage(res.user.preferredLanguage as any).catch(() => {});
-      }
-      return true;
-    } catch {
-      return false;
-    }
+  const register = async (
+    name: string,
+    email: string,
+    phone: string,
+    password?: string,
+    preferredRole?: UserRole
+  ): Promise<User> => {
+    const targetRole = preferredRole || 'CUSTOMER';
+    const res = await authApi.register({ name, email, phone, password, role: targetRole });
+    applyAuthenticatedUser(res.user);
+    return res.user;
   };
 
   const logout = () => {
     authApi.logout().catch(() => {});
-    setIsAuthenticated(false);
-    localStorage.removeItem('medbazar_auth');
+    clearAuthenticatedSession();
   };
 
   const switchRole = (newRole: UserRole) => {
+    if (!isMockMode()) {
+      return;
+    }
     setRole(newRole);
     setUser(DEMO_USERS[newRole]);
     setIsAuthenticated(true);
     localStorage.setItem('medbazar_auth', 'true');
     localStorage.setItem('medbazar_role', newRole);
+    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(DEMO_USERS[newRole]));
   };
 
   const demoLogin = (targetRole: UserRole) => {
@@ -186,6 +287,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         user,
         role,
         isAuthenticated,
+        isHydrating,
         login,
         loginWithGoogle,
         register,

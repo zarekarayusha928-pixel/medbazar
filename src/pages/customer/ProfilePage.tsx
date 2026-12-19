@@ -25,25 +25,54 @@ import { Badge } from '@/components/ui/Badge';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useToast } from '@/components/ui/Toast';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
-import { CustomerAddress } from '@/types';
-import { MOCK_CUSTOMERS, MOCK_PRESCRIPTIONS, MOCK_ORDERS } from '@/services/api/mockData';
+import { CustomerAddress, Order, Prescription } from '@/types';
 import { authApi } from '@/services/api/authApi';
+import { orderApi } from '@/services/api/orderApi';
+import { prescriptionApi } from '@/services/api/prescriptionApi';
 import { notificationApi } from '@/services/api/notificationApi';
 
 export const ProfilePage: React.FC = () => {
   const { t } = useTranslation(['customer', 'common', 'auth']);
   const navigate = useNavigate();
-  const { user, logout } = useAuth();
+  const { user, isAuthenticated, logout } = useAuth();
   const { showToast } = useToast();
   const [activeTab, setActiveTab] = useState<'PROFILE' | 'ADDRESSES' | 'PRESCRIPTIONS' | 'ORDERS' | 'SETTINGS'>('PROFILE');
 
   // Customer state
-  const customer = MOCK_CUSTOMERS[0];
-  const [name, setName] = useState(user?.name || customer.name);
-  const [email, setEmail] = useState(user?.email || customer.email);
-  const [phone, setPhone] = useState(user?.phone || customer.phone);
-  const [addresses, setAddresses] = useState<CustomerAddress[]>(customer.addresses);
-  const [prescriptions, setPrescriptions] = useState(MOCK_PRESCRIPTIONS);
+  const [name, setName] = useState(user?.name || '');
+  const [email, setEmail] = useState(user?.email || '');
+  const [phone, setPhone] = useState(user?.phone || '');
+  const [addresses, setAddresses] = useState<CustomerAddress[]>(() => {
+    try {
+      const raw = localStorage.getItem(`medbazar_addresses_${user?.id || 'guest'}`);
+      if (raw) return JSON.parse(raw) as CustomerAddress[];
+    } catch {
+      // ignore
+    }
+    return [];
+  });
+  const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
+  const [orders, setOrders] = useState<Order[]>([]);
+
+  React.useEffect(() => {
+    setName(user?.name || '');
+    setEmail(user?.email || '');
+    setPhone(user?.phone || '');
+  }, [user?.name, user?.email, user?.phone]);
+
+  React.useEffect(() => {
+    if (!isAuthenticated) return;
+    prescriptionApi.getPrescriptions({ customerId: user?.id }).then(setPrescriptions).catch(() => {});
+    orderApi.getOrders({ customerId: user?.id }).then(setOrders).catch(() => {});
+  }, [isAuthenticated, user?.id]);
+
+  React.useEffect(() => {
+    try {
+      localStorage.setItem(`medbazar_addresses_${user?.id || 'guest'}`, JSON.stringify(addresses));
+    } catch {
+      // ignore
+    }
+  }, [addresses, user?.id]);
 
   // Address modal state
   const [showAddAddress, setShowAddAddress] = useState(false);
@@ -263,7 +292,7 @@ export const ProfilePage: React.FC = () => {
               <span>Orders</span>
             </div>
             <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'ORDERS' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-gray-700'}`}>
-              {MOCK_ORDERS.length}
+              {orders.length}
             </span>
           </button>
 
@@ -290,11 +319,11 @@ export const ProfilePage: React.FC = () => {
             <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="border-b border-sand-200 pb-4 flex items-center gap-4">
                 <div className="w-16 h-16 rounded-lg bg-sand-100 border border-sand-300 text-pine-800 flex items-center justify-center font-bold text-xl font-mono">
-                  RS
+                  {(name || user?.name || 'C').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-gray-900">{customer.name}</h3>
-                  <p className="text-xs text-gray-500 font-mono">Registered Customer • ID #{customer.id}</p>
+                  <h3 className="font-bold text-lg text-gray-900">{name || user?.name || 'Customer'}</h3>
+                  <p className="text-xs text-gray-500 font-mono">Registered Customer • ID #{user?.id || 'guest'}</p>
                 </div>
               </div>
 
@@ -547,35 +576,41 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div className="space-y-3">
-                {MOCK_ORDERS.map((ord) => (
-                  <div
-                    key={ord.id}
-                    className="p-4 rounded-lg border border-sand-300 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-gray-900">#{ord.orderNumber}</span>
-                        <Badge variant={ord.status === 'DELIVERED' ? 'success' : 'warning'} size="sm">
-                          {ord.status.replace('_', ' ')}
-                        </Badge>
-                      </div>
-                      <p className="text-gray-600 font-sans">{ord.branchName} • {new Date(ord.createdAt).toLocaleDateString()}</p>
-                      <p className="text-gray-500 text-[11px]">
-                        {ord.items.map(i => `${i.quantity}x ${i.medicineName}`).join(', ')}
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0">
-                      <span className="font-bold text-sm text-gray-900 font-sans">₹{ord.total.toFixed(2)}</span>
-                      <Link
-                        to={`/customer/orders/${ord.id}`}
-                        className="bg-sand-100 hover:bg-sand-200 text-pine-800 font-semibold px-3 py-1.5 rounded-lg border border-sand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
-                      >
-                        Details
-                      </Link>
-                    </div>
+                {orders.length === 0 ? (
+                  <div className="p-6 text-center text-xs text-gray-500 border border-sand-200 rounded-lg">
+                    No order history found for your account yet.
                   </div>
-                ))}
+                ) : (
+                  orders.map((ord) => (
+                    <div
+                      key={ord.id}
+                      className="p-4 rounded-lg border border-sand-300 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono font-bold text-gray-900">#{ord.orderNumber}</span>
+                          <Badge variant={ord.status === 'DELIVERED' ? 'success' : 'warning'} size="sm">
+                            {ord.status.replace('_', ' ')}
+                          </Badge>
+                        </div>
+                        <p className="text-gray-600 font-sans">{ord.branchName} • {new Date(ord.createdAt).toLocaleDateString()}</p>
+                        <p className="text-gray-500 text-[11px]">
+                          {(ord.items || []).map(i => `${i.quantity}x ${i.medicineName}`).join(', ')}
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0">
+                        <span className="font-bold text-sm text-gray-900 font-sans">₹{Number(ord.total || 0).toFixed(2)}</span>
+                        <Link
+                          to={`/customer/orders/${ord.id}`}
+                          className="bg-sand-100 hover:bg-sand-200 text-pine-800 font-semibold px-3 py-1.5 rounded-lg border border-sand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                        >
+                          Details
+                        </Link>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
             </div>
           )}
@@ -647,7 +682,7 @@ export const ProfilePage: React.FC = () => {
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
                     <span className="font-bold text-gray-900 block">Email Tax Invoices</span>
-                    <span className="text-gray-500">Send itemized PDF receipts directly to {customer.email}.</span>
+                    <span className="text-gray-500">Send itemized PDF receipts directly to {email || user?.email || 'your email'}.</span>
                   </div>
                   <input
                     type="checkbox"

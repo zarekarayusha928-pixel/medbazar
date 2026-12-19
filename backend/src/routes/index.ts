@@ -23,7 +23,8 @@ import { authenticate } from '../middleware/auth.js';
 import { authorizeRoles } from '../middleware/authorize.js';
 import { validateRequest } from '../middleware/validate.js';
 import { createUserSchema } from '../validators/user.validator.js';
-import { prisma } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
+import { ApiError } from '../utils/apiError.js';
 import { sendSuccess } from '../utils/apiResponse.js';
 
 const router = Router();
@@ -52,6 +53,23 @@ router.get('/health', async (_req: Request, res: Response) => {
     database: dbStatus,
     timestamp: new Date().toISOString(),
   });
+});
+
+// Enforce real database availability outside test runs (never silently fall back to mock data)
+router.use(async (_req, _res, next) => {
+  if (isTestInMemoryMode()) {
+    return next();
+  }
+  const reachable = await isDbReachable();
+  if (!reachable) {
+    return next(
+      ApiError.serviceUnavailable(
+        'PostgreSQL database is currently unreachable. Real API Mode cannot process requests or serve mock fallback data.',
+        'DATABASE_UNAVAILABLE'
+      )
+    );
+  }
+  return next();
 });
 
 // Mount modules

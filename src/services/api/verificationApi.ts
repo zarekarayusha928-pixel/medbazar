@@ -598,18 +598,9 @@ export const verificationApi = {
 
   async downloadDocumentBlob(applicationId: string, docId: string): Promise<string> {
     if (!isMockMode()) {
-      const token = localStorage.getItem('medbazar_auth_token');
-      const base = (import.meta.env.VITE_API_URL || '/api/v1').replace(/\/+$/, '');
-      const res = await fetch(
-        `${base}/verification/applications/${applicationId}/documents/${docId}/download`,
-        {
-          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
-        }
+      const blob = await apiClient.getBlob(
+        `/verification/applications/${applicationId}/documents/${docId}/download`
       );
-      if (!res.ok) {
-        throw new Error('Unauthorized or failed to download secure document.');
-      }
-      const blob = await res.blob();
       return URL.createObjectURL(blob);
     }
 

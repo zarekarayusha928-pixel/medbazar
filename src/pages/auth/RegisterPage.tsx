@@ -6,6 +6,7 @@ import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { MockModeToggle } from '@/components/ui/MockModeToggle';
 
 export const RegisterPage: React.FC = () => {
   const { t } = useTranslation(['auth', 'common']);
@@ -90,11 +91,7 @@ export const RegisterPage: React.FC = () => {
     setErrors({});
 
     try {
-      const ok = await register(name.trim(), email.trim(), phone.trim(), password, 'CUSTOMER');
-      if (!ok) {
-        setErrors({ general: 'Registration failed. The email address may already be in use.' });
-        return;
-      }
+      await register(name.trim(), email.trim(), phone.trim(), password, 'CUSTOMER');
 
       setIsSuccess(true);
       showToast('Registration Complete', 'Your customer account was created successfully!', 'success');
@@ -102,8 +99,10 @@ export const RegisterPage: React.FC = () => {
       setTimeout(() => {
         navigate('/customer');
       }, 700);
-    } catch {
-      setErrors({ general: 'Registration failed. Please check the information provided and try again.' });
+    } catch (err: any) {
+      setErrors({
+        general: err?.message || 'Registration failed. Please check the information provided and try again.',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -116,6 +115,9 @@ export const RegisterPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+      <div className="absolute top-4 left-4">
+        <MockModeToggle showApiUrl />
+      </div>
       <div className="absolute top-4 right-4">
         <LanguageSelector />
       </div>

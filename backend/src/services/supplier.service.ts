@@ -1,4 +1,4 @@
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 
 let mockSuppliers: any[] = [
@@ -40,9 +40,11 @@ export class SupplierService {
           where,
           orderBy: { name: 'asc' },
         });
-        if (suppliers.length > 0) return suppliers;
-      } catch (_err) {
-        // Fallback
+        return suppliers;
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 

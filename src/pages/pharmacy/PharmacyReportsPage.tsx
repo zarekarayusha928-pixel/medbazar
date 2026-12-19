@@ -28,6 +28,7 @@ import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { pharmacyApi } from '@/services/api/pharmacyApi';
 import {
   PharmacyAnalyticsReport,
@@ -41,6 +42,7 @@ export const PharmacyReportsPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
   const { user } = useAuth();
+  const { selectedPharmacyId } = usePharmacyScope();
 
   const [period, setPeriod] = useState<ReportPeriodFilter>('30d');
   const [branchId, setBranchId] = useState<string>('ALL');
@@ -55,7 +57,7 @@ export const PharmacyReportsPage: React.FC = () => {
   const [isExporting, setIsExporting] = useState<'csv' | 'pdf' | null>(null);
   const [report, setReport] = useState<PharmacyAnalyticsReport | null>(null);
 
-  const orgId = user?.pharmacyId || 'pharm_1';
+  const orgId = user?.pharmacyId || selectedPharmacyId || 'pharm_1';
   const canPickBranch =
     !user || user.role === 'PLATFORM_ADMIN' || user.role === 'PHARMACY_OWNER';
 
@@ -690,14 +692,14 @@ const RevenueTrendChart: React.FC<{
             y1={height - padBottom}
             x2={width - padX}
             y2={height - padBottom}
-            stroke="#DDD5C2"
+            stroke="var(--mb-border)"
             strokeWidth="1"
           />
-          <path d={areaPath} fill="#1B4332" fillOpacity="0.06" />
+          <path d={areaPath} fill="var(--mb-chart-sales-fill)" />
           <path
             d={totalPath}
             fill="none"
-            stroke="#1B4332"
+            stroke="var(--mb-chart-sales)"
             strokeWidth="2.3"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -707,10 +709,10 @@ const RevenueTrendChart: React.FC<{
               key={pt.date}
               cx={xFor(i)}
               cy={yFor(pt.totalSales)}
-              r="2.8"
-              fill="#FFFFFF"
-              stroke="#1B4332"
-              strokeWidth="1.5"
+              r="3"
+              fill="var(--mb-surface)"
+              stroke="var(--mb-chart-sales)"
+              strokeWidth="1.7"
             >
               <title>{`${pt.date}: ₹${pt.totalSales} (${pt.orderCount} orders)`}</title>
             </circle>

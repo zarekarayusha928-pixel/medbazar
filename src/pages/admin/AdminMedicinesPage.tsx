@@ -21,14 +21,15 @@ import { Pagination } from '@/components/ui/Pagination';
 import { useToast } from '@/components/ui/Toast';
 import { useTranslation } from 'react-i18next';
 import { adminService } from '@/services/api/adminService';
-import { MOCK_CATEGORIES } from '@/services/api/mockData';
-import { Medicine } from '@/types';
+import { medicineApi } from '@/services/api/medicineApi';
+import { Medicine, Category } from '@/types';
 
 export const AdminMedicinesPage: React.FC = () => {
   const { t } = useTranslation(['admin', 'common', 'customer']);
   const { showToast } = useToast();
 
   const [medicines, setMedicines] = useState<Medicine[]>([]);
+  const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
@@ -42,12 +43,14 @@ export const AdminMedicinesPage: React.FC = () => {
   const [newMed, setNewMed] = useState({
     name: '',
     genericName: '',
+    composition: '',
     brand: '',
     manufacturer: '',
     dosageForm: 'TABLET' as const,
     strength: '500mg',
     categoryId: 'cat_pain',
     categoryName: 'Pain Relief',
+    barcode: '',
     prescriptionRequired: false,
     status: 'ACTIVE' as const,
   });
@@ -59,10 +62,21 @@ export const AdminMedicinesPage: React.FC = () => {
   const fetchMedicines = async () => {
     try {
       setLoading(true);
-      const data = await adminService.getGlobalMedicines();
+      const [data, cats] = await Promise.all([
+        adminService.getGlobalMedicines(),
+        medicineApi.getCategories().catch(() => []),
+      ]);
       setMedicines(data);
-    } catch {
-      showToast('Error', 'Failed to retrieve medicine catalogue', 'error');
+      setCategories(cats);
+      if (cats.length > 0 && !cats.some((c) => c.id === newMed.categoryId)) {
+        setNewMed((prev) => ({
+          ...prev,
+          categoryId: cats[0].id,
+          categoryName: cats[0].name,
+        }));
+      }
+    } catch (err: any) {
+      showToast('Error', err?.message || 'Failed to retrieve medicine catalogue', 'error');
     } finally {
       setLoading(false);
     }
@@ -120,35 +134,46 @@ export const AdminMedicinesPage: React.FC = () => {
 
   const handleCreateMedicine = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newMed.name || !newMed.genericName) {
-      showToast('Validation Error', 'Please enter medicine name and generic composition', 'warning');
+    if (!newMed.name.trim() || !newMed.genericName.trim()) {
+      showToast('Validation Error', 'Please enter medicine name and generic name', 'warning');
       return;
     }
 
-    const cat = MOCK_CATEGORIES.find((c) => c.id === newMed.categoryId);
+    const cat = categories.find((c) => c.id === newMed.categoryId);
+    const composition = newMed.composition.trim() || `${newMed.genericName.trim()} (${newMed.strength || 'Standard'})`;
+    const brand = newMed.brand.trim() || 'Generic Pharma';
+    const manufacturer = newMed.manufacturer.trim() || brand;
 
     try {
       await adminService.createGlobalMedicine({
         ...newMed,
-        categoryName: cat?.name || 'General Healthcare',
+        name: newMed.name.trim(),
+        genericName: newMed.genericName.trim(),
+        composition,
+        brand,
+        manufacturer,
+        barcode: newMed.barcode.trim() || undefined,
+        categoryName: cat?.name || newMed.categoryName || 'General Healthcare',
       });
       showToast('Catalogue Updated', `${newMed.name} added to global master repository.`, 'success');
       setAddModalOpen(false);
       setNewMed({
         name: '',
         genericName: '',
+        composition: '',
         brand: '',
         manufacturer: '',
         dosageForm: 'TABLET',
         strength: '500mg',
-        categoryId: 'cat_pain',
-        categoryName: 'Pain Relief',
+        categoryId: categories[0]?.id || 'cat_pain',
+        categoryName: categories[0]?.name || 'Pain Relief',
+        barcode: '',
         prescriptionRequired: false,
         status: 'ACTIVE',
       });
       await fetchMedicines();
-    } catch (err) {
-      showToast('Error', 'Unable to create global medicine definition', 'error');
+    } catch (err: any) {
+      showToast('Error', err?.message || 'Unable to create global medicine definition', 'error');
     }
   };
 
@@ -215,7 +240,7 @@ export const AdminMedicinesPage: React.FC = () => {
               className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">{t('common:labels.all', 'All Categories')}</option>
-              {MOCK_CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat.id} value={cat.id}>
                   {cat.name}
                 </option>
@@ -437,7 +462,7 @@ export const AdminMedicinesPage: React.FC = () => {
                 onChange={(e) => setNewMed({ ...newMed, categoryId: e.target.value })}
                 className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
               >
-                {MOCK_CATEGORIES.map((c) => (
+                {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
                   </option>
@@ -467,6 +492,21 @@ export const AdminMedicinesPage: React.FC = () => {
               placeholder="e.g. 650mg or 200ml"
               value={newMed.strength}
               onChange={(e) => setNewMed({ ...newMed, strength: e.target.value })}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <Input
+              label="Chemical Composition"
+              placeholder="e.g. Paracetamol IP 650mg"
+              value={newMed.composition}
+              onChange={(e) => setNewMed({ ...newMed, composition: e.target.value })}
+            />
+            <Input
+              label="Barcode / GTIN (Optional)"
+              placeholder="e.g. 8901234567890"
+              value={newMed.barcode}
+              onChange={(e) => setNewMed({ ...newMed, barcode: e.target.value })}
             />
           </div>
 

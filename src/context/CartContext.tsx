@@ -1,6 +1,19 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Medicine, Branch } from '@/types';
-import { MOCK_BRANCHES } from '@/services/api/mockData';
+import { pharmacyApi } from '@/services/api/pharmacyApi';
+
+const FALLBACK_PLACEHOLDER_BRANCH: Branch = {
+  id: '',
+  organizationId: '',
+  name: 'Select Pharmacy Branch',
+  address: '',
+  city: '',
+  state: '',
+  pincode: '',
+  phone: '',
+  status: 'ACTIVE',
+  createdAt: '',
+};
 
 export interface CartItem {
   medicine: Medicine;
@@ -17,6 +30,10 @@ interface CartContextType {
   deliveryFee: number;
   total: number;
   hasRxItems: boolean;
+  branches: Branch[];
+  branchesLoading: boolean;
+  branchesError: string | null;
+  refreshBranches: () => Promise<void>;
   selectedBranch: Branch;
   setSelectedBranch: (branch: Branch) => void;
   addToCart: (medicine: Medicine, quantity?: number, branch?: Branch, unitPrice?: number) => void;
@@ -31,19 +48,56 @@ const CART_STORAGE_KEY = 'medbazar_cart_v1';
 const BRANCH_STORAGE_KEY = 'medbazar_branch_v1';
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [branches, setBranches] = useState<Branch[]>([]);
+  const [branchesLoading, setBranchesLoading] = useState<boolean>(true);
+  const [branchesError, setBranchesError] = useState<string | null>(null);
+
   const [selectedBranch, setSelectedBranchState] = useState<Branch>(() => {
     try {
       const saved = localStorage.getItem(BRANCH_STORAGE_KEY);
       if (saved) {
         const parsed = JSON.parse(saved);
-        const match = MOCK_BRANCHES.find(b => b.id === parsed.id);
-        if (match) return match;
+        if (parsed?.id) return parsed as Branch;
       }
     } catch {
       // ignore
     }
-    return MOCK_BRANCHES[0];
+    return FALLBACK_PLACEHOLDER_BRANCH;
   });
+
+  const refreshBranches = useCallback(async () => {
+    setBranchesLoading(true);
+    setBranchesError(null);
+    try {
+      const list = await pharmacyApi.getBranches();
+      setBranches(list);
+      if (list.length > 0) {
+        setSelectedBranchState((prev) => {
+          const match = list.find((b) => b.id === prev.id);
+          const next = match || list[0];
+          try {
+            localStorage.setItem(BRANCH_STORAGE_KEY, JSON.stringify(next));
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      }
+    } catch (err: any) {
+      setBranchesError(err?.message || 'Unable to load dispensing branches.');
+    } finally {
+      setBranchesLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshBranches();
+    const handleModeChange = () => {
+      refreshBranches();
+    };
+    window.addEventListener('medbazar:mock-mode-changed', handleModeChange);
+    return () => window.removeEventListener('medbazar:mock-mode-changed', handleModeChange);
+  }, [refreshBranches]);
 
   const [items, setItems] = useState<CartItem[]>(() => {
     try {
@@ -133,6 +187,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         deliveryFee,
         total,
         hasRxItems,
+        branches,
+        branchesLoading,
+        branchesError,
+        refreshBranches,
         selectedBranch,
         setSelectedBranch,
         addToCart,

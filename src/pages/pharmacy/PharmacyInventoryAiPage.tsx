@@ -35,6 +35,7 @@ import {
 } from '@/components/ui/Table';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { pharmacyApi } from '@/services/api/pharmacyApi';
 import {
   BranchComparisonReport,
@@ -51,6 +52,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
   const { user } = useAuth();
+  const { selectedPharmacyId } = usePharmacyScope();
 
   const [activeTab, setActiveTab] = useState<'insights' | 'forecast' | 'reorders' | 'branches'>(
     'insights'
@@ -83,7 +85,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
   const [dismissReason, setDismissReason] = useState<string>('Sufficient manual stock on hand');
   const [isDismissing, setIsDismissing] = useState<boolean>(false);
 
-  const orgId = user?.pharmacyId || 'pharm_1';
+  const orgId = user?.pharmacyId || selectedPharmacyId || 'pharm_1';
   const canCompareBranches =
     !user || user.role === 'PLATFORM_ADMIN' || user.role === 'PHARMACY_OWNER';
 
@@ -1658,7 +1660,7 @@ const ForecastComparisonChart: React.FC<{
             y1={height - padBottom}
             x2={width - padX}
             y2={height - padBottom}
-            stroke="#DDD5C2"
+            stroke="var(--mb-border)"
             strokeWidth="1"
           />
 
@@ -1670,7 +1672,7 @@ const ForecastComparisonChart: React.FC<{
                 y1={12}
                 x2={splitX}
                 y2={height - padBottom}
-                stroke="#94A3B8"
+                stroke="var(--mb-text-subtle)"
                 strokeDasharray="3 3"
                 strokeWidth="1"
               />
@@ -1678,7 +1680,7 @@ const ForecastComparisonChart: React.FC<{
                 x={splitX}
                 y={10}
                 textAnchor="middle"
-                className="fill-gray-500 text-[9px] font-mono font-bold"
+                className="fill-ink-muted text-[9px] font-medium"
               >
                 TODAY
               </text>
@@ -1686,14 +1688,14 @@ const ForecastComparisonChart: React.FC<{
           )}
 
           {/* Confidence Interval Shaded Area */}
-          {bandPath && <path d={bandPath} fill="#14b8a6" fillOpacity="0.14" />}
+          {bandPath && <path d={bandPath} fill="var(--mb-chart-sales-fill)" />}
 
           {/* Actual Historical Solid Line */}
           {histPath && (
             <path
               d={histPath}
               fill="none"
-              stroke="#1B4332"
+              stroke="var(--mb-chart-purchase)"
               strokeWidth="2.4"
               strokeLinecap="round"
               strokeLinejoin="round"
@@ -1705,7 +1707,7 @@ const ForecastComparisonChart: React.FC<{
             <path
               d={predPath}
               fill="none"
-              stroke="#0d9488"
+              stroke="var(--mb-chart-sales)"
               strokeWidth="2.4"
               strokeDasharray="6 4"
               strokeLinecap="round"

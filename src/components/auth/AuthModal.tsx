@@ -180,7 +180,7 @@ const GoogleButton: React.FC<GoogleButtonProps> = ({ onClick, disabled, loading 
 // Login Form
 // ────────────────────────────────────────────────────────────
 interface LoginFormProps {
-  onSuccess: () => void;
+  onSuccess: (role?: string) => void;
   onSwitchToSignup: () => void;
 }
 
@@ -224,17 +224,15 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
     setErrors({});
 
     try {
-      const ok = await login(email.trim(), password);
-      if (!ok) {
-        setErrors({ general: 'Invalid email or password. Please try again.' });
-        return;
-      }
+      const loggedInUser = await login(email.trim(), password);
       if (rememberMe) localStorage.setItem('medbazar_remember', email.trim());
       else localStorage.removeItem('medbazar_remember');
       showToast('Welcome back!', 'Login successful.', 'success');
-      onSuccess();
-    } catch {
-      setErrors({ general: 'Login failed. Please check your credentials and try again.' });
+      onSuccess(loggedInUser.role);
+    } catch (err: any) {
+      setErrors({
+        general: err?.message || 'Login failed. Please check your credentials and try again.',
+      });
     } finally {
       setIsLoading(false);
       submitting.current = false;
@@ -256,7 +254,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
     setErrors({});
 
     try {
-      await new Promise<void>((resolve, reject) => {
+      const signedInRole = await new Promise<string | undefined>((resolve, reject) => {
         if (!(window as any).google?.accounts?.id) {
           reject(new Error('Google Identity Services script not loaded.'));
           return;
@@ -265,10 +263,9 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
           client_id: GOOGLE_CLIENT_ID,
           callback: async (response: { credential: string }) => {
             try {
-              const ok = await loginWithGoogle(response.credential);
-              if (!ok) { reject(new Error('Google authentication failed.')); return; }
+              const googleUser = await loginWithGoogle(response.credential);
               showToast('Signed in with Google', 'Welcome to Med Bazar!', 'success');
-              resolve();
+              resolve(googleUser.role);
             } catch (err: any) {
               reject(err);
             }
@@ -276,7 +273,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
         });
         (window as any).google.accounts.id.prompt();
       });
-      onSuccess();
+      onSuccess(signedInRole);
     } catch (err: any) {
       const msg = err?.message || 'Google authentication failed. Please try again.';
       setErrors({ general: msg });
@@ -405,7 +402,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
 // Signup Form
 // ────────────────────────────────────────────────────────────
 interface SignupFormProps {
-  onSuccess: () => void;
+  onSuccess: (role?: string) => void;
   onSwitchToLogin: () => void;
 }
 
@@ -460,15 +457,13 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
     setErrors({});
 
     try {
-      const ok = await register(name.trim(), email.trim(), phone.trim(), password, 'CUSTOMER');
-      if (!ok) {
-        setErrors({ general: 'Registration failed. The email may already be in use.' });
-        return;
-      }
+      const registeredUser = await register(name.trim(), email.trim(), phone.trim(), password, 'CUSTOMER');
       showToast('Account Created!', 'Welcome to Med Bazar!', 'success');
-      onSuccess();
-    } catch {
-      setErrors({ general: 'Registration failed. Please check the details and try again.' });
+      onSuccess(registeredUser.role);
+    } catch (err: any) {
+      setErrors({
+        general: err?.message || 'Registration failed. Please check the details and try again.',
+      });
     } finally {
       setIsLoading(false);
       submitting.current = false;
@@ -490,7 +485,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
     setErrors({});
 
     try {
-      await new Promise<void>((resolve, reject) => {
+      const signedUpRole = await new Promise<string | undefined>((resolve, reject) => {
         if (!(window as any).google?.accounts?.id) {
           reject(new Error('Google Identity Services script not loaded.'));
           return;
@@ -499,10 +494,9 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
           client_id: GOOGLE_CLIENT_ID,
           callback: async (response: { credential: string }) => {
             try {
-              const ok = await googleAuth(response.credential);
-              if (!ok) { reject(new Error('Google sign-up failed.')); return; }
+              const googleUser = await googleAuth(response.credential);
               showToast('Signed up with Google', 'Welcome to Med Bazar!', 'success');
-              resolve();
+              resolve(googleUser.role);
             } catch (err: any) {
               reject(err);
             }
@@ -510,7 +504,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
         });
         (window as any).google.accounts.id.prompt();
       });
-      onSuccess();
+      onSuccess(signedUpRole);
     } catch (err: any) {
       setErrors({ general: err?.message || 'Google sign-up failed. Please try again.' });
     } finally {
@@ -714,10 +708,10 @@ export const AuthModal: React.FC = () => {
     return () => clearTimeout(timer);
   }, [isOpen, activeTab]);
 
-  const handleSuccess = useCallback(() => {
+  const handleSuccess = useCallback((authenticatedRole?: string) => {
     close();
     // Determine redirect
-    const destination = redirectAfterAuth ?? getRoleRedirect(user?.role ?? 'CUSTOMER');
+    const destination = redirectAfterAuth ?? getRoleRedirect(authenticatedRole ?? user?.role ?? 'CUSTOMER');
     // Small delay so modal closes first
     setTimeout(() => navigate(destination), 100);
   }, [close, navigate, redirectAfterAuth, user]);
@@ -772,21 +766,21 @@ export const AuthModal: React.FC = () => {
           </button>
 
           {/* Header / Brand with Language Selector */}
-          <div className="bg-sand-50 border-b border-sand-200 px-6 pt-5 pb-4">
+          <div className="bg-surface-subtle border-b border-line px-6 pt-5 pb-4">
             <div className="flex items-center justify-between mb-3">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-brand-600 flex items-center justify-center shadow-sm">
-                  <Pill className="w-4 h-4 text-white" aria-hidden="true" />
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-accent text-accent-ink flex items-center justify-center">
+                  <Pill className="w-4 h-4" strokeWidth={1.9} aria-hidden="true" />
                 </div>
-                <span className="text-lg font-extrabold text-gray-900 tracking-tight">
-                  Med<span className="text-brand-600">Bazar</span>
+                <span className="text-[16px] font-semibold text-ink tracking-tight">
+                  Med Bazar
                 </span>
               </div>
               <div className="mr-8">
                 <LanguageSelector />
               </div>
             </div>
-            <p className="text-xs text-gray-500 text-center max-w-xs mx-auto">
+            <p className="text-label-md text-ink-muted text-center max-w-xs mx-auto">
               {activeTab === 'login'
                 ? t('auth:signIn.subtitle')
                 : t('auth:signUp.subtitle')}
@@ -794,7 +788,7 @@ export const AuthModal: React.FC = () => {
           </div>
 
           {/* Tabs */}
-          <div className="flex border-b border-sand-200 bg-white" role="tablist" aria-label="Authentication mode">
+          <div className="flex border-b border-line bg-surface" role="tablist" aria-label="Authentication mode">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -803,10 +797,10 @@ export const AuthModal: React.FC = () => {
                 aria-controls={`auth-panel-${tab.id}`}
                 onClick={() => setActiveTab(tab.id)}
                 className={[
-                  'flex-1 py-3 text-xs font-bold tracking-widest transition-colors duration-150 focus:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-brand-500',
+                  'flex-1 py-3 text-label font-semibold tracking-wider transition-colors duration-150 focus:outline-none focus-visible:ring-inset focus-visible:ring-2 focus-visible:ring-sidebar',
                   activeTab === tab.id
-                    ? 'border-b-2 border-brand-600 text-brand-700 bg-white'
-                    : 'text-gray-400 hover:text-gray-600 hover:bg-sand-50',
+                    ? 'border-b-2 border-sidebar dark:border-accent text-ink bg-surface'
+                    : 'text-ink-muted hover:text-ink hover:bg-surface-subtle',
                 ].join(' ')}
               >
                 {tab.label}

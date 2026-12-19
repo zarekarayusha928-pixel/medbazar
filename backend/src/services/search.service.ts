@@ -1,4 +1,4 @@
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { logger } from '../utils/logger.js';
 import { DosageForm, MedicineStatus } from '@prisma/client';
@@ -698,6 +698,7 @@ export class SearchService {
     const sortBy = options.sortBy || 'relevance';
 
     let allMedicines: any[] = [];
+    let loadedFromDb = false;
 
     // Attempt real database query if connected
     if (await isDbReachable()) {
@@ -754,6 +755,7 @@ export class SearchService {
           },
         });
 
+        loadedFromDb = true;
         if (dbMedicines && dbMedicines.length > 0) {
           const nowDate = new Date();
           allMedicines = dbMedicines.map((m) => {
@@ -817,12 +819,15 @@ export class SearchService {
           });
         }
       } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
         logger.warn(`[SearchService] DB search error: ${err.message}. Using mock dataset.`);
       }
     }
 
-    // Fallback to rich mock catalog if DB offline or empty
-    if (allMedicines.length === 0) {
+    // Fallback to rich mock catalog only when running offline in test mode (never when DB query succeeded)
+    if (!loadedFromDb && allMedicines.length === 0) {
       allMedicines = SEARCH_MOCK_MEDICINES.map((m) => {
         const branchStock = branchId && SEARCH_MOCK_BRANCH_INVENTORY[branchId]?.[m.id]
           ? SEARCH_MOCK_BRANCH_INVENTORY[branchId][m.id]

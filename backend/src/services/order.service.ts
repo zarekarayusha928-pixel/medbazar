@@ -1,4 +1,4 @@
-import { prisma, isDbReachable } from '../config/prisma.js';
+import { prisma, isDbReachable, isTestInMemoryMode } from '../config/prisma.js';
 import { ApiError } from '../utils/apiError.js';
 import { AuthenticatedUser } from '../types/index.js';
 import { OrderStatus, OrderType, PaymentMethod, PaymentStatus, StockStatus } from '@prisma/client';
@@ -817,9 +817,11 @@ export class OrderService {
           orderBy: { createdAt: 'desc' },
         });
 
-        if (orders.length > 0) return orders;
-      } catch (_err) {
-        // Fallback
+        return orders;
+      } catch (err: any) {
+        if (!isTestInMemoryMode()) {
+          throw err;
+        }
       }
     }
 

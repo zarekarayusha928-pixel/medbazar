@@ -57,6 +57,7 @@ import { AdminMedicinesPage } from '@/pages/admin/AdminMedicinesPage';
 import { AdminReportsPage } from '@/pages/admin/AdminReportsPage';
 import { AdminLoyaltyPage } from '@/pages/admin/AdminLoyaltyPage';
 import { AdminSettingsPage } from '@/pages/admin/AdminSettingsPage';
+import { AdminAuditLogPage } from '@/pages/admin/AdminAuditLogPage';
 
 export const App: React.FC = () => {
   return (
@@ -124,6 +125,7 @@ export const App: React.FC = () => {
                   <Route path="users" element={<AdminUsersPage />} />
                   <Route path="medicines" element={<AdminMedicinesPage />} />
                   <Route path="reports" element={<AdminReportsPage />} />
+                  <Route path="audit-log" element={<AdminAuditLogPage />} />
                   <Route path="loyalty" element={<AdminLoyaltyPage />} />
                   <Route path="settings" element={<AdminSettingsPage />} />
                 </Route>

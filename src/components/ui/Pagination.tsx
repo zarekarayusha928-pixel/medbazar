@@ -20,20 +20,23 @@ export const Pagination: React.FC<PaginationProps> = ({
   if (totalPages <= 1) return null;
 
   return (
-    <nav className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 py-3 bg-white border-t border-sand-200 rounded-b-lg text-center sm:text-left" aria-label="Pagination Navigation">
-      <div className="text-xs text-gray-600">
+    <nav
+      className="flex flex-col sm:flex-row items-center justify-between gap-3 px-5 py-3 bg-surface border-t border-line rounded-b-card text-center sm:text-left"
+      aria-label="Pagination Navigation"
+    >
+      <div className="text-label-md text-ink-muted">
         {totalItems !== undefined && itemsPerPage !== undefined ? (
           <span>
-            Showing <span className="font-medium text-gray-900">{(currentPage - 1) * itemsPerPage + 1}</span> to{' '}
-            <span className="font-medium text-gray-900">
+            Showing <span className="font-medium text-ink tabular-nums">{(currentPage - 1) * itemsPerPage + 1}</span> to{' '}
+            <span className="font-medium text-ink tabular-nums">
               {Math.min(currentPage * itemsPerPage, totalItems)}
             </span>{' '}
-            of <span className="font-medium text-gray-900">{totalItems}</span> results
+            of <span className="font-medium text-ink tabular-nums">{totalItems}</span> results
           </span>
         ) : (
           <span>
-            Page <span className="font-medium text-gray-900">{currentPage}</span> of{' '}
-            <span className="font-medium text-gray-900">{totalPages}</span>
+            Page <span className="font-medium text-ink tabular-nums">{currentPage}</span> of{' '}
+            <span className="font-medium text-ink tabular-nums">{totalPages}</span>
           </span>
         )}
       </div>
@@ -45,7 +48,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === 1}
           onClick={() => onPageChange(currentPage - 1)}
           aria-label="Go to previous page"
-          leftIcon={<ChevronLeft className="w-4 h-4" aria-hidden="true" />}
+          leftIcon={<ChevronLeft className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />}
         >
           Previous
         </Button>
@@ -55,7 +58,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           disabled={currentPage === totalPages}
           onClick={() => onPageChange(currentPage + 1)}
           aria-label="Go to next page"
-          rightIcon={<ChevronRight className="w-4 h-4" aria-hidden="true" />}
+          rightIcon={<ChevronRight className="w-4 h-4" strokeWidth={1.7} aria-hidden="true" />}
         >
           Next
         </Button>

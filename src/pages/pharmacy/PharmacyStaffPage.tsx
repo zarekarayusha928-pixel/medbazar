@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { UserCog, Plus, Search, CheckCircle, Shield } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/components/ui/Toast';
-import { MOCK_STAFF, MOCK_BRANCHES } from '@/services/api/mockData';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { userApi } from '@/services/api/userApi';
 import { Staff, UserRole } from '@/types';
 import { useTranslation } from 'react-i18next';
@@ -11,25 +13,43 @@ import { useTranslation } from 'react-i18next';
 export const PharmacyStaffPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
-  const [staffList, setStaffList] = useState<Staff[]>(MOCK_STAFF);
+  const { availableBranches, activeBranch, selectedPharmacyId } = usePharmacyScope();
+  const [staffList, setStaffList] = useState<Staff[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [isInviteOpen, setIsInviteOpen] = useState(false);
 
-  useEffect(() => {
+  const loadStaff = () => {
+    setLoading(true);
+    setError(null);
     userApi
-      .getStaffMembers('pharm_1')
+      .getStaffMembers(selectedPharmacyId || undefined)
       .then((data) => {
-        if (data && data.length > 0) setStaffList(data);
+        setStaffList(data || []);
       })
-      .catch(() => {});
-  }, []);
+      .catch((err: any) => {
+        setError(err?.message || 'Unable to load pharmacy staff directory.');
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadStaff();
+  }, [selectedPharmacyId]);
 
   // Invite form
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [role, setRole] = useState<UserRole>('PHARMACIST');
-  const [branchId, setBranchId] = useState(MOCK_BRANCHES[0].id);
+  const [branchId, setBranchId] = useState(activeBranch.id || availableBranches[0]?.id || '');
+
+  useEffect(() => {
+    if (!branchId && (activeBranch.id || availableBranches[0]?.id)) {
+      setBranchId(activeBranch.id || availableBranches[0]?.id || '');
+    }
+  }, [activeBranch.id, availableBranches, branchId]);
 
   // Edit / Role modal
   const [editingStaff, setEditingStaff] = useState<Staff | null>(null);
@@ -43,72 +63,77 @@ export const PharmacyStaffPage: React.FC = () => {
 
   const handleToggleStatus = async (id: string) => {
     const target = staffList.find(s => s.id === id);
-    const nextStatus = target?.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
+    if (!target) return;
+    const nextStatus = target.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
     try {
-      if (target?.userId) {
-        await userApi.updateUserStatus(target.userId, nextStatus);
-      }
-    } catch (_err) {
-      // optimistic fallback
+      await userApi.updateUserStatus(target.userId || target.id, nextStatus);
+      setStaffList((prev) =>
+        prev.map((s) => (s.id === id ? { ...s, status: nextStatus } : s))
+      );
+      showToast('Staff Status Toggled', 'User branch authorization updated.', 'info');
+    } catch (err: any) {
+      showToast('Update Failed', err?.message || 'Could not update staff status.', 'error');
     }
-    setStaffList(staffList.map(s =>
-      s.id === id
-        ? { ...s, status: nextStatus }
-        : s
-    ));
-    showToast('Staff Status Toggled', 'User branch authorization updated.', 'info');
   };
 
   const handleInviteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name.trim() || !email.trim()) return;
 
-    const branchObj = MOCK_BRANCHES.find(b => b.id === branchId);
-    const newMember: Staff = {
-      id: `stf_${Date.now()}`,
-      organizationId: 'pharm_1',
-      branchId,
-      branchName: branchObj ? branchObj.name : 'Apothecary Main Branch',
-      userId: `u_${Date.now()}`,
-      name: name.trim(),
-      email: email.trim(),
-      phone: phone.trim() || '+91 98000 00000',
-      role,
-      status: 'ACTIVE',
-      joinedAt: new Date().toISOString().split('T')[0]
-    };
+    const targetBranchId = branchId || activeBranch.id;
+    const branchObj = availableBranches.find(b => b.id === targetBranchId) || activeBranch;
 
     try {
-      await userApi.createStaff(newMember);
-    } catch (_err) {
-      // optimistic fallback
+      const created = await userApi.createStaff({
+        organizationId: selectedPharmacyId || branchObj.organizationId,
+        branchId: targetBranchId,
+        branchName: branchObj?.name,
+        name: name.trim(),
+        email: email.trim(),
+        phone: phone.trim() || '+91 98000 00000',
+        role,
+        status: 'ACTIVE',
+      });
+      setStaffList((prev) => [...prev, created]);
+      showToast('Staff Member Invited', `Account provisioned for ${email}.`, 'success');
+      setIsInviteOpen(false);
+      setName('');
+      setEmail('');
+      setPhone('');
+    } catch (err: any) {
+      showToast('Invite Failed', err?.message || 'Could not create staff account.', 'error');
     }
-
-    setStaffList([...staffList, newMember]);
-    showToast('Staff Member Invited', `Invitation dispatched to ${email}.`, 'success');
-    setIsInviteOpen(false);
-    setName('');
-    setEmail('');
-    setPhone('');
   };
 
   const handleSaveRole = async () => {
     if (!editingStaff) return;
     try {
-      if (editingStaff.userId) {
-        await userApi.updateUserRole(editingStaff.userId, editRole);
-      }
-    } catch (_err) {
-      // optimistic fallback
+      await userApi.updateUserRole(editingStaff.userId || editingStaff.id, editRole);
+      setStaffList((prev) =>
+        prev.map((s) => (s.id === editingStaff.id ? { ...s, role: editRole } : s))
+      );
+      showToast('Role Updated', `Updated ${editingStaff.name} role to ${editRole}.`, 'success');
+      setEditingStaff(null);
+    } catch (err: any) {
+      showToast('Update Failed', err?.message || 'Could not update staff role.', 'error');
     }
-    setStaffList(staffList.map(s =>
-      s.id === editingStaff.id
-        ? { ...s, role: editRole }
-        : s
-    ));
-    showToast('Role Updated', `Updated ${editingStaff.name} role to ${editRole}.`, 'success');
-    setEditingStaff(null);
   };
+
+  if (loading) {
+    return (
+      <div className="py-16">
+        <LoadingState message="Loading staff roster..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-12 max-w-xl mx-auto">
+        <ErrorState message={error} onRetry={loadStaff} />
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-4 font-sans text-gray-900">
@@ -314,7 +339,7 @@ export const PharmacyStaffPage: React.FC = () => {
                   onChange={(e) => setBranchId(e.target.value)}
                   className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
                 >
-                  {MOCK_BRANCHES.map(b => (
+                  {availableBranches.map(b => (
                     <option key={b.id} value={b.id}>{b.name.split('-')[1]?.trim() || b.name}</option>
                   ))}
                 </select>

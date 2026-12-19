@@ -6,12 +6,13 @@ import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from 'react-i18next';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { MockModeToggle } from '@/components/ui/MockModeToggle';
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation(['auth', 'common']);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const redirect = searchParams.get('redirect') || '/customer';
+  const explicitRedirect = searchParams.get('redirect');
   const { login } = useAuth();
   const { showToast } = useToast();
 
@@ -60,14 +61,10 @@ export const LoginPage: React.FC = () => {
     setErrors({});
 
     try {
-      const ok = await login(identifier.trim(), password, 'CUSTOMER');
-      if (!ok) {
-        setErrors({ general: 'Authentication failed. Please check your credentials and try again.' });
-        return;
-      }
+      const loggedInUser = await login(identifier.trim(), password);
 
       setIsSuccess(true);
-      showToast('Login Successful', 'Welcome back to Med Bazar!', 'success');
+      showToast('Login Successful', `Welcome back, ${loggedInUser.name}!`, 'success');
 
       if (rememberMe) {
         localStorage.setItem('medbazar_remember', identifier.trim());
@@ -75,11 +72,22 @@ export const LoginPage: React.FC = () => {
         localStorage.removeItem('medbazar_remember');
       }
 
+      const defaultRoute =
+        loggedInUser.role === 'PLATFORM_ADMIN'
+          ? '/admin'
+          : loggedInUser.role === 'DELIVERY_STAFF'
+          ? '/pharmacy/deliveries'
+          : ['PHARMACY_OWNER', 'BRANCH_MANAGER', 'PHARMACIST', 'CASHIER'].includes(loggedInUser.role)
+          ? '/pharmacy'
+          : '/customer';
+
       setTimeout(() => {
-        navigate(redirect);
+        navigate(explicitRedirect || defaultRoute);
       }, 700);
-    } catch {
-      setErrors({ general: 'Authentication failed. Please check your credentials and try again.' });
+    } catch (err: any) {
+      setErrors({
+        general: err?.message || 'Authentication failed. Please check your credentials and try again.',
+      });
     } finally {
       setIsLoading(false);
     }
@@ -98,6 +106,9 @@ export const LoginPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+      <div className="absolute top-4 left-4">
+        <MockModeToggle showApiUrl />
+      </div>
       <div className="absolute top-4 right-4">
         <LanguageSelector />
       </div>

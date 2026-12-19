@@ -53,7 +53,7 @@ router.post(
   (req, res, next) => userController.createUser(req, res, next)
 );
 
-// Update user role
+// Update user role (supports PUT and PATCH)
 router.put(
   '/:id/role',
   authenticate,
@@ -62,8 +62,24 @@ router.put(
   (req, res, next) => userController.updateRole(req, res, next)
 );
 
-// Update user status
+router.patch(
+  '/:id/role',
+  authenticate,
+  authorizeRoles('PLATFORM_ADMIN', 'PHARMACY_OWNER'),
+  validateRequest(updateUserRoleSchema),
+  (req, res, next) => userController.updateRole(req, res, next)
+);
+
+// Update user status (supports PUT and PATCH)
 router.put(
+  '/:id/status',
+  authenticate,
+  authorizeRoles('PLATFORM_ADMIN', 'PHARMACY_OWNER'),
+  validateRequest(updateUserStatusSchema),
+  (req, res, next) => userController.updateStatus(req, res, next)
+);
+
+router.patch(
   '/:id/status',
   authenticate,
   authorizeRoles('PLATFORM_ADMIN', 'PHARMACY_OWNER'),

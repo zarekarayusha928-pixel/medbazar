@@ -2,8 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Search, Filter, Eye, CheckCircle2, Clock, X, ChevronRight } from 'lucide-react';
 import { Badge } from '@/components/ui/Badge';
 import { Modal } from '@/components/ui/Modal';
+import { LoadingState } from '@/components/ui/LoadingState';
+import { ErrorState } from '@/components/ui/ErrorState';
 import { useToast } from '@/components/ui/Toast';
-import { MOCK_ORDERS, MOCK_BRANCHES } from '@/services/api/mockData';
+import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { orderApi } from '@/services/api/orderApi';
 import { Order, OrderStatus } from '@/types';
 import { useTranslation } from 'react-i18next';
@@ -11,23 +13,49 @@ import { useTranslation } from 'react-i18next';
 export const PharmacyOrdersPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
-  const [orders, setOrders] = useState<Order[]>(MOCK_ORDERS);
+  const { availableBranches, selectedPharmacyId } = usePharmacyScope();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [branchFilter, setBranchFilter] = useState<string>('ALL');
   const [dateFilter, setDateFilter] = useState<string>('ALL');
   const [selectedOrder, setSelectedOrder] = useState<Order | null>(null);
 
-  useEffect(() => {
+  const loadOrders = () => {
+    setLoading(true);
+    setError(null);
     orderApi
-      .getOrders()
+      .getOrders({ organizationId: selectedPharmacyId || undefined })
       .then((data) => {
-        if (data && data.length > 0) setOrders(data);
+        setOrders(data || []);
       })
-      .catch((_err) => {
-        // Fallback
-      });
-  }, []);
+      .catch((err: any) => {
+        setError(err?.message || 'Unable to load orders.');
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadOrders();
+  }, [selectedPharmacyId]);
+
+  if (loading) {
+    return (
+      <div className="py-16">
+        <LoadingState message="Loading branch orders queue..." />
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="py-12 max-w-xl mx-auto">
+        <ErrorState message={error} onRetry={loadOrders} />
+      </div>
+    );
+  }
 
   // Filter logic
   const filteredOrders = orders.filter((ord) => {
@@ -98,37 +126,37 @@ export const PharmacyOrdersPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 font-sans text-gray-900">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+          <div className="flex items-center gap-2.5">
+            <h1 className="text-page-title text-ink">
               {t('pharmacy:orders.title', 'Orders Queue & Fulfillment')}
             </h1>
-            <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
+            <Badge variant="neutral" size="sm">
               {filteredOrders.length} {t('common:nav.orders', 'orders')}
-            </span>
+            </Badge>
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">
-            Single repository for online store dispatches and counter delivery assignments
+          <p className="text-body text-ink-muted mt-0.5">
+            Online store dispatches and counter delivery assignments
           </p>
         </div>
       </div>
 
       {/* Filter Toolbar */}
-      <div className="bg-white border border-sand-300 rounded-md p-3 space-y-2.5 shadow-sm">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+      <div className="bg-surface border border-line rounded-card p-4 shadow-card">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-body">
           {/* Search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
+            <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-ink-subtle" strokeWidth={1.7} aria-hidden="true" />
             <input
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder={t('common:actions.search', 'Search by ID, customer, item...')}
               aria-label="Search orders by ID, customer, or medicine"
-              className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
+              className="w-full pl-9 pr-3 py-2 rounded-lg border border-line text-label-md bg-surface-subtle text-ink placeholder:text-ink-subtle focus:bg-surface focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             />
           </div>
 
@@ -138,7 +166,7 @@ export const PharmacyOrdersPage: React.FC = () => {
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               aria-label="Filter orders by fulfillment status"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
+              className="w-full px-3 py-2 rounded-lg border border-line text-label-md bg-surface text-ink focus:outline-none focus:ring-2 focus:ring-sidebar/15 focus:border-sidebar"
             >
               <option value="ALL">{t('common:labels.all', 'All Statuses')}</option>
               <option value="PENDING">{t('common:status.pending', 'Pending')}</option>
@@ -161,7 +189,7 @@ export const PharmacyOrdersPage: React.FC = () => {
               className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             >
               <option value="ALL">{t('common:labels.all', 'All Branches')}</option>
-              {MOCK_BRANCHES.map(b => (
+              {availableBranches.map(b => (
                 <option key={b.id} value={b.id}>
                   {b.name}
                 </option>
