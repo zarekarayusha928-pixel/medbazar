@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Package, Search, Plus, RefreshCw, ArrowRightLeft, Sparkles, Barcode, Layers, Tag, ShieldAlert, Box, Loader2 } from 'lucide-react';
+import { Package, Search, Plus, RefreshCw, ArrowRightLeft, Sparkles, Barcode, Layers, Tag, ShieldAlert, Box, Loader2, Download } from 'lucide-react';
+import { ToggleSwitch } from '@/components/ui/ToggleSwitch';
+import { Input } from '@/components/ui/Input';
 import { Badge } from '@/components/ui/Badge';
 import { StatusPill } from '@/components/ui/StatusPill';
 import { Button } from '@/components/ui/Button';
@@ -18,14 +20,14 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { EmptyState } from '@/components/ui/EmptyState';
 import { useTranslation } from 'react-i18next';
 
-type InventoryView = 'levels' | 'medicines' | 'categories' | 'brands' | 'batches' | 'expiry' | 'barcode';
+type InventoryView = 'levels' | 'medicines' | 'categories' | 'brands' | 'units' | 'batches' | 'expiry' | 'barcode' | 'add';
 
 export const PharmacyInventoryPage: React.FC = () => {
   const { t } = useTranslation(['pharmacy', 'common', 'customer']);
   const { showToast } = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const rawView = (searchParams.get('view') || 'levels') as InventoryView;
-  const validViews: InventoryView[] = ['levels', 'medicines', 'categories', 'brands', 'batches', 'expiry', 'barcode'];
+  const validViews: InventoryView[] = ['levels', 'medicines', 'categories', 'brands', 'units', 'batches', 'expiry', 'barcode', 'add'];
   const activeView: InventoryView = validViews.includes(rawView) ? rawView : 'levels';
 
   const { activeBranch, selectedPharmacyId } = usePharmacyScope();
@@ -59,6 +61,38 @@ export const PharmacyInventoryPage: React.FC = () => {
   const [adjustQty, setAdjustQty] = useState<number>(0);
   const [adjustReason, setAdjustReason] = useState('Audit Correction');
   const [isAdjusting, setIsAdjusting] = useState(false);
+
+  // Add Medicine form state (Dark-06-add-medicine-form layout)
+  const [medRxRequired, setMedRxRequired] = useState(false);
+  const [medGenericName, setMedGenericName] = useState('');
+  const [medBarcode, setMedBarcode] = useState('');
+  const [medUnit, setMedUnit] = useState('Strip');
+  const [medManufacturer, setMedManufacturer] = useState('');
+  const [medPurchasePrice, setMedPurchasePrice] = useState(0);
+  const [medGst, setMedGst] = useState('5%');
+  const [medReorder, setMedReorder] = useState(20);
+
+  const handleExportInventoryCsv = () => {
+    const header = ['Medicine', 'Category', 'Batch', 'Stock', 'Price', 'Expiry', 'Status'];
+    const rows = filtered.map((i) => [
+      `"${(i.medicine?.name || '').replace(/"/g, '""')}"`,
+      `"${(i.medicine?.categoryName || '').replace(/"/g, '""')}"`,
+      `"${(i.batches?.[0]?.batchNumber || '').replace(/"/g, '""')}"`,
+      i.quantity,
+      i.sellingPrice,
+      i.batches?.[0]?.expiryDate?.split('T')[0] || '',
+      getComputedState(i),
+    ]);
+    const csv = [header.join(','), ...rows.map((r) => r.join(','))].join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `medbazar-inventory-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast('Exported', 'Inventory CSV downloaded.', 'success');
+  };
 
   // Add batch modal
   const [isAddBatchOpen, setIsAddBatchOpen] = useState(false);
@@ -327,26 +361,33 @@ export const PharmacyInventoryPage: React.FC = () => {
         badge={<Badge variant="neutral" size="sm">{filtered.length} SKUs</Badge>}
         actions={
           <>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleExportInventoryCsv}
+              leftIcon={<Download className="w-4 h-4" strokeWidth={1.7} />}
+            >
+              Export
+            </Button>
             <Link to="/pharmacy/ai-inventory">
               <Button variant="secondary" size="sm" leftIcon={<Sparkles className="w-4 h-4" strokeWidth={1.7} />}>
                 {t('pharmacy:aiInventory.navLabel', 'AI Inventory')}
               </Button>
             </Link>
             <Button
-              variant="outline"
+              variant="ghost"
               size="sm"
               onClick={loadData}
-              leftIcon={<RefreshCw className="w-4 h-4" strokeWidth={1.7} />}
               aria-label="Refresh inventory"
             >
-              Refresh
+              <RefreshCw className="w-4 h-4" strokeWidth={1.7} />
             </Button>
             <Button
               size="sm"
-              onClick={() => setIsAddBatchOpen(true)}
+              onClick={() => setView('add')}
               leftIcon={<Plus className="w-4 h-4" strokeWidth={1.7} />}
             >
-              {t('pharmacy:inventory.addBatch', 'Add Stock Batch')}
+              Add medicine
             </Button>
           </>
         }
@@ -361,13 +402,198 @@ export const PharmacyInventoryPage: React.FC = () => {
           { id: 'medicines', label: 'Medicines', icon: <Package className="w-4 h-4" strokeWidth={1.7} /> },
           { id: 'categories', label: 'Categories', count: categories.length, icon: <Layers className="w-4 h-4" strokeWidth={1.7} /> },
           { id: 'brands', label: 'Brands', count: brandSummary.length, icon: <Tag className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'units', label: 'Units' },
           { id: 'batches', label: 'Batches' },
           { id: 'expiry', label: 'Expiry management', icon: <ShieldAlert className="w-4 h-4" strokeWidth={1.7} /> },
           { id: 'barcode', label: 'Barcode', icon: <Barcode className="w-4 h-4" strokeWidth={1.7} /> },
+          { id: 'add', label: 'Add medicine', icon: <Plus className="w-4 h-4" strokeWidth={1.7} /> },
         ]}
       />
 
-      {activeView === 'categories' ? (
+      {activeView === 'add' ? (
+        <form
+          onSubmit={async (e) => {
+            await handleAddBatchSubmit(e);
+            setView('levels');
+          }}
+          className="space-y-5 max-w-4xl"
+        >
+          {/* Card 1: Basic information (Dark-06) */}
+          <div className="mb-card-glow bg-surface rounded-card border border-line p-5 sm:p-6 space-y-4">
+            <h2 className="text-card-title text-ink">Basic information</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="md:col-span-2">
+                <Input
+                  label="Medicine name"
+                  required
+                  value={newMedicineName}
+                  onChange={(e) => setNewMedicineName(e.target.value)}
+                  placeholder="e.g. Amoxicillin 500mg"
+                />
+              </div>
+              <Input
+                label="Barcode"
+                value={medBarcode}
+                onChange={(e) => setMedBarcode(e.target.value)}
+                placeholder="8901234567890"
+              />
+              <Input
+                label="Generic name"
+                value={medGenericName}
+                onChange={(e) => setMedGenericName(e.target.value)}
+                placeholder="Amoxicillin"
+              />
+              <div className="space-y-1.5">
+                <label htmlFor="add-med-cat" className="block text-label-md text-ink">Category</label>
+                <select
+                  id="add-med-cat"
+                  value={categoryFilter}
+                  onChange={(e) => setCategoryFilter(e.target.value)}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-body text-ink focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+                >
+                  <option value="ALL">Select category</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>{c.name}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="space-y-1.5">
+                <label htmlFor="add-med-unit" className="block text-label-md text-ink">Unit</label>
+                <select
+                  id="add-med-unit"
+                  value={medUnit}
+                  onChange={(e) => setMedUnit(e.target.value)}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-body text-ink focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+                >
+                  <option value="Strip">Strip</option>
+                  <option value="Bottle">Bottle</option>
+                  <option value="Box">Box</option>
+                  <option value="Vial">Vial</option>
+                  <option value="Tube">Tube</option>
+                  <option value="Unit">Unit</option>
+                </select>
+              </div>
+              <div className="md:col-span-3">
+                <Input
+                  label="Manufacturer"
+                  value={medManufacturer}
+                  onChange={(e) => setMedManufacturer(e.target.value)}
+                  placeholder="Enter manufacturer"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* Card 2: Pricing & stock */}
+          <div className="mb-card-glow bg-surface rounded-card border border-line p-5 sm:p-6 space-y-4">
+            <h2 className="text-card-title text-ink">Pricing &amp; stock</h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <Input
+                label="Purchase price (₹)"
+                type="number"
+                min={0}
+                step="0.01"
+                value={medPurchasePrice}
+                onChange={(e) => setMedPurchasePrice(Number(e.target.value))}
+              />
+              <Input
+                label="Selling price / MRP (₹)"
+                type="number"
+                min={0}
+                step="0.01"
+                required
+                value={newPrice}
+                onChange={(e) => setNewPrice(Number(e.target.value))}
+              />
+              <div className="space-y-1.5">
+                <label htmlFor="add-med-gst" className="block text-label-md text-ink">Tax (GST)</label>
+                <select
+                  id="add-med-gst"
+                  value={medGst}
+                  onChange={(e) => setMedGst(e.target.value)}
+                  className="w-full rounded-lg border border-line bg-surface px-3 py-2 text-body text-ink focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent"
+                >
+                  <option value="0%">0%</option>
+                  <option value="5%">5%</option>
+                  <option value="12%">12%</option>
+                  <option value="18%">18%</option>
+                </select>
+              </div>
+              <Input
+                label="Opening stock"
+                type="number"
+                min={0}
+                required
+                value={newQuantity}
+                onChange={(e) => setNewQuantity(Number(e.target.value))}
+              />
+              <Input
+                label="Reorder level"
+                type="number"
+                min={0}
+                value={medReorder}
+                onChange={(e) => setMedReorder(Number(e.target.value))}
+              />
+              <Input
+                label="Expiry date"
+                type="date"
+                required
+                value={newExpiry}
+                onChange={(e) => setNewExpiry(e.target.value)}
+              />
+              <Input
+                label="Batch number"
+                required
+                value={newBatchNo}
+                onChange={(e) => setNewBatchNo(e.target.value)}
+              />
+            </div>
+          </div>
+
+          {/* Card 3: Prescription required toggle */}
+          <div className="mb-card-glow bg-surface rounded-card border border-line p-5 sm:p-6">
+            <ToggleSwitch
+              id="add-med-rx-toggle"
+              checked={medRxRequired}
+              onChange={setMedRxRequired}
+              label="Prescription required"
+              description="Sales of this medicine will require a valid prescription."
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3">
+            <Button variant="secondary" onClick={() => setView('levels')} disabled={isAddingBatch}>
+              Cancel
+            </Button>
+            <Button type="submit" isLoading={isAddingBatch}>
+              Save medicine
+            </Button>
+          </div>
+        </form>
+      ) : activeView === 'units' ? (
+        <div className="bg-surface border border-line rounded-card overflow-hidden">
+          <div className="px-5 py-4 border-b border-line">
+            <h2 className="text-card-title text-ink">Dispensing units</h2>
+            <p className="text-label-md text-ink-muted mt-0.5">Derived from stocked medicine dosage forms.</p>
+          </div>
+          <div className="divide-y divide-line">
+            {Array.from(new Set(inventory.map((i) => i.medicine?.dosageForm || 'UNIT'))).map((unit) => {
+              const count = inventory.filter((i) => (i.medicine?.dosageForm || 'UNIT') === unit).length;
+              return (
+                <div key={unit} className="px-5 py-3.5 flex items-center justify-between text-body">
+                  <span className="font-medium text-ink capitalize">{unit.toLowerCase()}</span>
+                  <span className="text-ink-muted tabular-nums">{count} SKU{count === 1 ? '' : 's'}</span>
+                </div>
+              );
+            })}
+            {inventory.length === 0 && (
+              <div className="p-6">
+                <EmptyState title="No units found" description="Dispensing units appear once inventory records load." />
+              </div>
+            )}
+          </div>
+        </div>
+      ) : activeView === 'categories' ? (
         <div className="bg-surface border border-line rounded-card overflow-hidden shadow-card">
           {categorySummary.length === 0 ? (
             <div className="p-6">
@@ -636,7 +862,7 @@ export const PharmacyInventoryPage: React.FC = () => {
                               setIsTransferOpen(true);
                             }}
                             title={t('pharmacy:inventory.transferStock', 'Transfer stock to another branch')}
-                            className="px-2 py-1 rounded bg-sand-50 hover:bg-sand-200 border border-sand-300 text-gray-700 font-semibold text-xs transition-colors inline-flex items-center gap-1"
+                            className="px-2 py-1 rounded bg-sand-50 hover:bg-sand-200 border border-sand-300 text-ink-muted font-semibold text-xs transition-colors inline-flex items-center gap-1"
                           >
                             <ArrowRightLeft className="w-3 h-3 text-pine-700" />
                             <span>{t('pharmacy:inventory.transferStock', 'Transfer')}</span>
@@ -676,7 +902,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -694,23 +920,23 @@ export const PharmacyInventoryPage: React.FC = () => {
         >
           <div className="space-y-3 text-xs">
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">New Verified Count (units)</label>
+              <label className="block text-ink-muted font-semibold mb-1">New Verified Count (units)</label>
               <input
                 type="number"
                 value={adjustQty}
                 onChange={(e) => setAdjustQty(Number(e.target.value))}
                 min={0}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
               />
-              <span className="text-[10px] text-gray-500 font-mono">Current system count: {editingItem.quantity} units</span>
+              <span className="text-[10px] text-ink-muted font-mono">Current system count: {editingItem.quantity} units</span>
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Audit Reason</label>
+              <label className="block text-ink-muted font-semibold mb-1">Audit Reason</label>
               <select
                 value={adjustReason}
                 onChange={(e) => setAdjustReason(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               >
                 <option value="Physical Shelf Count Correction">Physical Shelf Count Correction</option>
                 <option value="Damaged / Broken Packaging">Damaged / Broken Packaging</option>
@@ -734,7 +960,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsAddBatchOpen(false)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -752,34 +978,34 @@ export const PharmacyInventoryPage: React.FC = () => {
         >
           <form onSubmit={handleAddBatchSubmit} className="space-y-3 text-xs">
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Medicine Product Name</label>
+              <label className="block text-ink-muted font-semibold mb-1">Medicine Product Name</label>
               <input
                 type="text"
                 value={newMedicineName}
                 onChange={(e) => setNewMedicineName(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Batch Number</label>
+                <label className="block text-ink-muted font-semibold mb-1">Batch Number</label>
                 <input
                   type="text"
                   value={newBatchNo}
                   onChange={(e) => setNewBatchNo(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                   required
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Expiry Date (YYYY-MM-DD)</label>
+                <label className="block text-ink-muted font-semibold mb-1">Expiry Date (YYYY-MM-DD)</label>
                 <input
                   type="date"
                   value={newExpiry}
                   onChange={(e) => setNewExpiry(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                   required
                 />
               </div>
@@ -787,25 +1013,25 @@ export const PharmacyInventoryPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Quantity (units)</label>
+                <label className="block text-ink-muted font-semibold mb-1">Quantity (units)</label>
                 <input
                   type="number"
                   value={newQuantity}
                   onChange={(e) => setNewQuantity(Number(e.target.value))}
                   min={1}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                   required
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Selling Price (₹)</label>
+                <label className="block text-ink-muted font-semibold mb-1">Selling Price (₹)</label>
                 <input
                   type="number"
                   value={newPrice}
                   onChange={(e) => setNewPrice(Number(e.target.value))}
                   min={0.01}
                   step="0.01"
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                   required
                 />
               </div>
@@ -826,7 +1052,7 @@ export const PharmacyInventoryPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsTransferOpen(false)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -844,16 +1070,16 @@ export const PharmacyInventoryPage: React.FC = () => {
         >
           <form onSubmit={handleExecuteTransfer} className="space-y-3 text-xs">
             <div className="p-2.5 bg-sand-50 rounded border border-sand-200">
-              <div className="font-semibold text-gray-800">Source Stock Available: {transferItem.quantity} units</div>
-              <div className="text-[11px] text-gray-500">Source Branch: {transferItem.branchName || transferItem.branchId}</div>
+              <div className="font-semibold text-ink">Source Stock Available: {transferItem.quantity} units</div>
+              <div className="text-[11px] text-ink-muted">Source Branch: {transferItem.branchName || transferItem.branchId}</div>
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Destination Branch</label>
+              <label className="block text-ink-muted font-semibold mb-1">Destination Branch</label>
               <select
                 value={destBranchId}
                 onChange={(e) => setDestBranchId(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 required
               >
                 <option value="">Select receiving branch...</option>
@@ -866,25 +1092,25 @@ export const PharmacyInventoryPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Transfer Quantity (units)</label>
+              <label className="block text-ink-muted font-semibold mb-1">Transfer Quantity (units)</label>
               <input
                 type="number"
                 value={transferQuantity}
                 onChange={(e) => setTransferQuantity(Number(e.target.value))}
                 min={1}
                 max={transferItem.quantity}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 required
               />
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Transfer Reason / Audit Notes</label>
+              <label className="block text-ink-muted font-semibold mb-1">Transfer Reason / Audit Notes</label>
               <input
                 type="text"
                 value={transferNotes}
                 onChange={(e) => setTransferNotes(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 required
               />
             </div>

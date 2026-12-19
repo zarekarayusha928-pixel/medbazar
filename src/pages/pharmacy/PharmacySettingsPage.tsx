@@ -115,14 +115,14 @@ export const PharmacySettingsPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 font-sans text-gray-900">
+    <div className="space-y-4 font-sans text-ink">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
             {t('pharmacy:settings.title', 'Pharmacy & Branch Configuration')}
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Manage pharmacy licensing, physical dispensary parameters, staff compliance, and alerts
           </p>
         </div>
@@ -148,7 +148,7 @@ export const PharmacySettingsPage: React.FC = () => {
           className={`pb-2 px-3 border-b-2 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-pine-600 ${
             activeTab === 'PROFILE'
               ? 'border-pine-700 text-pine-800'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              : 'border-transparent text-ink-muted hover:text-ink'
           }`}
         >
           Pharmacy Profile
@@ -161,7 +161,7 @@ export const PharmacySettingsPage: React.FC = () => {
           className={`pb-2 px-3 border-b-2 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-pine-600 ${
             activeTab === 'BRANCH'
               ? 'border-pine-700 text-pine-800'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              : 'border-transparent text-ink-muted hover:text-ink'
           }`}
         >
           Branch Configuration
@@ -174,7 +174,7 @@ export const PharmacySettingsPage: React.FC = () => {
           className={`pb-2 px-3 border-b-2 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-pine-600 ${
             activeTab === 'STAFF'
               ? 'border-pine-700 text-pine-800'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              : 'border-transparent text-ink-muted hover:text-ink'
           }`}
         >
           Staff Configuration
@@ -187,7 +187,7 @@ export const PharmacySettingsPage: React.FC = () => {
           className={`pb-2 px-3 border-b-2 font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-pine-600 ${
             activeTab === 'NOTIFICATIONS'
               ? 'border-pine-700 text-pine-800'
-              : 'border-transparent text-gray-500 hover:text-gray-900'
+              : 'border-transparent text-ink-muted hover:text-ink'
           }`}
         >
           Notification Preferences
@@ -195,76 +195,76 @@ export const PharmacySettingsPage: React.FC = () => {
       </div>
 
       {/* Settings Form Container */}
-      <form onSubmit={handleSave} className="bg-white border border-sand-300 rounded-md p-5 shadow-sm max-w-3xl space-y-5 text-xs">
+      <form onSubmit={handleSave} className="bg-surface border border-sand-300 rounded-md p-5 shadow-sm max-w-3xl space-y-5 text-xs">
         {/* 1. PHARMACY PROFILE */}
         {activeTab === 'PROFILE' && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-bold text-gray-900 uppercase font-mono text-[11px]">
+              <h2 className="font-bold text-ink uppercase font-mono text-[11px]">
                 Business Licensing & Legal Identity
               </h2>
-              <p className="text-gray-500 text-[11px]">Commercial details registered under State Drug Control Administration</p>
+              <p className="text-ink-muted text-[11px]">Commercial details registered under State Drug Control Administration</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Legal Registered Entity Name</label>
+                <label className="block text-ink-muted font-semibold mb-1">Legal Registered Entity Name</label>
                 <input
                   type="text"
                   value={legalName}
                   onChange={(e) => setLegalName(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Marketplace Trade Name</label>
+                <label className="block text-ink-muted font-semibold mb-1">Marketplace Trade Name</label>
                 <input
                   type="text"
                   value={tradeName}
                   onChange={(e) => setTradeName(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Drug License Number (Form 20B/21B)</label>
+                <label className="block text-ink-muted font-semibold mb-1">Drug License Number (Form 20B/21B)</label>
                 <input
                   type="text"
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">GSTIN Number</label>
+                <label className="block text-ink-muted font-semibold mb-1">GSTIN Number</label>
                 <input
                   type="text"
                   value={gstin}
                   onChange={(e) => setGstin(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Official Contact Phone</label>
+                <label className="block text-ink-muted font-semibold mb-1">Official Contact Phone</label>
                 <input
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Official Support Email</label>
+                <label className="block text-ink-muted font-semibold mb-1">Official Support Email</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
             </div>
@@ -275,58 +275,58 @@ export const PharmacySettingsPage: React.FC = () => {
         {activeTab === 'BRANCH' && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-bold text-gray-900 uppercase font-mono text-[11px]">
+              <h2 className="font-bold text-ink uppercase font-mono text-[11px]">
                 Physical Branch Operations
               </h2>
-              <p className="text-gray-500 text-[11px]">Operating hours, doorstep fulfillment radius, and location</p>
+              <p className="text-ink-muted text-[11px]">Operating hours, doorstep fulfillment radius, and location</p>
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Active Branch Location Name</label>
+              <label className="block text-ink-muted font-semibold mb-1">Active Branch Location Name</label>
               <input
                 type="text"
                 value={branchName}
                 onChange={(e) => setBranchName(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               />
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Street Address</label>
+              <label className="block text-ink-muted font-semibold mb-1">Street Address</label>
               <input
                 type="text"
                 value={branchAddress}
                 onChange={(e) => setBranchAddress(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Dispensary Operating Hours</label>
+                <label className="block text-ink-muted font-semibold mb-1">Dispensary Operating Hours</label>
                 <input
                   type="text"
                   value={operatingHours}
                   onChange={(e) => setOperatingHours(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Max Delivery Radius (km)</label>
+                <label className="block text-ink-muted font-semibold mb-1">Max Delivery Radius (km)</label>
                 <input
                   type="number"
                   value={deliveryRadius}
                   onChange={(e) => setDeliveryRadius(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Min Free Order Value (₹)</label>
+                <label className="block text-ink-muted font-semibold mb-1">Min Free Order Value (₹)</label>
                 <input
                   type="number"
                   value={minOrderValue}
                   onChange={(e) => setMinOrderValue(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 />
               </div>
             </div>
@@ -337,29 +337,29 @@ export const PharmacySettingsPage: React.FC = () => {
         {activeTab === 'STAFF' && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-bold text-gray-900 uppercase font-mono text-[11px]">
+              <h2 className="font-bold text-ink uppercase font-mono text-[11px]">
                 Clinical Staff & POS Policy Configuration
               </h2>
-              <p className="text-gray-500 text-[11px]">Registered supervising pharmacist and POS terminal restrictions</p>
+              <p className="text-ink-muted text-[11px]">Registered supervising pharmacist and POS terminal restrictions</p>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Lead Reg. Pharmacist</label>
+                <label className="block text-ink-muted font-semibold mb-1">Lead Reg. Pharmacist</label>
                 <input
                   type="text"
                   value={regPharmacistName}
                   onChange={(e) => setRegPharmacistName(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">State Council Reg. Number</label>
+                <label className="block text-ink-muted font-semibold mb-1">State Council Reg. Number</label>
                 <input
                   type="text"
                   value={regCouncilNumber}
                   onChange={(e) => setRegCouncilNumber(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 font-mono focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink font-mono focus:outline-none focus:border-pine-700"
                 />
               </div>
             </div>
@@ -373,8 +373,8 @@ export const PharmacySettingsPage: React.FC = () => {
                   className="w-4 h-4 text-pine-700 rounded border-sand-300"
                 />
                 <div>
-                  <span className="font-bold text-gray-900 block">Strict Prescription Audit Lock</span>
-                  <span className="text-gray-500 text-[11px]">Schedule H / H1 drugs cannot be dispensed via POS or delivery without pharmacist electronic sign-off.</span>
+                  <span className="font-bold text-ink block">Strict Prescription Audit Lock</span>
+                  <span className="text-ink-muted text-[11px]">Schedule H / H1 drugs cannot be dispensed via POS or delivery without pharmacist electronic sign-off.</span>
                 </div>
               </label>
 
@@ -386,8 +386,8 @@ export const PharmacySettingsPage: React.FC = () => {
                   className="w-4 h-4 text-pine-700 rounded border-sand-300"
                 />
                 <div>
-                  <span className="font-bold text-gray-900 block">Allow Cashier Counter Discounts</span>
-                  <span className="text-gray-500 text-[11px]">Allows cashiers to apply discretionary item-level discounts up to 10% during offline POS sales.</span>
+                  <span className="font-bold text-ink block">Allow Cashier Counter Discounts</span>
+                  <span className="text-ink-muted text-[11px]">Allows cashiers to apply discretionary item-level discounts up to 10% during offline POS sales.</span>
                 </div>
               </label>
             </div>
@@ -398,17 +398,17 @@ export const PharmacySettingsPage: React.FC = () => {
         {activeTab === 'NOTIFICATIONS' && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-bold text-gray-900 uppercase font-mono text-[11px]">
+              <h2 className="font-bold text-ink uppercase font-mono text-[11px]">
                 Branch Alert & Notification Policies
               </h2>
-              <p className="text-gray-500 text-[11px]">Control event dispatches to patients and internal branch staff</p>
+              <p className="text-ink-muted text-[11px]">Control event dispatches to patients and internal branch staff</p>
             </div>
 
             <div className="space-y-2">
               <label className="flex items-center justify-between p-2.5 rounded border border-sand-200 cursor-pointer">
                 <div>
-                  <span className="font-bold text-gray-900 block">Patient SMS on Order Confirmation</span>
-                  <span className="text-gray-500 text-[11px]">Send instant SMS when pharmacist reviews and confirms prescription order.</span>
+                  <span className="font-bold text-ink block">Patient SMS on Order Confirmation</span>
+                  <span className="text-ink-muted text-[11px]">Send instant SMS when pharmacist reviews and confirms prescription order.</span>
                 </div>
                 <input
                   type="checkbox"
@@ -420,8 +420,8 @@ export const PharmacySettingsPage: React.FC = () => {
 
               <label className="flex items-center justify-between p-2.5 rounded border border-sand-200 cursor-pointer">
                 <div>
-                  <span className="font-bold text-gray-900 block">WhatsApp Courier Tracking Updates</span>
-                  <span className="text-gray-500 text-[11px]">Broadcast delivery agent dispatch and estimated arrival via WhatsApp.</span>
+                  <span className="font-bold text-ink block">WhatsApp Courier Tracking Updates</span>
+                  <span className="text-ink-muted text-[11px]">Broadcast delivery agent dispatch and estimated arrival via WhatsApp.</span>
                 </div>
                 <input
                   type="checkbox"
@@ -433,8 +433,8 @@ export const PharmacySettingsPage: React.FC = () => {
 
               <label className="flex items-center justify-between p-2.5 rounded border border-sand-200 cursor-pointer">
                 <div>
-                  <span className="font-bold text-gray-900 block">Low Stock Threshold Notifications</span>
-                  <span className="text-gray-500 text-[11px]">Trigger urgent alert when branch medicine inventory drops below reorder point.</span>
+                  <span className="font-bold text-ink block">Low Stock Threshold Notifications</span>
+                  <span className="text-ink-muted text-[11px]">Trigger urgent alert when branch medicine inventory drops below reorder point.</span>
                 </div>
                 <input
                   type="checkbox"
@@ -446,8 +446,8 @@ export const PharmacySettingsPage: React.FC = () => {
 
               <label className="flex items-center justify-between p-2.5 rounded border border-sand-200 cursor-pointer">
                 <div>
-                  <span className="font-bold text-gray-900 block">Daily Sales & Inventory Reconcile Report</span>
-                  <span className="text-gray-500 text-[11px]">Email aggregated POS + Online revenue digest at 23:59 daily.</span>
+                  <span className="font-bold text-ink block">Daily Sales & Inventory Reconcile Report</span>
+                  <span className="text-ink-muted text-[11px]">Email aggregated POS + Online revenue digest at 23:59 daily.</span>
                 </div>
                 <input
                   type="checkbox"

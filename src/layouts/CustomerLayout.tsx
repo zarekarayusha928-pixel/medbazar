@@ -26,6 +26,7 @@ import { clsx } from 'clsx';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { SmartSearchBar } from '@/components/search/SmartSearchBar';
 import { useTranslation } from 'react-i18next';
 
@@ -67,14 +68,9 @@ export const CustomerLayout: React.FC = () => {
           {/* Logo */}
           <Link
             to="/customer"
-            className="flex items-center gap-2.5 shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar rounded-lg"
+            className="flex items-center shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar dark:focus-visible:ring-accent rounded-lg"
           >
-            <div className="w-9 h-9 rounded-xl bg-accent text-accent-ink flex items-center justify-center">
-              <Pill className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-            </div>
-            <span className="text-[17px] font-semibold text-ink tracking-tight whitespace-nowrap">
-              Med Bazar
-            </span>
+            <BrandLogo variant="auto" />
           </Link>
 
           {/* Search Bar */}

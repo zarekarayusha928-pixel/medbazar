@@ -186,7 +186,7 @@ export const PharmacyOrdersPage: React.FC = () => {
               value={branchFilter}
               onChange={(e) => setBranchFilter(e.target.value)}
               aria-label="Filter orders by pharmacy branch"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
+              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-surface text-ink focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             >
               <option value="ALL">{t('common:labels.all', 'All Branches')}</option>
               {availableBranches.map(b => (
@@ -203,7 +203,7 @@ export const PharmacyOrdersPage: React.FC = () => {
               value={dateFilter}
               onChange={(e) => setDateFilter(e.target.value)}
               aria-label="Filter orders by creation date"
-              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
+              className="w-full px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-surface text-ink focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
             >
               <option value="ALL">{t('common:labels.all', 'All Dates')}</option>
               <option value="TODAY">{t('pharmacy:dashboard.todaySales', 'Today Only')}</option>
@@ -213,11 +213,11 @@ export const PharmacyOrdersPage: React.FC = () => {
       </div>
 
       {/* Orders Table - Compact, Hairline Borders, Mono Numerals */}
-      <div className="bg-white border border-sand-300 rounded-md overflow-hidden shadow-sm">
+      <div className="bg-surface border border-sand-300 rounded-md overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
+              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-ink-muted bg-sand-50/80">
                 <th className="py-2.5 px-3">{t('customer:orderList.orderNumber', 'Order ID')}</th>
                 <th className="py-2.5 px-3">{t('pharmacy:orders.customer', 'Customer')}</th>
                 <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
@@ -231,7 +231,7 @@ export const PharmacyOrdersPage: React.FC = () => {
             <tbody className="divide-y divide-sand-200">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-gray-500 text-xs">
+                  <td colSpan={8} className="py-8 text-center text-ink-muted text-xs">
                     No orders match the selected filters.
                   </td>
                 </tr>
@@ -239,33 +239,33 @@ export const PharmacyOrdersPage: React.FC = () => {
                 filteredOrders.map((ord) => (
                   <tr key={ord.id} className="hover:bg-sand-50/50 transition-colors">
                     {/* Order ID */}
-                    <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
+                    <td className="py-2.5 px-3 font-mono font-bold text-ink">
                       {ord.orderNumber}
                     </td>
 
                     {/* Customer */}
                     <td className="py-2.5 px-3">
-                      <div className="font-semibold text-gray-900">{ord.customerName}</div>
-                      <div className="font-mono text-[10px] text-gray-500">{ord.customerPhone}</div>
+                      <div className="font-semibold text-ink">{ord.customerName}</div>
+                      <div className="font-mono text-[10px] text-ink-muted">{ord.customerPhone}</div>
                     </td>
 
                     {/* Branch */}
-                    <td className="py-2.5 px-3 text-gray-700 text-[11px]">
+                    <td className="py-2.5 px-3 text-ink-muted text-[11px]">
                       {ord.branchName?.split('-')[1]?.trim() || ord.branchName || 'Pune Station'}
                     </td>
 
                     {/* Items */}
-                    <td className="py-2.5 px-3 text-gray-600 max-w-[220px]">
+                    <td className="py-2.5 px-3 text-ink-muted max-w-[220px]">
                       <div className="truncate text-[11px]" title={ord.items.map(i => `${i.quantity}x ${i.medicineName}`).join(', ')}>
                         {ord.items.map(i => `${i.quantity}x ${i.medicineName}`).join(', ')}
                       </div>
-                      <span className="font-mono text-[10px] text-gray-400">
+                      <span className="font-mono text-[10px] text-ink-subtle">
                         {ord.items.length} product{ord.items.length > 1 ? 's' : ''}
                       </span>
                     </td>
 
                     {/* Total */}
-                    <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
+                    <td className="py-2.5 px-3 font-mono font-bold text-ink">
                       ₹{ord.total.toFixed(2)}
                     </td>
 
@@ -275,7 +275,7 @@ export const PharmacyOrdersPage: React.FC = () => {
                     </td>
 
                     {/* Date */}
-                    <td className="py-2.5 px-3 font-mono text-[10px] text-gray-500">
+                    <td className="py-2.5 px-3 font-mono text-[10px] text-ink-muted">
                       {new Date(ord.createdAt).toLocaleDateString()} {new Date(ord.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </td>
 
@@ -306,13 +306,13 @@ export const PharmacyOrdersPage: React.FC = () => {
           size="md"
           footer={
             <div className="flex justify-between w-full items-center">
-              <span className="font-mono text-xs text-gray-500">
+              <span className="font-mono text-xs text-ink-muted">
                 Created: {new Date(selectedOrder.createdAt).toLocaleString()}
               </span>
               <button
                 type="button"
                 onClick={() => setSelectedOrder(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs font-semibold text-gray-700 bg-white hover:bg-sand-100"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs font-semibold text-ink-muted bg-surface hover:bg-sand-100"
               >
                 {t('common:actions.close', 'Close')}
               </button>
@@ -323,36 +323,36 @@ export const PharmacyOrdersPage: React.FC = () => {
             {/* Customer & Branch Grid */}
             <div className="grid grid-cols-2 gap-3 p-3 rounded border border-sand-200 bg-sand-50/60">
               <div>
-                <span className="font-mono text-[10px] text-gray-500 uppercase block">Customer Details</span>
-                <p className="font-bold text-gray-900 mt-0.5">{selectedOrder.customerName}</p>
-                <p className="font-mono text-gray-600">{selectedOrder.customerPhone}</p>
+                <span className="font-mono text-[10px] text-ink-muted uppercase block">Customer Details</span>
+                <p className="font-bold text-ink mt-0.5">{selectedOrder.customerName}</p>
+                <p className="font-mono text-ink-muted">{selectedOrder.customerPhone}</p>
                 {selectedOrder.deliveryAddress && (
-                  <p className="text-[11px] text-gray-600 mt-1">{selectedOrder.deliveryAddress}</p>
+                  <p className="text-[11px] text-ink-muted mt-1">{selectedOrder.deliveryAddress}</p>
                 )}
               </div>
               <div>
-                <span className="font-mono text-[10px] text-gray-500 uppercase block">Fulfillment Branch</span>
-                <p className="font-bold text-gray-900 mt-0.5">{selectedOrder.branchName || 'Pune Station Branch'}</p>
-                <p className="font-mono text-gray-600 mt-1">Payment: {selectedOrder.paymentMethod} ({selectedOrder.paymentStatus})</p>
+                <span className="font-mono text-[10px] text-ink-muted uppercase block">Fulfillment Branch</span>
+                <p className="font-bold text-ink mt-0.5">{selectedOrder.branchName || 'Pune Station Branch'}</p>
+                <p className="font-mono text-ink-muted mt-1">Payment: {selectedOrder.paymentMethod} ({selectedOrder.paymentStatus})</p>
                 <div className="mt-1">{getStatusBadge(selectedOrder.status)}</div>
               </div>
             </div>
 
             {/* Prescribed Items Table */}
             <div>
-              <span className="font-mono text-[10px] text-gray-500 uppercase block mb-1.5 font-bold">
+              <span className="font-mono text-[10px] text-ink-muted uppercase block mb-1.5 font-bold">
                 Items to Dispense
               </span>
               <div className="border border-sand-200 rounded divide-y divide-sand-200">
                 {selectedOrder.items.map(item => (
                   <div key={item.id} className="p-2 flex items-center justify-between">
                     <div>
-                      <p className="font-bold text-gray-900">{item.medicineName}</p>
-                      <p className="text-[10px] text-gray-500 font-mono">
+                      <p className="font-bold text-ink">{item.medicineName}</p>
+                      <p className="text-[10px] text-ink-muted font-mono">
                         Qty: {item.quantity} × ₹{item.unitPrice.toFixed(2)}
                       </p>
                     </div>
-                    <span className="font-mono font-bold text-gray-900">₹{item.total.toFixed(2)}</span>
+                    <span className="font-mono font-bold text-ink">₹{item.total.toFixed(2)}</span>
                   </div>
                 ))}
                 <div className="p-2 bg-sand-50 flex items-center justify-between font-bold">
@@ -364,7 +364,7 @@ export const PharmacyOrdersPage: React.FC = () => {
 
             {/* Workflow Transition Buttons */}
             <div className="space-y-1.5 pt-1">
-              <span className="font-mono text-[10px] text-gray-500 uppercase block font-bold">
+              <span className="font-mono text-[10px] text-ink-muted uppercase block font-bold">
                 Update Status Transition
               </span>
               <div className="grid grid-cols-3 gap-1.5">
@@ -376,7 +376,7 @@ export const PharmacyOrdersPage: React.FC = () => {
                     className={`py-1.5 px-2 rounded text-[11px] font-semibold border transition-colors ${
                       selectedOrder.status === st
                         ? 'bg-pine-700 text-white border-pine-700 shadow-sm'
-                        : 'bg-white hover:bg-sand-100 text-gray-700 border-sand-300'
+                        : 'bg-surface hover:bg-sand-100 text-ink-muted border-sand-300'
                     }`}
                   >
                     {st.replace('_', ' ')}

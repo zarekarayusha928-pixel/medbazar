@@ -170,12 +170,12 @@ export const AdminVerificationPage: React.FC = () => {
   ).length;
 
   return (
-    <div className="space-y-5 font-sans text-gray-900">
+    <div className="space-y-5 font-sans text-ink">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink flex items-center gap-2">
               <ShieldCheck className="w-5 h-5 text-brand-600" />
               <span>Pharmacy Onboarding & Verification Queue</span>
             </h1>
@@ -183,7 +183,7 @@ export const AdminVerificationPage: React.FC = () => {
               {pendingCount} Pending Action
             </Badge>
           </div>
-          <p className="text-xs text-gray-500 mt-1">
+          <p className="text-xs text-ink-muted mt-1">
             Review submitted pharmacy registrations, inspect securely stored documents, and manage verification lifecycle.
           </p>
         </div>
@@ -212,7 +212,7 @@ export const AdminVerificationPage: React.FC = () => {
       </div>
 
       {/* Filters */}
-      <div className="bg-white border border-sand-300 rounded-lg p-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shadow-sm">
+      <div className="bg-surface border border-sand-300 rounded-lg p-3 flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between shadow-sm">
         <div className="flex flex-wrap gap-1.5 text-xs font-mono">
           {[
             'ALL',
@@ -231,7 +231,7 @@ export const AdminVerificationPage: React.FC = () => {
               className={`px-2.5 py-1 rounded transition-colors ${
                 statusFilter === st
                   ? 'bg-brand-600 text-white font-bold'
-                  : 'bg-sand-100 text-gray-700 hover:bg-sand-200'
+                  : 'bg-sand-100 text-ink-muted hover:bg-sand-200'
               }`}
             >
               {st.replace(/_/g, ' ')}
@@ -278,18 +278,18 @@ export const AdminVerificationPage: React.FC = () => {
                 {applications.map((app) => (
                   <TableRow key={app.id}>
                     <TableCell>
-                      <div className="font-bold text-xs text-gray-900">{app.businessName}</div>
-                      <div className="font-mono text-[11px] text-gray-500">
+                      <div className="font-bold text-xs text-ink">{app.businessName}</div>
+                      <div className="font-mono text-[11px] text-ink-muted">
                         Lic: {app.licenseNumber}
                       </div>
-                      <div className="text-[11px] text-gray-500">
+                      <div className="text-[11px] text-ink-muted">
                         {app.city}, {app.state}
                       </div>
                     </TableCell>
                     <TableCell className="text-xs">
-                      <div className="font-semibold text-gray-800">{app.ownerName}</div>
-                      <div className="text-[11px] text-gray-500">{app.ownerEmail}</div>
-                      <div className="text-[11px] font-mono text-gray-500">{app.ownerPhone}</div>
+                      <div className="font-semibold text-ink">{app.ownerName}</div>
+                      <div className="text-[11px] text-ink-muted">{app.ownerEmail}</div>
+                      <div className="text-[11px] font-mono text-ink-muted">{app.ownerPhone}</div>
                     </TableCell>
                     <TableCell className="font-mono text-xs">
                       {app.branches.length} branch(es)
@@ -343,12 +343,12 @@ export const AdminVerificationPage: React.FC = () => {
                   <Badge variant={STATUS_BADGE[selectedApp.status].variant} size="sm" dot>
                     {STATUS_BADGE[selectedApp.status].label}
                   </Badge>
-                  <span className="font-mono text-[11px] text-gray-500">
+                  <span className="font-mono text-[11px] text-ink-muted">
                     Org ID: {selectedApp.organizationId}
                   </span>
                 </div>
                 {selectedApp.reviewRemarks && (
-                  <p className="text-[11px] text-gray-700">
+                  <p className="text-[11px] text-ink-muted">
                     Latest Remarks: <strong>{selectedApp.reviewRemarks}</strong>
                   </p>
                 )}
@@ -421,11 +421,11 @@ export const AdminVerificationPage: React.FC = () => {
                 onSubmit={handleConfirmReview}
                 className="p-3.5 rounded-lg border-2 border-brand-500/40 bg-brand-50/40 space-y-3"
               >
-                <div className="font-bold text-gray-900">
+                <div className="font-bold text-ink">
                   Confirm Action: {reviewAction.replace(/_/g, ' ')}
                 </div>
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">
+                  <label className="block font-semibold text-ink-muted mb-1">
                     Review Remarks{' '}
                     {['REJECT', 'REQUEST_MORE_INFO', 'SUSPEND'].includes(reviewAction) && '*'}
                   </label>
@@ -435,12 +435,12 @@ export const AdminVerificationPage: React.FC = () => {
                     value={remarks}
                     onChange={(e) => setRemarks(e.target.value)}
                     placeholder="Enter verification remarks for the audit log..."
-                    className="w-full px-3 py-2 border border-sand-300 rounded-md bg-white focus:outline-none focus:border-brand-600"
+                    className="w-full px-3 py-2 border border-sand-300 rounded-md bg-surface focus:outline-none focus:border-brand-600"
                   />
                 </div>
                 {reviewAction === 'REQUEST_MORE_INFO' && (
                   <div>
-                    <label className="block font-semibold text-gray-700 mb-1">
+                    <label className="block font-semibold text-ink-muted mb-1">
                       Specific Requested Items (one per line)
                     </label>
                     <textarea
@@ -448,7 +448,7 @@ export const AdminVerificationPage: React.FC = () => {
                       value={requestedItemsText}
                       onChange={(e) => setRequestedItemsText(e.target.value)}
                       placeholder="Clearer scan of Pharmacist Registration&#10;Updated Retail Drug License expiry"
-                      className="w-full px-3 py-2 border border-sand-300 rounded-md bg-white focus:outline-none focus:border-brand-600"
+                      className="w-full px-3 py-2 border border-sand-300 rounded-md bg-surface focus:outline-none focus:border-brand-600"
                     />
                   </div>
                 )}
@@ -471,38 +471,38 @@ export const AdminVerificationPage: React.FC = () => {
             {/* Business & Registration Details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 border border-sand-200 rounded-lg p-3">
               <div>
-                <span className="text-[10px] font-mono uppercase text-gray-500">Legal Entity</span>
-                <p className="font-semibold text-gray-900">{selectedApp.legalName}</p>
+                <span className="text-[10px] font-mono uppercase text-ink-muted">Legal Entity</span>
+                <p className="font-semibold text-ink">{selectedApp.legalName}</p>
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase text-gray-500">
+                <span className="text-[10px] font-mono uppercase text-ink-muted">
                   License Number
                 </span>
-                <p className="font-mono font-semibold text-gray-900">
+                <p className="font-mono font-semibold text-ink">
                   {selectedApp.licenseNumber}
                 </p>
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase text-gray-500">Owner</span>
-                <p className="text-gray-800">
+                <span className="text-[10px] font-mono uppercase text-ink-muted">Owner</span>
+                <p className="text-ink">
                   {selectedApp.ownerName} ({selectedApp.ownerEmail} • {selectedApp.ownerPhone})
                 </p>
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase text-gray-500">
+                <span className="text-[10px] font-mono uppercase text-ink-muted">
                   Registered Pharmacist
                 </span>
-                <p className="text-gray-800">
+                <p className="text-ink">
                   {selectedApp.pharmacistName || '—'}{' '}
                   {selectedApp.pharmacistRegistrationNumber &&
                     `(${selectedApp.pharmacistRegistrationNumber})`}
                 </p>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-[10px] font-mono uppercase text-gray-500">
+                <span className="text-[10px] font-mono uppercase text-ink-muted">
                   Address & Branches ({selectedApp.branches.length})
                 </span>
-                <p className="text-gray-800">
+                <p className="text-ink">
                   {selectedApp.address}, {selectedApp.city}, {selectedApp.state} -{' '}
                   {selectedApp.pincode}
                 </p>
@@ -511,12 +511,12 @@ export const AdminVerificationPage: React.FC = () => {
 
             {/* Uploaded Documents */}
             <div className="space-y-2">
-              <h3 className="font-mono font-bold text-[11px] uppercase text-gray-700 flex items-center gap-1.5">
+              <h3 className="font-mono font-bold text-[11px] uppercase text-ink-muted flex items-center gap-1.5">
                 <Lock className="w-3.5 h-3.5 text-pine-700" />
                 <span>Uploaded Supporting Documents ({selectedApp.documents.length})</span>
               </h3>
               {selectedApp.documents.length === 0 ? (
-                <p className="text-gray-500 italic">No documents uploaded yet.</p>
+                <p className="text-ink-muted italic">No documents uploaded yet.</p>
               ) : (
                 <div className="divide-y divide-sand-200 border border-sand-200 rounded-lg">
                   {selectedApp.documents.map((doc) => (
@@ -525,10 +525,10 @@ export const AdminVerificationPage: React.FC = () => {
                       className="p-2.5 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <div className="font-semibold text-gray-900">
+                        <div className="font-semibold text-ink">
                           {doc.documentType} — {doc.originalFileName}
                         </div>
-                        <div className="font-mono text-[10px] text-gray-500 truncate">
+                        <div className="font-mono text-[10px] text-ink-muted truncate">
                           {doc.mimeType} • {Math.round(doc.sizeBytes / 1024)} KB • SHA256:{' '}
                           {doc.checksumSha256.slice(0, 16)}...
                         </div>
@@ -549,7 +549,7 @@ export const AdminVerificationPage: React.FC = () => {
 
             {/* Verification History */}
             <div className="space-y-2">
-              <h3 className="font-mono font-bold text-[11px] uppercase text-gray-700">
+              <h3 className="font-mono font-bold text-[11px] uppercase text-ink-muted">
                 Verification History & Audit Trail
               </h3>
               <div className="space-y-1.5">
@@ -561,9 +561,9 @@ export const AdminVerificationPage: React.FC = () => {
                     <div>
                       <span className="font-bold">{h.toStatus}</span> by{' '}
                       <span className="font-semibold">{h.actorName}</span> ({h.actorRole}) —{' '}
-                      <span className="text-gray-700">{h.remarks}</span>
+                      <span className="text-ink-muted">{h.remarks}</span>
                     </div>
-                    <span className="font-mono text-[10px] text-gray-400 shrink-0">
+                    <span className="font-mono text-[10px] text-ink-subtle shrink-0">
                       {new Date(h.timestamp).toLocaleString()}
                     </span>
                   </div>
@@ -582,7 +582,7 @@ export const AdminVerificationPage: React.FC = () => {
         size="lg"
       >
         <form onSubmit={handleSaveRequirements} className="space-y-3 text-xs">
-          <p className="text-gray-600">
+          <p className="text-ink-muted">
             Customize required and optional verification documents for your deployment jurisdiction without hardcoding regulatory rules.
           </p>
           <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
@@ -592,7 +592,7 @@ export const AdminVerificationPage: React.FC = () => {
                 className="p-3 rounded border border-sand-200 bg-sand-50/50 flex items-start justify-between gap-3"
               >
                 <div className="flex-1 space-y-1">
-                  <div className="font-mono text-[10px] text-gray-500">{req.code}</div>
+                  <div className="font-mono text-[10px] text-ink-muted">{req.code}</div>
                   <input
                     type="text"
                     value={req.label}
@@ -601,7 +601,7 @@ export const AdminVerificationPage: React.FC = () => {
                       next[idx] = { ...req, label: e.target.value };
                       setEditableReqs(next);
                     }}
-                    className="w-full px-2 py-1 border border-sand-300 rounded font-semibold bg-white"
+                    className="w-full px-2 py-1 border border-sand-300 rounded font-semibold bg-surface"
                   />
                   <input
                     type="text"
@@ -611,7 +611,7 @@ export const AdminVerificationPage: React.FC = () => {
                       next[idx] = { ...req, description: e.target.value };
                       setEditableReqs(next);
                     }}
-                    className="w-full px-2 py-1 border border-sand-300 rounded text-[11px] bg-white"
+                    className="w-full px-2 py-1 border border-sand-300 rounded text-[11px] bg-surface"
                   />
                 </div>
                 <label className="flex items-center gap-1.5 font-semibold pt-4 shrink-0">

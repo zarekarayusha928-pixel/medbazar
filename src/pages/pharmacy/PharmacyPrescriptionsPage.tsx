@@ -1,9 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { FileCheck, Check, X, Eye, HelpCircle, FileText, AlertCircle, ShieldCheck } from 'lucide-react';
-import { Badge } from '@/components/ui/Badge';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
+import { FileText, ExternalLink } from 'lucide-react';
+import { clsx } from 'clsx';
 import { Modal } from '@/components/ui/Modal';
+import { Button } from '@/components/ui/Button';
+import { PageHeader } from '@/components/ui/PageHeader';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
+import { StatusPill } from '@/components/ui/StatusPill';
+import { Textarea } from '@/components/ui/Textarea';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ErrorState } from '@/components/ui/ErrorState';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useToast } from '@/components/ui/Toast';
 import { usePharmacyScope } from '@/layouts/PharmacyDashboardLayout';
 import { useAuth } from '@/context/AuthContext';
@@ -11,49 +17,77 @@ import { prescriptionApi } from '@/services/api/prescriptionApi';
 import { Prescription } from '@/types';
 import { useTranslation } from 'react-i18next';
 
+type RxTab = 'PENDING' | 'APPROVED' | 'REJECTED';
+
 export const PharmacyPrescriptionsPage: React.FC = () => {
-  const { t } = useTranslation(['pharmacy', 'common', 'customer']);
+  const { t } = useTranslation(['pharmacy', 'common']);
   const { showToast } = useToast();
   const { selectedPharmacyId } = usePharmacyScope();
   const { user } = useAuth();
+
   const [prescriptions, setPrescriptions] = useState<Prescription[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<RxTab>('PENDING');
+  const [selectedId, setSelectedId] = useState<string | null>(null);
 
-  const loadPrescriptions = () => {
+  const [rejectingRx, setRejectingRx] = useState<Prescription | null>(null);
+  const [rejectReason, setRejectReason] = useState('Prescription date exceeds 6 months validity');
+  const [requestInfoRx, setRequestInfoRx] = useState<Prescription | null>(null);
+  const [infoRequestText, setInfoRequestText] = useState(
+    'Please upload a clear image showing doctor signature and medical registration number.'
+  );
+  const [isUpdating, setIsUpdating] = useState(false);
+
+  const loadPrescriptions = useCallback(() => {
     setLoading(true);
     setError(null);
     prescriptionApi
       .getPrescriptions({ organizationId: selectedPharmacyId || undefined })
       .then((data) => {
-        setPrescriptions(data || []);
+        const list = data || [];
+        setPrescriptions(list);
       })
       .catch((err: any) => {
         setError(err?.message || 'Unable to load prescription verification queue.');
       })
       .finally(() => setLoading(false));
-  };
+  }, [selectedPharmacyId]);
 
   useEffect(() => {
     loadPrescriptions();
-  }, [selectedPharmacyId]);
+    const onMode = () => loadPrescriptions();
+    window.addEventListener('medbazar:mock-mode-changed', onMode);
+    return () => window.removeEventListener('medbazar:mock-mode-changed', onMode);
+  }, [loadPrescriptions]);
 
-  // Modal states
-  const [viewingRx, setViewingRx] = useState<Prescription | null>(null);
-  const [rejectingRx, setRejectingRx] = useState<Prescription | null>(null);
-  const [rejectReason, setRejectReason] = useState('Prescription date exceeds 6 months validity');
-  const [requestInfoRx, setRequestInfoRx] = useState<Prescription | null>(null);
-  const [infoRequestText, setInfoRequestText] = useState('Please upload a clear image showing doctor signature and medical registration number.');
+  const counts = useMemo(() => {
+    const pending = prescriptions.filter(
+      (p) => p.status === 'PENDING_REVIEW' || p.status === 'UPLOADED' || p.status === 'NEEDS_INFORMATION'
+    ).length;
+    const approved = prescriptions.filter((p) => p.status === 'APPROVED').length;
+    const rejected = prescriptions.filter((p) => p.status === 'REJECTED').length;
+    return { pending, approved, rejected };
+  }, [prescriptions]);
 
-  // Action: VIEW
-  const handleView = (rx: Prescription) => {
-    setViewingRx(rx);
-  };
+  const filtered = useMemo(() => {
+    return prescriptions.filter((p) => {
+      if (activeTab === 'PENDING') {
+        return p.status === 'PENDING_REVIEW' || p.status === 'UPLOADED' || p.status === 'NEEDS_INFORMATION';
+      }
+      if (activeTab === 'APPROVED') return p.status === 'APPROVED';
+      return p.status === 'REJECTED';
+    });
+  }, [prescriptions, activeTab]);
 
-  // Action: APPROVE
+  const activeRx = useMemo(() => {
+    return filtered.find((p) => p.id === selectedId) || filtered[0] || null;
+  }, [filtered, selectedId]);
+
   const handleApprove = async (rx: Prescription) => {
     const reviewer = user?.name || 'Pharmacist';
     try {
+      setIsUpdating(true);
       const updatedRx = await prescriptionApi.updatePrescriptionStatus(
         rx.id,
         'APPROVED',
@@ -63,22 +97,19 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
       setPrescriptions((prev) =>
         prev.map((p) => (p.id === rx.id ? { ...p, ...updatedRx, status: 'APPROVED' } : p))
       );
-      showToast(
-        'Prescription Approved',
-        `Approved Rx #${rx.id} for ${rx.customerName}. Order marked verified.`,
-        'success'
-      );
-      if (viewingRx?.id === rx.id) setViewingRx(null);
+      showToast('Prescription Approved', `Approved Rx #${rx.id} for ${rx.customerName}.`, 'success');
     } catch (err: any) {
       showToast('Approval Failed', err?.message || 'Could not approve prescription.', 'error');
+    } finally {
+      setIsUpdating(false);
     }
   };
 
-  // Action: REJECT
   const handleRejectConfirm = async () => {
     if (!rejectingRx) return;
     const reviewer = user?.name || 'Pharmacist';
     try {
+      setIsUpdating(true);
       const updatedRx = await prescriptionApi.updatePrescriptionStatus(
         rejectingRx.id,
         'REJECTED',
@@ -88,19 +119,20 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
       setPrescriptions((prev) =>
         prev.map((p) => (p.id === rejectingRx.id ? { ...p, ...updatedRx, status: 'REJECTED' } : p))
       );
-      showToast('Prescription Rejected', `Prescription #${rejectingRx.id} rejected. Reason logged.`, 'error');
+      showToast('Prescription Rejected', `Rx #${rejectingRx.id} rejected.`, 'error');
       setRejectingRx(null);
-      if (viewingRx?.id === rejectingRx.id) setViewingRx(null);
     } catch (err: any) {
       showToast('Rejection Failed', err?.message || 'Could not reject prescription.', 'error');
+    } finally {
+      setIsUpdating(false);
     }
   };
 
-  // Action: REQUEST INFORMATION
   const handleRequestInfoConfirm = async () => {
     if (!requestInfoRx) return;
     const reviewer = user?.name || 'Pharmacist';
     try {
+      setIsUpdating(true);
       const updatedRx = await prescriptionApi.updatePrescriptionStatus(
         requestInfoRx.id,
         'NEEDS_INFORMATION',
@@ -110,15 +142,16 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
       setPrescriptions((prev) =>
         prev.map((p) => (p.id === requestInfoRx.id ? { ...p, ...updatedRx, status: 'NEEDS_INFORMATION' } : p))
       );
-      showToast('Information Requested', `Alert dispatched to ${requestInfoRx.customerName} requesting updated Rx details.`, 'info');
+      showToast('Information Requested', `Alert dispatched to ${requestInfoRx.customerName}.`, 'info');
       setRequestInfoRx(null);
-      if (viewingRx?.id === requestInfoRx.id) setViewingRx(null);
     } catch (err: any) {
-      showToast('Update Failed', err?.message || 'Could not request additional prescription information.', 'error');
+      showToast('Update Failed', err?.message || 'Could not update prescription.', 'error');
+    } finally {
+      setIsUpdating(false);
     }
   };
 
-  if (loading) {
+  if (loading && prescriptions.length === 0) {
     return (
       <div className="py-16">
         <LoadingState message="Loading prescription verification queue..." />
@@ -126,7 +159,7 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
     );
   }
 
-  if (error) {
+  if (error && prescriptions.length === 0) {
     return (
       <div className="py-12 max-w-xl mx-auto">
         <ErrorState message={error} onRetry={loadPrescriptions} />
@@ -135,287 +168,227 @@ export const PharmacyPrescriptionsPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4 font-sans text-gray-900">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
-        <div>
-          <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
-              {t('pharmacy:prescriptions.title', 'Prescription Verification Queue')}
-            </h1>
-            <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
-              Schedule H / H1 Drugs
-            </span>
+    <div className="space-y-6">
+      <PageHeader
+        title={t('pharmacy:prescriptions.title', 'Prescriptions')}
+        subtitle="Review uploaded prescriptions and verify before dispensing."
+        actions={
+          <SegmentedControl<RxTab>
+            ariaLabel="Prescription status filter"
+            value={activeTab}
+            onChange={(tab) => {
+              setActiveTab(tab);
+              setSelectedId(null);
+            }}
+            size="sm"
+            options={[
+              { value: 'PENDING', label: `Pending (${counts.pending})` },
+              { value: 'APPROVED', label: 'Approved' },
+              { value: 'REJECTED', label: 'Rejected' },
+            ]}
+          />
+        }
+      />
+
+      {filtered.length === 0 ? (
+        <EmptyState
+          title="No prescriptions in this queue"
+          description="Uploaded customer prescriptions will appear here for pharmacist verification."
+        />
+      ) : (
+        /* Split-pane layout matching MedBazar-Dark-10-prescription-review */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Queue List */}
+          <div className="lg:col-span-4 bg-surface rounded-card border border-line overflow-hidden">
+            <ul className="divide-y divide-line">
+              {filtered.map((rx) => {
+                const isSelected = activeRx?.id === rx.id;
+                return (
+                  <li key={rx.id}>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedId(rx.id)}
+                      className={clsx(
+                        'w-full text-left px-4 py-3.5 flex items-center justify-between gap-3 transition-colors',
+                        isSelected
+                          ? 'bg-tint-lime-bg'
+                          : 'hover:bg-surface-subtle'
+                      )}
+                    >
+                      <div className="min-w-0">
+                        <p className="text-body font-medium text-ink truncate">{rx.customerName}</p>
+                        <p className="text-label text-ink-muted truncate tabular-nums mt-0.5">
+                          Rx-{rx.id} • {rx.createdAt ? new Date(rx.createdAt).toLocaleDateString('en-IN') : '—'}
+                        </p>
+                      </div>
+                      <StatusPill
+                        status={rx.status === 'UPLOADED' ? 'NEW' : rx.status}
+                        label={rx.status === 'UPLOADED' ? 'New' : undefined}
+                        variant={rx.status === 'UPLOADED' ? 'lime' : undefined}
+                      />
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">
-            {t('pharmacy:prescriptions.pendingVerification', 'Mandatory pharmacist clinical review before order confirmation and dispensing')}
-          </p>
-        </div>
-      </div>
 
-      {/* Prescription Queue Table - Compact, Hairline Borders, Mono Numerals */}
-      <div className="bg-white border border-sand-300 rounded-md overflow-hidden shadow-sm">
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead>
-              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
-                <th className="py-2.5 px-3">{t('pharmacy:prescriptions.patient', 'Customer')}</th>
-                <th className="py-2.5 px-3">{t('common:nav.orders', 'Order')}</th>
-                <th className="py-2.5 px-3">{t('customer:orderList.orderDate', 'Uploaded Date')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:inventory.status', 'Status')}</th>
-                <th className="py-2.5 px-3">{t('pharmacy:prescriptions.doctor', 'Reviewer')}</th>
-                <th className="py-2.5 px-3 text-right">{t('common:actions.actions', 'Action')}</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-sand-200">
-              {prescriptions.map((rx) => (
-                <tr key={rx.id} className="hover:bg-sand-50/50 transition-colors">
-                  {/* Customer */}
-                  <td className="py-2.5 px-3">
-                    <span className="font-semibold text-gray-900 block">{rx.customerName}</span>
-                    <span className="font-mono text-[10px] text-gray-500">{rx.customerPhone}</span>
-                  </td>
+          {/* Right Review Panel */}
+          {activeRx && (
+            <div className="lg:col-span-8 mb-card-glow bg-surface rounded-card border border-line p-5 sm:p-6 space-y-5">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h2 className="text-card-title text-ink">
+                    Rx-{activeRx.id} · {activeRx.customerName}
+                  </h2>
+                  <p className="text-label-md text-ink-muted mt-0.5">
+                    {activeRx.doctorName ? `${activeRx.doctorName} · ` : ''}
+                    {activeRx.customerPhone || 'No phone on record'}
+                    {activeRx.createdAt ? ` · Uploaded ${new Date(activeRx.createdAt).toLocaleDateString('en-IN')}` : ''}
+                  </p>
+                </div>
+                <StatusPill status={activeRx.status} />
+              </div>
 
-                  {/* Order */}
-                  <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
-                    {rx.orderId ? `#MB-2026-8801` : 'Direct Upload'}
-                  </td>
-
-                  {/* Uploaded date */}
-                  <td className="py-2.5 px-3 font-mono text-[10px] text-gray-600">
-                    {new Date(rx.uploadedAt || rx.createdAt).toLocaleDateString()} {new Date(rx.uploadedAt || rx.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                  </td>
-
-                  {/* Status */}
-                  <td className="py-2.5 px-3">
-                    {rx.status === 'APPROVED' && <Badge variant="success" size="sm">{t('customer:orderList.statusDelivered', 'Approved')}</Badge>}
-                    {rx.status === 'PENDING_REVIEW' && <Badge variant="warning" size="sm">{t('pharmacy:prescriptions.pendingVerification', 'Pending Review')}</Badge>}
-                    {rx.status === 'REJECTED' && <Badge variant="danger" size="sm">{t('customer:orderList.statusCancelled', 'Rejected')}</Badge>}
-                    {rx.status === 'NEEDS_INFORMATION' && <Badge variant="info" size="sm">{t('pharmacy:prescriptions.requestInfo', 'Needs Info')}</Badge>}
-                  </td>
-
-                  {/* Reviewer */}
-                  <td className="py-2.5 px-3 text-gray-700 text-[11px]">
-                    {rx.reviewedBy ? (
-                      <span className="font-mono text-[10px] text-gray-800">{rx.reviewedBy}</span>
-                    ) : (
-                      <span className="text-gray-400 italic">Unassigned</span>
-                    )}
-                  </td>
-
-                  {/* Action Buttons: VIEW, APPROVE, REJECT, REQUEST INFORMATION */}
-                  <td className="py-2.5 px-3 text-right">
-                    <div className="flex items-center justify-end gap-1.5 flex-wrap">
-                      <button
-                        type="button"
-                        onClick={() => handleView(rx)}
-                        className="px-2 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-pine-800 font-semibold text-[11px] transition-colors"
-                      >
-                        {t('common:actions.view', 'VIEW')}
-                      </button>
-
-                      {rx.status === 'PENDING_REVIEW' && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => handleApprove(rx)}
-                            className="px-2 py-1 rounded bg-pine-700 hover:bg-pine-800 text-white font-semibold text-[11px] transition-colors shadow-sm"
-                          >
-                            {t('pharmacy:prescriptions.approve', 'APPROVE')}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setRejectingRx(rx)}
-                            className="px-2 py-1 rounded bg-white hover:bg-red-50 text-red-700 border border-red-300 font-semibold text-[11px] transition-colors"
-                          >
-                            {t('pharmacy:prescriptions.reject', 'REJECT')}
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setRequestInfoRx(rx)}
-                            className="px-2 py-1 rounded bg-white hover:bg-sand-100 text-gray-700 border border-sand-300 font-semibold text-[11px] transition-colors"
-                          >
-                            {t('pharmacy:prescriptions.requestInfo', 'REQUEST INFO')}
-                          </button>
-                        </>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* Prescription Image Preview */}
+                <div className="rounded-card bg-surface-sage border border-line min-h-[240px] flex flex-col items-center justify-center p-4 overflow-hidden">
+                  {activeRx.fileType === 'IMAGE' && activeRx.fileUrl ? (
+                    <img
+                      src={activeRx.fileUrl}
+                      alt={`Prescription ${activeRx.id}`}
+                      className="max-h-72 w-full object-contain rounded-lg"
+                    />
+                  ) : (
+                    <div className="text-center space-y-2 text-ink-muted">
+                      <FileText className="w-8 h-8 mx-auto" strokeWidth={1.5} />
+                      <p className="text-label-md">{activeRx.fileName || 'Prescription document'}</p>
+                      {activeRx.fileUrl && (
+                        <a
+                          href={activeRx.fileUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1 text-label-md font-medium text-accent hover:underline"
+                        >
+                          Open file <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.7} />
+                        </a>
                       )}
                     </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </div>
+                  )}
+                </div>
 
-      {/* VIEW Modal */}
-      {viewingRx && (
-        <Modal
-          isOpen={true}
-          onClose={() => setViewingRx(null)}
-          title={`Prescription Record: ${viewingRx.customerName}`}
-          size="lg"
-          footer={
-            <div className="flex items-center justify-between w-full">
-              <span className="font-mono text-[11px] text-gray-500">
-                Uploaded: {new Date(viewingRx.createdAt).toLocaleString()}
-              </span>
-              <div className="flex items-center gap-2">
-                {viewingRx.status === 'PENDING_REVIEW' && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setRejectingRx(viewingRx)}
-                      className="px-3 py-1.5 rounded border border-red-300 bg-red-50 text-red-700 text-xs font-semibold"
-                    >
-                      Reject
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setRequestInfoRx(viewingRx)}
-                      className="px-3 py-1.5 rounded border border-sand-300 bg-white text-gray-700 text-xs font-semibold"
-                    >
-                      Request Info
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleApprove(viewingRx)}
-                      className="px-3 py-1.5 rounded bg-pine-700 text-white text-xs font-semibold"
-                    >
-                      Approve & Dispense
-                    </button>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setViewingRx(null)}
-                  className="px-3 py-1.5 rounded border border-sand-300 bg-white text-gray-700 text-xs font-semibold"
+                {/* Details & Review Metadata */}
+                <div className="space-y-4">
+                  <h3 className="text-label-md font-semibold text-ink">Verification details</h3>
+                  <dl className="divide-y divide-line border border-line rounded-lg text-label-md">
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <dt className="text-ink-muted">Patient</dt>
+                      <dd className="font-medium text-ink truncate">{activeRx.customerName}</dd>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <dt className="text-ink-muted">Linked order</dt>
+                      <dd className="font-medium text-ink tabular-nums">{activeRx.orderId || '—'}</dd>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <dt className="text-ink-muted">Document</dt>
+                      <dd className="font-medium text-ink truncate max-w-[160px]">{activeRx.fileName || '—'}</dd>
+                    </div>
+                    <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
+                      <dt className="text-ink-muted">Reviewed by</dt>
+                      <dd className="font-medium text-ink truncate">{activeRx.reviewedBy || 'Pending'}</dd>
+                    </div>
+                  </dl>
+
+                  {activeRx.notes && (
+                    <div className="rounded-lg bg-surface-subtle border border-line p-3 text-label-md text-ink-muted">
+                      <span className="font-medium text-ink block mb-1">Pharmacist notes</span>
+                      {activeRx.notes}
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Action Bar matching Dark-10 */}
+              <div className="flex flex-wrap items-center justify-end gap-2.5 pt-4 border-t border-line">
+                <Button
+                  variant="secondary"
+                  size="md"
+                  disabled={isUpdating}
+                  onClick={() => setRequestInfoRx(activeRx)}
                 >
-                  Close
-                </button>
+                  Request info
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="md"
+                  disabled={isUpdating || activeRx.status === 'REJECTED'}
+                  onClick={() => setRejectingRx(activeRx)}
+                >
+                  Reject
+                </Button>
+                <Button
+                  size="md"
+                  isLoading={isUpdating}
+                  disabled={activeRx.status === 'APPROVED'}
+                  onClick={() => handleApprove(activeRx)}
+                >
+                  Approve &amp; create order
+                </Button>
               </div>
             </div>
-          }
-        >
-          <div className="space-y-4 text-xs font-sans">
-            <div className="grid grid-cols-2 gap-3 p-3 rounded border border-sand-200 bg-sand-50/70">
-              <div>
-                <span className="font-mono text-[10px] text-gray-500 uppercase block">Patient Name</span>
-                <p className="font-bold text-gray-900">{viewingRx.customerName}</p>
-                <p className="font-mono text-gray-600">{viewingRx.customerPhone}</p>
-              </div>
-              <div>
-                <span className="font-mono text-[10px] text-gray-500 uppercase block">Doctor & Notes</span>
-                <p className="font-bold text-gray-900">{viewingRx.doctorName || 'Dr. Patil (MBBS, MD)'}</p>
-                <p className="text-gray-600 text-[11px]">{viewingRx.notes || 'Schedule H Medication Order'}</p>
-              </div>
-            </div>
-
-            <div className="border border-sand-300 rounded overflow-hidden bg-sand-100 flex items-center justify-center p-2 min-h-[260px]">
-              <img
-                src={viewingRx.fileUrl}
-                alt="Prescription Document Preview"
-                className="max-h-72 object-contain rounded"
-              />
-            </div>
-          </div>
-        </Modal>
+          )}
+        </div>
       )}
 
-      {/* REJECT Modal */}
-      {rejectingRx && (
-        <Modal
-          isOpen={true}
-          onClose={() => setRejectingRx(null)}
-          title={`Reject Prescription #${rejectingRx.id}`}
-          size="sm"
-          footer={
-            <div className="flex justify-end gap-2 w-full">
-              <button
-                type="button"
-                onClick={() => setRejectingRx(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 bg-white text-xs text-gray-700 font-semibold"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleRejectConfirm}
-                className="px-3 py-1.5 rounded bg-red-600 hover:bg-red-700 text-white text-xs font-semibold"
-              >
-                Confirm Rejection
-              </button>
-            </div>
-          }
-        >
-          <div className="space-y-3 text-xs">
-            <p className="text-gray-600">
-              Please specify the clinical reason for rejecting prescription for <span className="font-bold">{rejectingRx.customerName}</span>:
-            </p>
-            <div>
-              <label htmlFor="rx-reject-reason" className="block text-gray-700 font-semibold mb-1">Reason for Rejection</label>
-              <select
-                id="rx-reject-reason"
-                value={rejectReason}
-                onChange={(e) => setRejectReason(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded bg-white text-xs text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
-              >
-                <option value="Prescription date exceeds 6 months validity">Prescription date exceeds 6 months validity</option>
-                <option value="Doctor medical council registration number missing">Doctor medical council registration number missing</option>
-                <option value="Illegible handwriting or dosage ambiguity">Illegible handwriting or dosage ambiguity</option>
-                <option value="Medication dosage exceeds safe therapeutic limits">Medication dosage exceeds safe therapeutic limits</option>
-                <option value="Prescription image cropped or incomplete">Prescription image cropped or incomplete</option>
-              </select>
-            </div>
-          </div>
-        </Modal>
-      )}
+      {/* Reject Modal */}
+      <Modal
+        isOpen={Boolean(rejectingRx)}
+        onClose={() => setRejectingRx(null)}
+        title="Reject prescription"
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRejectingRx(null)} disabled={isUpdating}>
+              Cancel
+            </Button>
+            <Button variant="danger" isLoading={isUpdating} onClick={handleRejectConfirm}>
+              Confirm reject
+            </Button>
+          </>
+        }
+      >
+        <Textarea
+          label="Rejection reason"
+          value={rejectReason}
+          onChange={(e) => setRejectReason(e.target.value)}
+          rows={3}
+        />
+      </Modal>
 
-      {/* REQUEST INFORMATION Modal */}
-      {requestInfoRx && (
-        <Modal
-          isOpen={true}
-          onClose={() => setRequestInfoRx(null)}
-          title={`Request Clarification: ${requestInfoRx.customerName}`}
-          size="sm"
-          footer={
-            <div className="flex justify-end gap-2 w-full">
-              <button
-                type="button"
-                onClick={() => setRequestInfoRx(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 bg-white text-xs text-gray-700 font-semibold hover:bg-sand-100 focus-visible:ring-2 focus-visible:ring-pine-600"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                onClick={handleRequestInfoConfirm}
-                className="px-3 py-1.5 rounded bg-pine-700 hover:bg-pine-800 text-white text-xs font-semibold focus-visible:ring-2 focus-visible:ring-pine-600"
-              >
-                Send Request
-              </button>
-            </div>
-          }
-        >
-          <div className="space-y-3 text-xs">
-            <p className="text-gray-600">
-              An SMS and in-app message will be sent to the customer requesting the clarification below:
-            </p>
-            <div>
-              <label htmlFor="rx-info-text" className="block text-gray-700 font-semibold mb-1">Message to Patient</label>
-              <textarea
-                id="rx-info-text"
-                rows={3}
-                value={infoRequestText}
-                onChange={(e) => setInfoRequestText(e.target.value)}
-                className="w-full p-2 border border-sand-300 rounded bg-white text-xs text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
-              />
-            </div>
-          </div>
-        </Modal>
-      )}
+      {/* Request Info Modal */}
+      <Modal
+        isOpen={Boolean(requestInfoRx)}
+        onClose={() => setRequestInfoRx(null)}
+        title="Request additional information"
+        size="sm"
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setRequestInfoRx(null)} disabled={isUpdating}>
+              Cancel
+            </Button>
+            <Button isLoading={isUpdating} onClick={handleRequestInfoConfirm}>
+              Send request
+            </Button>
+          </>
+        }
+      >
+        <Textarea
+          label="Message to patient"
+          value={infoRequestText}
+          onChange={(e) => setInfoRequestText(e.target.value)}
+          rows={3}
+        />
+      </Modal>
     </div>
   );
 };

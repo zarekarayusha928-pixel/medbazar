@@ -65,7 +65,7 @@ export const ForgotPasswordPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+    <div className="min-h-screen bg-sand-50 text-ink flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
       <div className="absolute top-4 right-4">
         <LanguageSelector />
       </div>
@@ -79,34 +79,34 @@ export const ForgotPasswordPage: React.FC = () => {
           <div className="w-12 h-12 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm group-hover:bg-brand-700 transition-colors">
             <Pill className="w-7 h-7" />
           </div>
-          <span className="text-3xl font-extrabold text-gray-900 tracking-tight">
+          <span className="text-3xl font-extrabold text-ink tracking-tight">
             Med<span className="text-brand-600">Bazar</span>
           </span>
         </Link>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
           {t('auth:forgotPassword.title')}
         </h1>
-        <p className="mt-1 text-xs text-gray-600">
+        <p className="mt-1 text-xs text-ink-muted">
           {t('auth:forgotPassword.subtitle')}
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white border border-sand-300 rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-surface border border-sand-300 rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
           {isSuccess ? (
             /* Success State Card */
             <div className="text-center space-y-5 py-2 animate-fadeIn" role="status">
-              <div className="w-14 h-14 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-14 h-14 rounded-lg bg-status-success-bg text-status-success border border-status-success-border flex items-center justify-center mx-auto shadow-sm">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-lg font-extrabold text-gray-900">Instructions Dispatched</h2>
-                <p className="text-xs text-gray-600 leading-relaxed">
+                <h2 className="text-lg font-extrabold text-ink">Instructions Dispatched</h2>
+                <p className="text-xs text-ink-muted leading-relaxed">
                   We have dispatched secure recovery instructions to{' '}
-                  <span className="font-bold text-gray-900 font-mono">{identifier}</span>.
+                  <span className="font-bold text-ink font-mono">{identifier}</span>.
                 </p>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   Please check your inbox or SMS messages. The reset link is valid for 15 minutes.
                 </p>
               </div>
@@ -124,7 +124,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     type="button"
                     onClick={handleResend}
                     disabled={isLoading}
-                    className="text-xs text-brand-700 hover:text-brand-800 font-semibold flex items-center gap-1 hover:underline disabled:text-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+                    className="text-xs text-brand-700 hover:text-brand-800 font-semibold flex items-center gap-1 hover:underline disabled:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                     <span>Resend instructions</span>
@@ -136,7 +136,7 @@ export const ForgotPasswordPage: React.FC = () => {
                       setIsSuccess(false);
                       setIdentifier('');
                     }}
-                    className="text-xs text-gray-600 hover:text-gray-900 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+                    className="text-xs text-ink-muted hover:text-ink hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                   >
                     Change email/phone
                   </button>
@@ -146,7 +146,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <div className="pt-3 border-t border-sand-200">
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+                  className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Sign In</span>
@@ -160,7 +160,7 @@ export const ForgotPasswordPage: React.FC = () => {
               {error && (
                 <div
                   role="alert"
-                  className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5 animate-fadeIn"
+                  className="p-3.5 rounded-lg bg-status-danger-bg border border-status-danger-border text-status-danger text-xs flex items-start gap-2.5 animate-fadeIn"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
@@ -171,13 +171,13 @@ export const ForgotPasswordPage: React.FC = () => {
               <div className="space-y-1.5 text-left">
                 <label
                   htmlFor="forgot-identifier"
-                  className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
+                  className="block text-xs font-semibold text-ink-muted tracking-wider select-none"
                 >
                   Registered Email Address or Mobile Number <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
 
                 <div className="relative rounded-lg shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-subtle">
                     {identifier.includes('@') ? (
                       <Mail className="w-4 h-4" />
                     ) : (
@@ -201,13 +201,13 @@ export const ForgotPasswordPage: React.FC = () => {
                     aria-describedby={error ? 'forgot-error' : 'forgot-helper'}
                     className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
                       error
-                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-red-50/20'
-                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-white text-gray-900'
-                    } disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
+                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                    } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                   />
                 </div>
 
-                <p id="forgot-helper" className="text-[11px] text-gray-500 mt-1">
+                <p id="forgot-helper" className="text-[11px] text-ink-muted mt-1">
                   We'll verify your registered account and send an authentication reset link.
                 </p>
               </div>
@@ -226,7 +226,7 @@ export const ForgotPasswordPage: React.FC = () => {
               <div className="text-center pt-2 border-t border-sand-200">
                 <Link
                   to="/login"
-                  className="inline-flex items-center gap-1.5 text-xs text-gray-600 hover:text-gray-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+                  className="inline-flex items-center gap-1.5 text-xs text-ink-muted hover:text-ink font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                 >
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>{t('auth:forgotPassword.backToLogin')}</span>
@@ -236,8 +236,8 @@ export const ForgotPasswordPage: React.FC = () => {
           )}
         </div>
 
-        <div className="mt-6 text-center flex items-center justify-center gap-1.5 text-xs text-gray-500 font-sans">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+        <div className="mt-6 text-center flex items-center justify-center gap-1.5 text-xs text-ink-muted font-sans">
+          <ShieldCheck className="w-4 h-4 text-status-success" />
           <span>Encrypted Account Recovery Protocol</span>
         </div>
       </div>

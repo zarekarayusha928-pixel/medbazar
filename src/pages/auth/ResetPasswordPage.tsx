@@ -67,7 +67,7 @@ export const ResetPasswordPage: React.FC = () => {
   const hasLetter = /[a-zA-Z]/.test(password);
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
+    <div className="min-h-screen bg-sand-50 text-ink flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
       <div className="absolute top-4 right-4">
         <LanguageSelector />
       </div>
@@ -81,30 +81,30 @@ export const ResetPasswordPage: React.FC = () => {
           <div className="w-12 h-12 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm group-hover:bg-brand-700 transition-colors">
             <Pill className="w-7 h-7" />
           </div>
-          <span className="text-3xl font-extrabold text-gray-900 tracking-tight">
+          <span className="text-3xl font-extrabold text-ink tracking-tight">
             Med<span className="text-brand-600">Bazar</span>
           </span>
         </Link>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-ink">
           {t('auth:resetPassword.title')}
         </h1>
-        <p className="mt-1 text-xs text-gray-600">
+        <p className="mt-1 text-xs text-ink-muted">
           {t('auth:resetPassword.subtitle')}
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white border border-sand-300 rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
+        <div className="bg-surface border border-sand-300 rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
           {isSuccess ? (
             /* Success State Card */
             <div className="text-center space-y-5 py-2 animate-fadeIn" role="status">
-              <div className="w-14 h-14 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto shadow-sm">
+              <div className="w-14 h-14 rounded-lg bg-status-success-bg text-status-success border border-status-success-border flex items-center justify-center mx-auto shadow-sm">
                 <CheckCircle2 className="w-8 h-8" />
               </div>
 
               <div className="space-y-1.5">
-                <h2 className="text-lg font-extrabold text-gray-900">Password Reset Completed</h2>
-                <p className="text-xs text-gray-600 leading-relaxed">
+                <h2 className="text-lg font-extrabold text-ink">Password Reset Completed</h2>
+                <p className="text-xs text-ink-muted leading-relaxed">
                   Your password has been changed securely. You can now use your new password to access Med Bazar.
                 </p>
               </div>
@@ -124,7 +124,7 @@ export const ResetPasswordPage: React.FC = () => {
               {errors.general && (
                 <div
                   role="alert"
-                  className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5 animate-fadeIn"
+                  className="p-3.5 rounded-lg bg-status-danger-bg border border-status-danger-border text-status-danger text-xs flex items-start gap-2.5 animate-fadeIn"
                 >
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
                   <span>{errors.general}</span>
@@ -135,12 +135,12 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="space-y-1.5 text-left">
                 <label
                   htmlFor="reset-password"
-                  className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
+                  className="block text-xs font-semibold text-ink-muted tracking-wider select-none"
                 >
                   New Password <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <div className="relative rounded-lg shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-subtle">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -159,15 +159,15 @@ export const ResetPasswordPage: React.FC = () => {
                     aria-describedby={errors.password ? 'password-error' : undefined}
                     className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-10 py-2.5 transition-all duration-150 ${
                       errors.password
-                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-red-50/20'
-                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-white text-gray-900'
-                    } disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
+                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                    } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
                     aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none focus:text-brand-600 transition-colors"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-subtle hover:text-ink-muted focus:outline-none focus:text-brand-600 transition-colors"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
@@ -175,21 +175,21 @@ export const ResetPasswordPage: React.FC = () => {
 
                 {/* Password Strength Requirement Indicators */}
                 {password.length > 0 && (
-                  <div className="flex items-center gap-3 pt-1 text-[11px] text-gray-500 font-mono">
-                    <span className={`flex items-center gap-1 ${hasMinLength ? 'text-emerald-700 font-bold' : 'text-gray-400'}`}>
+                  <div className="flex items-center gap-3 pt-1 text-[11px] text-ink-muted font-mono">
+                    <span className={`flex items-center gap-1 ${hasMinLength ? 'text-status-success font-bold' : 'text-ink-subtle'}`}>
                       ✓ 8+ chars
                     </span>
-                    <span className={`flex items-center gap-1 ${hasLetter ? 'text-emerald-700 font-bold' : 'text-gray-400'}`}>
+                    <span className={`flex items-center gap-1 ${hasLetter ? 'text-status-success font-bold' : 'text-ink-subtle'}`}>
                       ✓ Letters
                     </span>
-                    <span className={`flex items-center gap-1 ${hasNumber ? 'text-emerald-700 font-bold' : 'text-gray-400'}`}>
+                    <span className={`flex items-center gap-1 ${hasNumber ? 'text-status-success font-bold' : 'text-ink-subtle'}`}>
                       ✓ Numbers
                     </span>
                   </div>
                 )}
 
                 {errors.password && (
-                  <p id="password-error" role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
+                  <p id="password-error" role="alert" className="text-xs text-status-danger font-medium flex items-center gap-1 mt-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{errors.password}</span>
                   </p>
@@ -200,12 +200,12 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="space-y-1.5 text-left">
                 <label
                   htmlFor="reset-confirm-password"
-                  className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
+                  className="block text-xs font-semibold text-ink-muted tracking-wider select-none"
                 >
                   Confirm New Password <span className="text-red-500" aria-hidden="true">*</span>
                 </label>
                 <div className="relative rounded-lg shadow-sm">
-                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
+                  <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-ink-subtle">
                     <Lock className="w-4 h-4" />
                   </div>
                   <input
@@ -224,21 +224,21 @@ export const ResetPasswordPage: React.FC = () => {
                     aria-describedby={errors.confirmPassword ? 'confirm-password-error' : undefined}
                     className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-10 py-2.5 transition-all duration-150 ${
                       errors.confirmPassword
-                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-red-50/20'
-                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-white text-gray-900'
-                    } disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+                        ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
+                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                    } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                   />
                   <button
                     type="button"
                     onClick={() => setShowConfirmPassword(!showConfirmPassword)}
                     aria-label={showConfirmPassword ? 'Hide password' : 'Show password'}
-                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none focus:text-brand-600 transition-colors"
+                    className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-ink-subtle hover:text-ink-muted focus:outline-none focus:text-brand-600 transition-colors"
                   >
                     {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
                 {errors.confirmPassword && (
-                  <p id="confirm-password-error" role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
+                  <p id="confirm-password-error" role="alert" className="text-xs text-status-danger font-medium flex items-center gap-1 mt-1">
                     <AlertCircle className="w-3.5 h-3.5 shrink-0" />
                     <span>{errors.confirmPassword}</span>
                   </p>
@@ -259,7 +259,7 @@ export const ResetPasswordPage: React.FC = () => {
               <div className="text-center pt-2 border-t border-sand-200">
                 <Link
                   to="/login"
-                  className="text-xs text-gray-600 hover:text-gray-900 font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+                  className="text-xs text-ink-muted hover:text-ink font-semibold focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
                 >
                   ← {t('auth:forgotPassword.backToLogin')}
                 </Link>
@@ -268,8 +268,8 @@ export const ResetPasswordPage: React.FC = () => {
           )}
         </div>
 
-        <div className="mt-6 text-center flex items-center justify-center gap-1.5 text-xs text-gray-500 font-sans">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
+        <div className="mt-6 text-center flex items-center justify-center gap-1.5 text-xs text-ink-muted font-sans">
+          <ShieldCheck className="w-4 h-4 text-status-success" />
           <span>Multi-Tenant Password Security Standards</span>
         </div>
       </div>

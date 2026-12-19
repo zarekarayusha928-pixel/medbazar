@@ -876,6 +876,43 @@ medbazar-new/
 
 ---
 
+## Light + Dark Theme, Cursor Glow & 12-Mockup SaaS Redesign — Completed
+
+- **Reference Mockups & Brand Assets:**
+  - Extracted 12 dark-theme reference mockups into `docs/design/dark/` (`MedBazar-Dark-01-pharmacy-dashboard.jpg` through `MedBazar-Dark-12-login.jpg`).
+  - Updated `docs/ui-audit.md` with full route audit, token coverage scan, and dark-mode contrast findings.
+  - Created SVG brand assets in `public/brand/` (`logo-icon.svg`, `logo-dark.svg`, `logo-light.svg`), `public/favicon.svg`, and shared `<BrandLogo />` (`src/components/ui/BrandLogo.tsx`) used in `AppShell`, `CustomerLayout`, `PortalLauncherPage`, and `LoginPage`.
+- **Theme System & Cursor Glow (Phases 2–3):**
+  - Updated `src/index.css` and `tailwind.config.js` with exact Light (`#F5F5F6` / `#FFFFFF` / `#E8EAEC` / `#0F172A` / `#64748B` / `#0B3B36` sidebar / `#C6F24E` lime) and Dark (`#08110E` / `#0E1C18` / `#1D312B` / `#E8F1EE` / `#8FA89F` / `#060E0B` sidebar / `#10281F` active / `#C6F24E` lime / `#4ADE80` / `#F87171` / `#FBBF24`) CSS variables, 12–14% tinted status pill backgrounds, `--mb-hero: #0B3B36`, and `color-scheme: light | dark`.
+  - Added `src/context/ThemeContext.tsx` (`ThemeProvider` + `useTheme`, default `dark`, `localStorage` wrapped in `try/catch`), wired `ThemeToggle` with `aria-pressed` and `"Switch to light/dark mode"` label, and added an inline anti-flash `<script>` in `index.html`.
+  - Added `src/components/ui/CursorGlow.tsx` (fixed full-screen `pointer-events: none` radial-gradient ~420px updated in `requestAnimationFrame` via `--mx`/`--my`, Dark `rgba(198,242,78,0.11)`, Light `rgba(120,190,40,0.16)`) plus a single shared pointer listener powering `::before` radial-gradient (~260px) hover glow and faint lime border on `.mb-card-glow` (`Card`, `KpiCard`, `ProductCard`, `ChartCard`). Disabled on touch devices (`pointer: coarse`) and `prefers-reduced-motion: reduce`.
+- **Shared Primitives & Page Redesigns (Phase 4):**
+  - Added `BarChart` (current/highlighted bar in lime) & `ProgressBarList` to `src/components/ui/ChartCard.tsx`, and added `src/components/ui/ToggleSwitch.tsx`.
+  - **Auth (`Dark-12`):** Redesigned `LoginPage.tsx` as split-screen (`#0B3B36` left brand panel + right dark-safe form with `Pharmacy | Customer | Admin` segmented tabs, Remember me, Forgot password?, lime `Sign in`).
+  - **Pharmacy (`Dark-01, 04, 05, 06, 08, 09, 10`):**
+    - `PharmacyPurchasesPage.tsx`: `Suppliers` + lime `Create PO`, 4 KPI cards, status filter pills, `DataTable` w/ `StatusPill`.
+    - `PharmacyPrescriptionsPage.tsx`: `Pending | Approved | Rejected` segmented control, split-pane queue list + Rx image preview, details card, `Request info` / `Reject` / lime `Approve & create order`.
+    - `PharmacyReportsPage.tsx`: `7 days | 30 days | 12 months | Custom`, CSV & PDF exports, 4 KPI cards, `BarChart`, `ProgressBarList`, top-selling medicines `DataTable`, financial transparency note.
+    - `PharmacyInventoryPage.tsx`: Added `Export` CSV, `Add medicine` 3-card form view (`Basic information`, `Pricing & stock`, `Prescription required` lime `ToggleSwitch`), and `units` tab.
+    - `PharmacyPosPage.tsx`: Lime category chips and `Complete sale · ₹total` primary CTA.
+  - **Customer (`Dark-03, 07, 11`):**
+    - `CustomerDashboardPage.tsx`: Added mobile lime promo banner (`Upload your prescription`, accessible `#0B2E2A` dark ink for >12:1 contrast) and lime active category chips in dark mode; fixed hero secondary button contrast (`bg-white/10`).
+    - `CheckoutPage.tsx`: Added 3-step indicator (`1 Delivery`, `2 Payment`, `3 Confirm`).
+  - **Dark-Safe Semantic Migration:** Migrated **1,852 legacy color utility classes** across **34 files** (`src/pages/**`, `src/components/{auth,chat,search}/**`), dropping remaining `gray-*`/`slate-*`/`bg-white` references in `src/pages/` from **1,917 → 12** (99.4% migrated).
+- **Verification Results:**
+  - `npm run lint` (`tsc --noEmit`): **Passed** (0 errors).
+  - `npm run build` (`tsc && vite build`): **Passed** (1,729 modules built; `dist/assets/index-DZwDvhGP.css` 62.75 kB, `dist/assets/index-CiLlyPte.js` 2,103.17 kB).
+  - Hex literal scan across `src/pages/`: **0** color hex literals in code (only 2 comments + `MMC Reg #84920` placeholder).
+  - Backend suite (`npm run test:backend`): **255/255 passing** from earlier in this session (no backend files modified since).
+  - **Environment blockers (not executed):** Chrome remote debugging (`DevToolsActivePort`) was unavailable for automated browser visual sweeps at `1440 / 768 / 390px` (both themes), and live PostgreSQL was unreachable for live DB verification.
+- **Deferred / Known Issues:**
+  - Original user-supplied `public/brand/` raster/logo files were absent, so clean SVG vector logos matching the mockups were created and wired.
+  - No `docs/design/light/` subdirectory existed (3 light mockups live in `docs/design/`).
+  - ~55 pre-existing modified files in `git status` remain untouched for clean manual commit separation.
+  - 12 minor legacy `gray`/`slate`/`bg-white` occurrences remain across `src/pages/` (mostly subtle edge cases).
+
+---
+
 ## UI/UX Redesign (Reference Mockups: `docs/design/*.jpg`) — Completed
 
 - **Audit & Design References:**

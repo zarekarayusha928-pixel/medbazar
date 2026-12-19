@@ -402,19 +402,19 @@ export const PharmacyDeliveriesPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 font-sans text-gray-900">
+    <div className="space-y-4 font-sans text-ink">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
               {t('pharmacy:deliveries.title', 'Smart Delivery Management')}
             </h1>
-            <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
+            <span className="font-mono text-[11px] bg-sand-200 text-ink-muted px-2 py-0.5 rounded border border-sand-300">
               {deliveries.length} dispatches
             </span>
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Ready-order dispatch assignment, SLA delay monitoring, route grouping, and verified Proof of Delivery
           </p>
         </div>
@@ -423,7 +423,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
           type="button"
           onClick={loadDeliveryWorkspace}
           disabled={loading}
-          className="px-3 py-1.5 rounded border border-sand-300 bg-white hover:bg-sand-50 text-xs font-semibold text-gray-800 self-start sm:self-auto"
+          className="px-3 py-1.5 rounded border border-sand-300 bg-surface hover:bg-sand-50 text-xs font-semibold text-ink self-start sm:self-auto"
         >
           {loading ? 'Refreshing...' : 'Refresh Queue'}
         </button>
@@ -431,62 +431,62 @@ export const PharmacyDeliveriesPage: React.FC = () => {
 
       {/* Dashboard Summary Cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-medium">
             <span>Pending Pickup</span>
-            <Package className="w-3.5 h-3.5 text-amber-600" />
+            <Package className="w-3.5 h-3.5 text-status-warning" />
           </div>
-          <p className="text-xl font-bold font-mono text-gray-900 mt-1">{metrics.pendingCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5">{readyOrders.length} ready order(s)</p>
+          <p className="text-xl font-bold font-mono text-ink mt-1">{metrics.pendingCount}</p>
+          <p className="text-[10px] text-ink-muted mt-0.5">{readyOrders.length} ready order(s)</p>
         </div>
 
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-medium">
             <span>Assigned</span>
             <UserCheck className="w-3.5 h-3.5 text-sky-600" />
           </div>
-          <p className="text-xl font-bold font-mono text-gray-900 mt-1">{metrics.assignedCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5">Awaiting rider handoff</p>
+          <p className="text-xl font-bold font-mono text-ink mt-1">{metrics.assignedCount}</p>
+          <p className="text-[10px] text-ink-muted mt-0.5">Awaiting rider handoff</p>
         </div>
 
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-medium">
             <span>Active Runs</span>
             <Truck className="w-3.5 h-3.5 text-pine-700" />
           </div>
-          <p className="text-xl font-bold font-mono text-gray-900 mt-1">{metrics.activeCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5">Picked up / Out for delivery</p>
+          <p className="text-xl font-bold font-mono text-ink mt-1">{metrics.activeCount}</p>
+          <p className="text-[10px] text-ink-muted mt-0.5">Picked up / Out for delivery</p>
         </div>
 
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-medium">
             <span>Completed</span>
-            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+            <CheckCircle2 className="w-3.5 h-3.5 text-status-success" />
           </div>
-          <p className="text-xl font-bold font-mono text-emerald-700 mt-1">{metrics.completedCount}</p>
-          <p className="text-[10px] text-gray-500 mt-0.5">Verified delivery & POD</p>
+          <p className="text-xl font-bold font-mono text-status-success mt-1">{metrics.completedCount}</p>
+          <p className="text-[10px] text-ink-muted mt-0.5">Verified delivery & POD</p>
         </div>
 
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-medium">
             <span>Delayed (SLA)</span>
-            <AlertTriangle className={`w-3.5 h-3.5 ${metrics.delayedCount > 0 ? 'text-red-600' : 'text-gray-400'}`} />
+            <AlertTriangle className={`w-3.5 h-3.5 ${metrics.delayedCount > 0 ? 'text-status-danger' : 'text-ink-subtle'}`} />
           </div>
-          <p className={`text-xl font-bold font-mono mt-1 ${metrics.delayedCount > 0 ? 'text-red-600' : 'text-gray-900'}`}>
+          <p className={`text-xl font-bold font-mono mt-1 ${metrics.delayedCount > 0 ? 'text-status-danger' : 'text-ink'}`}>
             {metrics.delayedCount}
           </p>
-          <p className="text-[10px] text-gray-500 mt-0.5">{metrics.slaMinutes}m SLA window</p>
+          <p className="text-[10px] text-ink-muted mt-0.5">{metrics.slaMinutes}m SLA window</p>
         </div>
 
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <div className="flex items-center justify-between text-[11px] text-gray-500 font-medium">
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] text-ink-muted font-medium">
             <span>Failed / Returned</span>
-            <RotateCcw className="w-3.5 h-3.5 text-gray-500" />
+            <RotateCcw className="w-3.5 h-3.5 text-ink-muted" />
           </div>
-          <p className="text-xl font-bold font-mono text-gray-900 mt-1">
+          <p className="text-xl font-bold font-mono text-ink mt-1">
             {metrics.failedCount + metrics.returnedCount}
           </p>
-          <p className="text-[10px] text-gray-500 mt-0.5">
+          <p className="text-[10px] text-ink-muted mt-0.5">
             {metrics.failedCount} failed · {metrics.returnedCount} returned
           </p>
         </div>
@@ -500,7 +500,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
           className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors ${
             activeTab === 'dispatches'
               ? 'bg-pine-700 text-white border-pine-700'
-              : 'bg-white text-gray-700 border-sand-300 hover:bg-sand-50'
+              : 'bg-surface text-ink-muted border-sand-300 hover:bg-sand-50'
           }`}
         >
           All Deliveries ({deliveries.length})
@@ -512,7 +512,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
           className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors ${
             activeTab === 'ready'
               ? 'bg-pine-700 text-white border-pine-700'
-              : 'bg-white text-gray-700 border-sand-300 hover:bg-sand-50'
+              : 'bg-surface text-ink-muted border-sand-300 hover:bg-sand-50'
           }`}
         >
           Ready for Dispatch ({readyOrders.length})
@@ -524,7 +524,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
           className={`px-3 py-1.5 rounded text-xs font-semibold border transition-colors flex items-center gap-1.5 ${
             activeTab === 'optimize'
               ? 'bg-pine-700 text-white border-pine-700'
-              : 'bg-white text-gray-700 border-sand-300 hover:bg-sand-50'
+              : 'bg-surface text-ink-muted border-sand-300 hover:bg-sand-50'
           }`}
         >
           <RouteIcon className="w-3.5 h-3.5" />
@@ -535,10 +535,10 @@ export const PharmacyDeliveriesPage: React.FC = () => {
       {/* TAB 1: DISPATCHES TABLE */}
       {activeTab === 'dispatches' && (
         <>
-          <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
+          <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
             <div className="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center text-xs">
               <div className="relative flex-1 max-w-sm">
-                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
+                <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-ink-subtle" aria-hidden="true" />
                 <input
                   id="deliveries-search"
                   type="text"
@@ -546,7 +546,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                   onChange={(e) => setSearch(e.target.value)}
                   placeholder={t('pharmacy:deliveries.search', 'Search by Order #, customer, rider, address...')}
                   aria-label="Search deliveries"
-                  className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
 
@@ -555,7 +555,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
                 aria-label="Filter by delivery status"
-                className="px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-800 focus:outline-none focus:border-pine-700"
+                className="px-2.5 py-1.5 rounded border border-sand-300 text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               >
                 <option value="ALL">All Statuses</option>
                 <option value="READY_FOR_PICKUP">Ready for Pickup</option>
@@ -567,7 +567,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                 <option value="RETURNED">Returned</option>
               </select>
 
-              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-gray-700 cursor-pointer select-none">
+              <label className="inline-flex items-center gap-1.5 text-xs font-medium text-ink-muted cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={delayedOnly}
@@ -579,11 +579,11 @@ export const PharmacyDeliveriesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="bg-white border border-sand-300 rounded-md overflow-hidden shadow-sm">
+          <div className="bg-surface border border-sand-300 rounded-md overflow-hidden shadow-sm">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
+                  <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-ink-muted bg-sand-50/80">
                     <th className="py-2.5 px-3">Order</th>
                     <th className="py-2.5 px-3">Recipient & Address</th>
                     <th className="py-2.5 px-3">Courier</th>
@@ -595,7 +595,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                 <tbody className="divide-y divide-sand-200">
                   {filteredDeliveries.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-gray-500 text-xs">
+                      <td colSpan={6} className="py-8 text-center text-ink-muted text-xs">
                         No delivery dispatches match the current filters.
                       </td>
                     </tr>
@@ -603,23 +603,23 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                     filteredDeliveries.map((d) => (
                       <tr key={d.id} className="hover:bg-sand-50/50 transition-colors">
                         <td className="py-2.5 px-3 align-top">
-                          <span className="font-mono font-bold text-gray-900 block">
+                          <span className="font-mono font-bold text-ink block">
                             {d.orderNumber || d.orderId}
                           </span>
-                          <span className="text-[10px] text-gray-500">
+                          <span className="text-[10px] text-ink-muted">
                             Attempt #{d.attemptCount || 1}
                           </span>
                         </td>
 
                         <td className="py-2.5 px-3 align-top">
-                          <span className="font-semibold text-gray-900 block">{d.customerName}</span>
-                          <span className="text-[11px] text-gray-600 block max-w-[240px]" title={d.deliveryAddress}>
+                          <span className="font-semibold text-ink block">{d.customerName}</span>
+                          <span className="text-[11px] text-ink-muted block max-w-[240px]" title={d.deliveryAddress}>
                             {d.deliveryAddress}
                           </span>
                         </td>
 
                         <td className="py-2.5 px-3 align-top">
-                          <span className="font-medium text-gray-900 block">
+                          <span className="font-medium text-ink block">
                             {d.deliveryStaffName || 'Unassigned'}
                           </span>
                           {!['DELIVERED', 'RETURNED'].includes(d.status) && (
@@ -636,23 +636,23 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                         <td className="py-2.5 px-3 align-top space-y-1">
                           <div>{renderStatusBadge(d.status)}</div>
                           {d.isDelayed && (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-red-700 bg-red-50 border border-red-200 px-1.5 py-0.5 rounded">
+                            <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-status-danger bg-status-danger-bg border border-status-danger-border px-1.5 py-0.5 rounded">
                               <Clock className="w-3 h-3" />
                               Delayed {d.delayMinutes}m
                             </span>
                           )}
                           {d.failureReason && (
-                            <span className="block text-[10px] text-red-600 max-w-[180px]">
+                            <span className="block text-[10px] text-status-danger max-w-[180px]">
                               Reason: {d.failureReason}
                             </span>
                           )}
                         </td>
 
-                        <td className="py-2.5 px-3 align-top font-mono text-[10px] text-gray-600 space-y-0.5">
+                        <td className="py-2.5 px-3 align-top font-mono text-[10px] text-ink-muted space-y-0.5">
                           <div>Assigned: {formatDateTime(d.assignedTime)}</div>
                           {d.pickedUpTime && <div>Picked up: {formatDateTime(d.pickedUpTime)}</div>}
                           {d.completedTime && (
-                            <div className="text-emerald-700 font-semibold">
+                            <div className="text-status-success font-semibold">
                               Delivered: {formatDateTime(d.completedTime)}
                             </div>
                           )}
@@ -675,7 +675,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => handleUpdateStatus(d.id, 'PICKED_UP')}
-                                  className="px-2 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-gray-800 font-semibold text-[11px]"
+                                  className="px-2 py-1 rounded bg-sand-100 hover:bg-sand-200 border border-sand-300 text-ink font-semibold text-[11px]"
                                 >
                                   Picked Up
                                 </button>
@@ -716,7 +716,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                                   setFailureReason('');
                                   setFailureTarget({ delivery: d, targetStatus: 'FAILED' });
                                 }}
-                                className="px-2 py-1 rounded border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-[11px]"
+                                className="px-2 py-1 rounded border border-status-danger-border bg-status-danger-bg hover:bg-status-danger-bg text-status-danger font-semibold text-[11px]"
                               >
                                 Mark Failed
                               </button>
@@ -737,7 +737,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                                     setFailureReason('Returned after failed delivery');
                                     setFailureTarget({ delivery: d, targetStatus: 'RETURNED' });
                                   }}
-                                  className="px-2 py-1 rounded border border-sand-300 bg-white hover:bg-sand-50 text-gray-700 font-semibold text-[11px]"
+                                  className="px-2 py-1 rounded border border-sand-300 bg-surface hover:bg-sand-50 text-ink-muted font-semibold text-[11px]"
                                 >
                                   Mark Returned
                                 </button>
@@ -751,7 +751,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                                   setFailureReason('Cancelled dispatch / returned to shelf');
                                   setFailureTarget({ delivery: d, targetStatus: 'RETURNED' });
                                 }}
-                                className="px-2 py-1 rounded border border-sand-300 bg-white hover:bg-sand-50 text-gray-700 text-[11px]"
+                                className="px-2 py-1 rounded border border-sand-300 bg-surface hover:bg-sand-50 text-ink-muted text-[11px]"
                               >
                                 Return
                               </button>
@@ -761,7 +761,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                               <button
                                 type="button"
                                 onClick={() => handleViewPod(d)}
-                                className="px-2 py-1 rounded border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-[11px] inline-flex items-center gap-1"
+                                className="px-2 py-1 rounded border border-status-success-border bg-status-success-bg hover:bg-status-success-bg text-status-success font-semibold text-[11px] inline-flex items-center gap-1"
                               >
                                 <FileCheck2 className="w-3 h-3" />
                                 View POD
@@ -781,11 +781,11 @@ export const PharmacyDeliveriesPage: React.FC = () => {
 
       {/* TAB 2: READY FOR DELIVERY ORDERS */}
       {activeTab === 'ready' && (
-        <div className="bg-white border border-sand-300 rounded-md overflow-hidden shadow-sm">
+        <div className="bg-surface border border-sand-300 rounded-md overflow-hidden shadow-sm">
           <div className="px-4 py-3 border-b border-sand-200 bg-sand-50/70 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-gray-900">Ready-for-Delivery Orders</h2>
-              <p className="text-[11px] text-gray-500">
+              <h2 className="text-sm font-bold text-ink">Ready-for-Delivery Orders</h2>
+              <p className="text-[11px] text-ink-muted">
                 Packed online orders awaiting courier assignment or pickup
               </p>
             </div>
@@ -793,7 +793,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
+                <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-ink-muted bg-sand-50/80">
                   <th className="py-2.5 px-3">Order</th>
                   <th className="py-2.5 px-3">Customer & Drop Address</th>
                   <th className="py-2.5 px-3">Payment / Total</th>
@@ -804,26 +804,26 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               <tbody className="divide-y divide-sand-200">
                 {readyOrders.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-gray-500">
+                    <td colSpan={5} className="py-8 text-center text-ink-muted">
                       All packed online orders have active couriers assigned.
                     </td>
                   </tr>
                 ) : (
                   readyOrders.map((ord) => (
                     <tr key={ord.orderId} className="hover:bg-sand-50/50">
-                      <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
+                      <td className="py-2.5 px-3 font-mono font-bold text-ink">
                         {ord.orderNumber}
-                        <span className="block text-[10px] font-normal text-gray-500">
+                        <span className="block text-[10px] font-normal text-ink-muted">
                           {ord.branchName}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="font-semibold text-gray-900 block">{ord.customerName}</span>
-                        <span className="text-[11px] text-gray-600">{ord.deliveryAddress}</span>
+                        <span className="font-semibold text-ink block">{ord.customerName}</span>
+                        <span className="text-[11px] text-ink-muted">{ord.deliveryAddress}</span>
                       </td>
                       <td className="py-2.5 px-3 font-mono">
                         ₹{ord.total.toFixed(2)}
-                        <span className="block text-[10px] text-gray-500">{ord.paymentMethod}</span>
+                        <span className="block text-[10px] text-ink-muted">{ord.paymentMethod}</span>
                       </td>
                       <td className="py-2.5 px-3">
                         {ord.isDelayed ? (
@@ -857,13 +857,13 @@ export const PharmacyDeliveriesPage: React.FC = () => {
       {/* TAB 3: ROUTE OPTIMIZATION */}
       {activeTab === 'optimize' && (
         <div className="space-y-4">
-          <div className="bg-white border border-sand-300 rounded-md p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="bg-surface border border-sand-300 rounded-md p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
-              <h2 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+              <h2 className="text-sm font-bold text-ink flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-pine-700" />
                 Delivery Route Sequence & Zone Grouping
               </h2>
-              <p className="text-xs text-gray-500 mt-0.5">
+              <p className="text-xs text-ink-muted mt-0.5">
                 Groups active deliveries by verified postal zones or configured mapping distances. Never fabricates live rider GPS or ETA promises.
               </p>
             </div>
@@ -882,8 +882,8 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               <div
                 className={`p-3 rounded-md border text-xs ${
                   optimizationResult.mappingService.distanceEstimationAvailable
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                    : 'bg-amber-50 border-amber-200 text-amber-900'
+                    ? 'bg-status-success-bg border-status-success-border text-emerald-900'
+                    : 'bg-status-warning-bg border-status-warning-border text-status-warning'
                 }`}
               >
                 <div className="font-semibold flex items-center gap-1.5">
@@ -902,10 +902,10 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                 {optimizationResult.clusters.map((cluster) => (
                   <div
                     key={cluster.clusterId}
-                    className="bg-white border border-sand-300 rounded-md p-3 shadow-sm space-y-2"
+                    className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm space-y-2"
                   >
                     <div className="flex items-center justify-between border-b border-sand-200 pb-2">
-                      <span className="font-bold text-xs text-gray-900">{cluster.label}</span>
+                      <span className="font-bold text-xs text-ink">{cluster.label}</span>
                       <Badge variant="neutral" size="sm">
                         {cluster.stopCount} stop{cluster.stopCount === 1 ? '' : 's'}
                       </Badge>
@@ -920,10 +920,10 @@ export const PharmacyDeliveriesPage: React.FC = () => {
                             {stop.sequence}
                           </span>
                           <div className="min-w-0 flex-1">
-                            <div className="font-semibold text-gray-900">
+                            <div className="font-semibold text-ink">
                               {stop.orderNumber || stop.orderId} · {stop.customerName}
                             </div>
-                            <div className="text-[11px] text-gray-600">{stop.deliveryAddress}</div>
+                            <div className="text-[11px] text-ink-muted">{stop.deliveryAddress}</div>
                             {stop.distanceFromPreviousKm !== null && (
                               <div className="text-[10px] font-mono text-pine-700 mt-0.5">
                                 +{stop.distanceFromPreviousKm} km leg ({stop.cumulativeDistanceKm} km total)
@@ -938,11 +938,11 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               </div>
 
               {optimizationResult.unclusteredStops.length > 0 && (
-                <div className="bg-white border border-amber-200 rounded-md p-3 text-xs">
-                  <h3 className="font-bold text-amber-900 mb-1.5">
+                <div className="bg-surface border border-status-warning-border rounded-md p-3 text-xs">
+                  <h3 className="font-bold text-status-warning mb-1.5">
                     Excluded Due to Insufficient Address Data ({optimizationResult.unclusteredStops.length})
                   </h3>
-                  <ul className="space-y-1 text-[11px] text-gray-700">
+                  <ul className="space-y-1 text-[11px] text-ink-muted">
                     {optimizationResult.unclusteredStops.map((u) => (
                       <li key={u.deliveryId}>
                         <span className="font-mono font-semibold">{u.orderNumber || u.orderId}</span>: {u.deliveryAddress} — {u.reason}
@@ -972,7 +972,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setAssignTarget(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -988,9 +988,9 @@ export const PharmacyDeliveriesPage: React.FC = () => {
           }
         >
           <form id="assign-courier-form" onSubmit={handleAssignSubmit} className="space-y-3 text-xs">
-            <p className="text-gray-600">
+            <p className="text-ink-muted">
               Assign authorized delivery personnel for dispatch to{' '}
-              <span className="font-semibold text-gray-900">
+              <span className="font-semibold text-ink">
                 {assignTarget.mode === 'CREATE_FROM_ORDER'
                   ? assignTarget.readyOrder?.customerName
                   : assignTarget.delivery?.customerName}
@@ -998,12 +998,12 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               .
             </p>
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Delivery Personnel</label>
+              <label className="block text-ink-muted font-semibold mb-1">Delivery Personnel</label>
               <select
                 value={selectedStaffId}
                 onChange={(e) => setSelectedStaffId(e.target.value)}
                 required
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               >
                 {staffOptions.length === 0 ? (
                   <option value="">No eligible riders found</option>
@@ -1017,13 +1017,13 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               </select>
             </div>
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Dispatch Notes (optional)</label>
+              <label className="block text-ink-muted font-semibold mb-1">Dispatch Notes (optional)</label>
               <input
                 type="text"
                 value={assignNotes}
                 onChange={(e) => setAssignNotes(e.target.value)}
                 placeholder="e.g., Collect COD ₹445, call on arrival"
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               />
             </div>
           </form>
@@ -1046,7 +1046,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setFailureTarget(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -1063,14 +1063,14 @@ export const PharmacyDeliveriesPage: React.FC = () => {
         >
           <form id="failure-reason-form" onSubmit={handleFailureSubmit} className="space-y-3 text-xs">
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Reason / Audit Note</label>
+              <label className="block text-ink-muted font-semibold mb-1">Reason / Audit Note</label>
               <textarea
                 rows={3}
                 required
                 value={failureReason}
                 onChange={(e) => setFailureReason(e.target.value)}
                 placeholder="Enter customer unreachable, wrong address, refused package, or cancellation note..."
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               />
             </div>
           </form>
@@ -1089,7 +1089,7 @@ export const PharmacyDeliveriesPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setPodTarget(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -1106,11 +1106,11 @@ export const PharmacyDeliveriesPage: React.FC = () => {
         >
           <form id="pod-capture-form" onSubmit={handlePodSubmit} className="space-y-3 text-xs">
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Confirmation Method</label>
+              <label className="block text-ink-muted font-semibold mb-1">Confirmation Method</label>
               <select
                 value={podConfirmationType}
                 onChange={(e) => setPodConfirmationType(e.target.value as DeliveryConfirmationType)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink"
               >
                 <option value="STAFF_CONFIRMED">Authorized Courier / Staff Confirmation</option>
                 <option value="OTP_VERIFIED">Customer OTP Verified</option>
@@ -1121,47 +1121,47 @@ export const PharmacyDeliveriesPage: React.FC = () => {
 
             <div className="grid grid-cols-2 gap-2">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Recipient Name</label>
+                <label className="block text-ink-muted font-semibold mb-1">Recipient Name</label>
                 <input
                   type="text"
                   required
                   value={podRecipientName}
                   onChange={(e) => setPodRecipientName(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink"
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Relation</label>
+                <label className="block text-ink-muted font-semibold mb-1">Relation</label>
                 <input
                   type="text"
                   value={podRecipientRelation}
                   onChange={(e) => setPodRecipientRelation(e.target.value)}
                   placeholder="Self / Family / Security"
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink"
                 />
               </div>
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">
+              <label className="block text-ink-muted font-semibold mb-1">
                 Attachment (Optional Image/PDF)
               </label>
               <input
                 type="file"
                 accept="image/png,image/jpeg,image/webp,application/pdf"
                 onChange={handlePodFileChange}
-                className="w-full text-[11px] text-gray-600"
+                className="w-full text-[11px] text-ink-muted"
               />
             </div>
 
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Delivery Notes</label>
+              <label className="block text-ink-muted font-semibold mb-1">Delivery Notes</label>
               <input
                 type="text"
                 value={podNotes}
                 onChange={(e) => setPodNotes(e.target.value)}
                 placeholder="Handed over cleanly at doorstep"
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink"
               />
             </div>
           </form>
@@ -1179,14 +1179,14 @@ export const PharmacyDeliveriesPage: React.FC = () => {
             <button
               type="button"
               onClick={() => setViewingPod(null)}
-              className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+              className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
             >
               Close
             </button>
           }
         >
           <div className="space-y-2 text-xs">
-            <div className="p-2.5 rounded bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center gap-2">
+            <div className="p-2.5 rounded bg-status-success-bg border border-status-success-border text-emerald-900 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>
                 Delivered at <strong>{formatDateTime(viewingPod.pod.deliveredAt)}</strong>
@@ -1194,35 +1194,35 @@ export const PharmacyDeliveriesPage: React.FC = () => {
             </div>
             <div className="grid grid-cols-2 gap-2 p-2.5 rounded border border-sand-200 bg-sand-50">
               <div>
-                <span className="text-[10px] text-gray-500 uppercase block">Recipient</span>
-                <span className="font-semibold text-gray-900">
+                <span className="text-[10px] text-ink-muted uppercase block">Recipient</span>
+                <span className="font-semibold text-ink">
                   {viewingPod.pod.recipientName}
                   {viewingPod.pod.recipientRelation ? ` (${viewingPod.pod.recipientRelation})` : ''}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-gray-500 uppercase block">Method</span>
-                <span className="font-semibold text-gray-900">
+                <span className="text-[10px] text-ink-muted uppercase block">Method</span>
+                <span className="font-semibold text-ink">
                   {viewingPod.pod.confirmationType.replace(/_/g, ' ')}
                 </span>
               </div>
               <div>
-                <span className="text-[10px] text-gray-500 uppercase block">Confirmed By</span>
-                <span className="font-mono text-[11px] text-gray-800">
+                <span className="text-[10px] text-ink-muted uppercase block">Confirmed By</span>
+                <span className="font-mono text-[11px] text-ink">
                   {viewingPod.pod.confirmedByName || viewingPod.pod.confirmedByUserId} ({viewingPod.pod.confirmedByRole})
                 </span>
               </div>
               {viewingPod.pod.attachment && (
                 <div>
-                  <span className="text-[10px] text-gray-500 uppercase block">Verified File</span>
-                  <span className="font-mono text-[11px] text-gray-800 block truncate">
+                  <span className="text-[10px] text-ink-muted uppercase block">Verified File</span>
+                  <span className="font-mono text-[11px] text-ink block truncate">
                     {viewingPod.pod.attachment.originalFileName}
                   </span>
                 </div>
               )}
             </div>
             {viewingPod.pod.notes && (
-              <p className="text-gray-700 bg-white p-2 rounded border border-sand-200">
+              <p className="text-ink-muted bg-surface p-2 rounded border border-sand-200">
                 {viewingPod.pod.notes}
               </p>
             )}

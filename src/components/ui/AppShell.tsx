@@ -1,8 +1,9 @@
 import React, { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronDown, ChevronLeft, LucideIcon, Menu, Pill, Search, X } from 'lucide-react';
+import { ChevronDown, ChevronLeft, LucideIcon, Menu, Search, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { ThemeToggle } from './ThemeToggle';
+import { BrandLogo } from './BrandLogo';
 
 export interface SidebarNavChild {
   label: string;
@@ -99,21 +100,9 @@ export const AppShell: React.FC<AppShellProps> = ({
     <Link
       to={brandHref}
       onClick={() => setMobileOpen(false)}
-      className="flex items-center gap-3 min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
+      className="flex items-center min-w-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg"
     >
-      <div className="w-9 h-9 rounded-xl bg-accent text-accent-ink flex items-center justify-center shrink-0">
-        <Pill className="w-5 h-5" strokeWidth={1.9} aria-hidden="true" />
-      </div>
-      {!isCollapsed && (
-        <div className="min-w-0 leading-tight">
-          <span className="block text-[15px] font-semibold text-white tracking-tight truncate">
-            Med Bazar
-          </span>
-          <span className="block text-[11px] text-sidebar-muted truncate mt-0.5">
-            {portalLabel}
-          </span>
-        </div>
-      )}
+      <BrandLogo variant="dark" iconOnly={isCollapsed} subtitle={portalLabel} />
     </Link>
   );
 

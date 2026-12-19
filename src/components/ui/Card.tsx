@@ -4,14 +4,23 @@ import { twMerge } from 'tailwind-merge';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   hoverable?: boolean;
+  /** Enables subtle radial spotlight border glow on hover (via shared CursorGlow listener) */
+  glow?: boolean;
 }
 
-export const Card: React.FC<CardProps> = ({ className, hoverable = false, children, ...props }) => {
+export const Card: React.FC<CardProps> = ({
+  className,
+  hoverable = false,
+  glow = true,
+  children,
+  ...props
+}) => {
   return (
     <div
       className={twMerge(
         clsx(
-          'bg-surface text-ink rounded-card border border-line shadow-card transition-colors duration-150',
+          'bg-surface text-ink rounded-card border border-line transition-colors duration-150',
+          glow && 'mb-card-glow',
           hoverable && 'hover:border-line-strong hover:bg-surface-subtle cursor-pointer',
           className
         )

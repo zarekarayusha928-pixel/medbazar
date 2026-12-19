@@ -45,6 +45,7 @@ export default {
           muted: 'var(--mb-text-muted)',
           subtle: 'var(--mb-text-subtle)',
         },
+        hero: 'var(--mb-hero)',
         sidebar: {
           DEFAULT: 'var(--mb-sidebar)',
           hover: 'var(--mb-sidebar-hover)',

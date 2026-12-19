@@ -154,15 +154,15 @@ export const AdminBranchesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
               PHYSICAL NETWORK
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:branches.title', 'Branches Directory')}</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink mt-1">{t('admin:branches.title', 'Branches Directory')}</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
             {t('admin:branches.subtitle', 'Overview and controls for all physical pharmacy branches across the platform')}
           </p>
         </div>
@@ -188,7 +188,7 @@ export const AdminBranchesPage: React.FC = () => {
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-line shadow-sm">
         <div className="w-full sm:w-72">
           <SearchInput
             placeholder={t('admin:branches.search', 'Search branch, city, pincode...')}
@@ -203,14 +203,14 @@ export const AdminBranchesPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">{t('admin:branches.filterOrg', 'Pharmacy')}:</span>
+            <span className="text-xs text-ink-muted font-medium">{t('admin:branches.filterOrg', 'Pharmacy')}:</span>
             <select
               value={selectedPharmacyId}
               onChange={(e) => {
                 setSelectedPharmacyId(e.target.value);
                 setCurrentPage(1);
               }}
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">{t('common:labels.all', 'All Pharmacies')}</option>
               {pharmacies.map((p) => (
@@ -222,14 +222,14 @@ export const AdminBranchesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Status:</span>
+            <span className="text-xs text-ink-muted font-medium">Status:</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
                 setSelectedStatus(e.target.value);
                 setCurrentPage(1);
               }}
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">All Status</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -255,7 +255,7 @@ export const AdminBranchesPage: React.FC = () => {
           <TableBody>
             {paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={5} className="text-center py-10 text-gray-400">
+                <TableCell colSpan={5} className="text-center py-10 text-ink-subtle">
                   No branches found matching the current filters.
                 </TableCell>
               </TableRow>
@@ -264,14 +264,14 @@ export const AdminBranchesPage: React.FC = () => {
                 <TableRow key={branch.id}>
                   {/* 1. Branch */}
                   <TableCell>
-                    <div className="font-bold text-gray-900">{branch.name}</div>
-                    <div className="flex items-center gap-3 text-[11px] text-gray-500 mt-0.5">
+                    <div className="font-bold text-ink">{branch.name}</div>
+                    <div className="flex items-center gap-3 text-[11px] text-ink-muted mt-0.5">
                       <span className="flex items-center gap-1">
-                        <Clock className="w-3 h-3 text-gray-400" />
+                        <Clock className="w-3 h-3 text-ink-subtle" />
                         {branch.operatingHours || '09:00 AM - 10:00 PM'}
                       </span>
                       <span className="flex items-center gap-1 font-mono">
-                        <Phone className="w-3 h-3 text-gray-400" />
+                        <Phone className="w-3 h-3 text-ink-subtle" />
                         {branch.phone}
                       </span>
                     </div>
@@ -290,11 +290,11 @@ export const AdminBranchesPage: React.FC = () => {
 
                   {/* 3. Location */}
                   <TableCell>
-                    <div className="flex items-start gap-1.5 text-xs text-gray-800">
-                      <MapPin className="w-3.5 h-3.5 text-gray-400 shrink-0 mt-0.5" />
+                    <div className="flex items-start gap-1.5 text-xs text-ink">
+                      <MapPin className="w-3.5 h-3.5 text-ink-subtle shrink-0 mt-0.5" />
                       <div>
                         <div>{branch.address}</div>
-                        <div className="text-[11px] text-gray-500">
+                        <div className="text-[11px] text-ink-muted">
                           {branch.city}, {branch.state} - <span className="font-mono font-medium">{branch.pincode}</span>
                         </div>
                       </div>
@@ -316,8 +316,8 @@ export const AdminBranchesPage: React.FC = () => {
                       onClick={() => handleOpenToggle(branch)}
                       className={`text-xs ${
                         branch.status === 'ACTIVE'
-                          ? 'text-amber-700 hover:bg-amber-50'
-                          : 'text-emerald-700 hover:bg-emerald-50'
+                          ? 'text-status-warning hover:bg-status-warning-bg'
+                          : 'text-status-success hover:bg-status-success-bg'
                       }`}
                     >
                       {branch.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
@@ -330,8 +330,8 @@ export const AdminBranchesPage: React.FC = () => {
         </Table>
 
         {totalPages > 1 && (
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-xs text-gray-500">
+          <div className="p-4 border-t border-line flex items-center justify-between">
+            <span className="text-xs text-ink-muted">
               Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
               {Math.min(currentPage * itemsPerPage, filtered.length)} of {filtered.length} branches
             </span>
@@ -366,11 +366,11 @@ export const AdminBranchesPage: React.FC = () => {
       >
         <form onSubmit={handleCreateBranch} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Parent Pharmacy</label>
+            <label className="block text-xs font-semibold text-ink-muted mb-1">Parent Pharmacy</label>
             <select
               value={newBranch.organizationId}
               onChange={(e) => setNewBranch({ ...newBranch, organizationId: e.target.value })}
-              className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
               required
             >
               {pharmacies.map((p) => (
@@ -428,7 +428,7 @@ export const AdminBranchesPage: React.FC = () => {
             onChange={(e) => setNewBranch({ ...newBranch, operatingHours: e.target.value })}
           />
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <Button variant="outline" type="button" onClick={() => setAddModalOpen(false)}>
               Cancel
             </Button>

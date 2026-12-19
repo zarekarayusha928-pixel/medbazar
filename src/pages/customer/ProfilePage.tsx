@@ -211,8 +211,8 @@ export const ProfilePage: React.FC = () => {
       {/* Header */}
       <div className="border-b border-sand-300 pb-5">
         <span className="font-mono text-xs uppercase tracking-wider text-pine-800">Customer Management</span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">Patient Profile & Preferences</h1>
-        <p className="text-xs text-gray-500 mt-1">
+        <h1 className="text-2xl sm:text-3xl font-extrabold text-ink mt-1">Patient Profile & Preferences</h1>
+        <p className="text-xs text-ink-muted mt-1">
           Manage saved addresses, prescription records, order history, and notification preferences.
         </p>
       </div>
@@ -229,7 +229,7 @@ export const ProfilePage: React.FC = () => {
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-xs font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               activeTab === 'PROFILE'
                 ? 'bg-pine-700 text-white shadow-sm'
-                : 'bg-white border border-sand-300 text-gray-700 hover:bg-sand-100'
+                : 'bg-surface border border-sand-300 text-ink-muted hover:bg-sand-100'
             }`}
           >
             <User className="w-4 h-4" aria-hidden="true" />
@@ -244,14 +244,14 @@ export const ProfilePage: React.FC = () => {
             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-xs font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               activeTab === 'ADDRESSES'
                 ? 'bg-pine-700 text-white shadow-sm'
-                : 'bg-white border border-sand-300 text-gray-700 hover:bg-sand-100'
+                : 'bg-surface border border-sand-300 text-ink-muted hover:bg-sand-100'
             }`}
           >
             <div className="flex items-center gap-3">
               <MapPin className="w-4 h-4" aria-hidden="true" />
               <span>Saved Addresses</span>
             </div>
-            <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'ADDRESSES' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-gray-700'}`}>
+            <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'ADDRESSES' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-ink-muted'}`}>
               {addresses.length}
             </span>
           </button>
@@ -264,14 +264,14 @@ export const ProfilePage: React.FC = () => {
             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-xs font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               activeTab === 'PRESCRIPTIONS'
                 ? 'bg-pine-700 text-white shadow-sm'
-                : 'bg-white border border-sand-300 text-gray-700 hover:bg-sand-100'
+                : 'bg-surface border border-sand-300 text-ink-muted hover:bg-sand-100'
             }`}
           >
             <div className="flex items-center gap-3">
               <FileText className="w-4 h-4" aria-hidden="true" />
               <span>Prescriptions</span>
             </div>
-            <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'PRESCRIPTIONS' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-gray-700'}`}>
+            <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'PRESCRIPTIONS' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-ink-muted'}`}>
               {prescriptions.length}
             </span>
           </button>
@@ -284,14 +284,14 @@ export const ProfilePage: React.FC = () => {
             className={`w-full flex items-center justify-between px-4 py-3 rounded-lg text-xs font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               activeTab === 'ORDERS'
                 ? 'bg-pine-700 text-white shadow-sm'
-                : 'bg-white border border-sand-300 text-gray-700 hover:bg-sand-100'
+                : 'bg-surface border border-sand-300 text-ink-muted hover:bg-sand-100'
             }`}
           >
             <div className="flex items-center gap-3">
               <Package className="w-4 h-4" aria-hidden="true" />
               <span>Orders</span>
             </div>
-            <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'ORDERS' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-gray-700'}`}>
+            <span className={`font-mono text-[11px] px-1.5 py-0.5 rounded-full ${activeTab === 'ORDERS' ? 'bg-pine-800 text-white' : 'bg-sand-200 text-ink-muted'}`}>
               {orders.length}
             </span>
           </button>
@@ -304,7 +304,7 @@ export const ProfilePage: React.FC = () => {
             className={`w-full flex items-center gap-3 px-4 py-3 rounded-lg text-xs font-semibold text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 ${
               activeTab === 'SETTINGS'
                 ? 'bg-pine-700 text-white shadow-sm'
-                : 'bg-white border border-sand-300 text-gray-700 hover:bg-sand-100'
+                : 'bg-surface border border-sand-300 text-ink-muted hover:bg-sand-100'
             }`}
           >
             <Settings className="w-4 h-4" aria-hidden="true" />
@@ -316,20 +316,20 @@ export const ProfilePage: React.FC = () => {
         <div className="md:col-span-3">
           {/* TAB 1: PROFILE */}
           {activeTab === 'PROFILE' && (
-            <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
+            <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="border-b border-sand-200 pb-4 flex items-center gap-4">
                 <div className="w-16 h-16 rounded-lg bg-sand-100 border border-sand-300 text-pine-800 flex items-center justify-center font-bold text-xl font-mono">
                   {(name || user?.name || 'C').split(' ').map((n) => n[0]).join('').toUpperCase().slice(0, 2)}
                 </div>
                 <div>
-                  <h3 className="font-bold text-lg text-gray-900">{name || user?.name || 'Customer'}</h3>
-                  <p className="text-xs text-gray-500 font-mono">Registered Customer • ID #{user?.id || 'guest'}</p>
+                  <h3 className="font-bold text-lg text-ink">{name || user?.name || 'Customer'}</h3>
+                  <p className="text-xs text-ink-muted font-mono">Registered Customer • ID #{user?.id || 'guest'}</p>
                 </div>
               </div>
 
               <form onSubmit={handleSaveProfile} className="space-y-4 max-w-lg text-xs">
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">Full Legal Name</label>
+                  <label className="block font-semibold text-ink-muted mb-1">Full Legal Name</label>
                   <input
                     type="text"
                     value={name}
@@ -340,7 +340,7 @@ export const ProfilePage: React.FC = () => {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Email Address</label>
+                    <label className="block font-semibold text-ink-muted mb-1">Email Address</label>
                     <input
                       type="email"
                       value={email}
@@ -350,7 +350,7 @@ export const ProfilePage: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block font-semibold text-gray-700 mb-1">Phone Number</label>
+                    <label className="block font-semibold text-ink-muted mb-1">Phone Number</label>
                     <input
                       type="tel"
                       value={phone}
@@ -374,11 +374,11 @@ export const ProfilePage: React.FC = () => {
 
           {/* TAB 2: ADDRESSES */}
           {activeTab === 'ADDRESSES' && (
-            <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
+            <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-sand-200 pb-4">
                 <div>
-                  <h3 className="font-bold text-base text-gray-900">Saved Delivery Addresses</h3>
-                  <p className="text-xs text-gray-500">Default address will be automatically populated during checkout.</p>
+                  <h3 className="font-bold text-base text-ink">Saved Delivery Addresses</h3>
+                  <p className="text-xs text-ink-muted">Default address will be automatically populated during checkout.</p>
                 </div>
                 <button
                   type="button"
@@ -393,14 +393,14 @@ export const ProfilePage: React.FC = () => {
               {/* Add Address Form Modal / Drawer */}
               {showAddAddress && (
                 <form onSubmit={handleAddAddress} className="p-4 sm:p-5 rounded-lg bg-sand-100 border border-sand-300 space-y-3 text-xs">
-                  <span className="font-bold text-gray-900 block font-mono">New Delivery Location</span>
+                  <span className="font-bold text-ink block font-mono">New Delivery Location</span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-gray-600 mb-1">Address Label:</label>
+                      <label className="block text-ink-muted mb-1">Address Label:</label>
                       <select
                         value={newType}
                         onChange={(e) => setNewType(e.target.value as 'HOME' | 'WORK' | 'OTHER')}
-                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                       >
                         <option value="HOME">Home</option>
                         <option value="WORK">Work / Office</option>
@@ -408,36 +408,36 @@ export const ProfilePage: React.FC = () => {
                       </select>
                     </div>
                     <div>
-                      <label className="block text-gray-600 mb-1">City:</label>
+                      <label className="block text-ink-muted mb-1">City:</label>
                       <input
                         type="text"
                         value={newCity}
                         onChange={(e) => setNewCity(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                       />
                     </div>
                   </div>
 
                   <div>
-                    <label className="block text-gray-600 mb-1">Street / House / Building Details:</label>
+                    <label className="block text-ink-muted mb-1">Street / House / Building Details:</label>
                     <input
                       type="text"
                       value={newLine}
                       onChange={(e) => setNewLine(e.target.value)}
                       placeholder="e.g. 402, Sunshine Villa, FC Road"
                       required
-                      className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                      className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block text-gray-600 mb-1">Pincode:</label>
+                      <label className="block text-ink-muted mb-1">Pincode:</label>
                       <input
                         type="text"
                         value={newPincode}
                         onChange={(e) => setNewPincode(e.target.value)}
-                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                       />
                     </div>
                   </div>
@@ -452,7 +452,7 @@ export const ProfilePage: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setShowAddAddress(false)}
-                      className="bg-white border border-sand-300 text-gray-700 hover:bg-sand-50 font-semibold px-4 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+                      className="bg-surface border border-sand-300 text-ink-muted hover:bg-sand-50 font-semibold px-4 py-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
                     >
                       Cancel
                     </button>
@@ -465,16 +465,16 @@ export const ProfilePage: React.FC = () => {
                 {addresses.map((addr) => (
                   <div
                     key={addr.id}
-                    className="p-4 sm:p-5 rounded-lg border border-sand-300 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
+                    className="p-4 sm:p-5 rounded-lg border border-sand-300 bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
                   >
                     <div className="space-y-1">
                       <div className="flex items-center gap-2">
-                        <span className="font-bold text-gray-900 font-sans">{addr.type}</span>
+                        <span className="font-bold text-ink font-sans">{addr.type}</span>
                         {addr.isDefault && (
                           <Badge variant="brand" size="sm">Default</Badge>
                         )}
                       </div>
-                      <p className="text-gray-700 font-sans">{addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}</p>
+                      <p className="text-ink-muted font-sans">{addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}</p>
                     </div>
 
                     <div className="flex items-center gap-3">
@@ -490,7 +490,7 @@ export const ProfilePage: React.FC = () => {
                       <button
                         type="button"
                         onClick={() => handleDeleteAddress(addr.id)}
-                        className="text-gray-400 hover:text-red-600 p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded"
+                        className="text-ink-subtle hover:text-status-danger p-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 rounded"
                         title="Delete Address"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -504,11 +504,11 @@ export const ProfilePage: React.FC = () => {
 
           {/* TAB 3: PRESCRIPTIONS */}
           {activeTab === 'PRESCRIPTIONS' && (
-            <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
+            <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-sand-200 pb-4">
                 <div>
-                  <h3 className="font-bold text-base text-gray-900">Uploaded Prescriptions</h3>
-                  <p className="text-xs text-gray-500">Prescription records stored safely for branch pharmacist verification.</p>
+                  <h3 className="font-bold text-base text-ink">Uploaded Prescriptions</h3>
+                  <p className="text-xs text-ink-muted">Prescription records stored safely for branch pharmacist verification.</p>
                 </div>
                 <Link
                   to="/customer/prescriptions"
@@ -523,7 +523,7 @@ export const ProfilePage: React.FC = () => {
                 {prescriptions.map((rx) => (
                   <div
                     key={rx.id}
-                    className="p-4 sm:p-5 rounded-lg border border-sand-300 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
+                    className="p-4 sm:p-5 rounded-lg border border-sand-300 bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs"
                   >
                     <div className="flex items-start gap-3">
                       <div className="w-10 h-10 rounded-lg bg-sand-100 text-pine-700 flex items-center justify-center shrink-0">
@@ -531,15 +531,15 @@ export const ProfilePage: React.FC = () => {
                       </div>
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-gray-900 text-sm">{rx.doctorName || 'Doctor Prescription'}</span>
+                          <span className="font-bold text-ink text-sm">{rx.doctorName || 'Doctor Prescription'}</span>
                           <Badge variant={rx.status === 'APPROVED' ? 'success' : 'warning'} size="sm">
                             {rx.status}
                           </Badge>
                         </div>
-                        <p className="text-gray-500 font-mono text-[11px]">
+                        <p className="text-ink-muted font-mono text-[11px]">
                           Uploaded: {new Date(rx.uploadedAt || rx.createdAt).toLocaleDateString()} • Verified by: {rx.reviewedBy || 'Pharmacist'}
                         </p>
-                        <p className="text-gray-700 text-[11px]">
+                        <p className="text-ink-muted text-[11px]">
                           Document: {rx.fileName} ({rx.fileType})
                         </p>
                       </div>
@@ -561,11 +561,11 @@ export const ProfilePage: React.FC = () => {
 
           {/* TAB 4: ORDERS */}
           {activeTab === 'ORDERS' && (
-            <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
+            <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="flex items-center justify-between border-b border-sand-200 pb-4">
                 <div>
-                  <h3 className="font-bold text-base text-gray-900">Recent Medicine Orders</h3>
-                  <p className="text-xs text-gray-500">Live order fulfillment records across participating branches.</p>
+                  <h3 className="font-bold text-base text-ink">Recent Medicine Orders</h3>
+                  <p className="text-xs text-ink-muted">Live order fulfillment records across participating branches.</p>
                 </div>
                 <Link
                   to="/customer/orders"
@@ -577,30 +577,30 @@ export const ProfilePage: React.FC = () => {
 
               <div className="space-y-3">
                 {orders.length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gray-500 border border-sand-200 rounded-lg">
+                  <div className="p-6 text-center text-xs text-ink-muted border border-sand-200 rounded-lg">
                     No order history found for your account yet.
                   </div>
                 ) : (
                   orders.map((ord) => (
                     <div
                       key={ord.id}
-                      className="p-4 rounded-lg border border-sand-300 bg-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
+                      className="p-4 rounded-lg border border-sand-300 bg-surface flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-bold text-gray-900">#{ord.orderNumber}</span>
+                          <span className="font-mono font-bold text-ink">#{ord.orderNumber}</span>
                           <Badge variant={ord.status === 'DELIVERED' ? 'success' : 'warning'} size="sm">
                             {ord.status.replace('_', ' ')}
                           </Badge>
                         </div>
-                        <p className="text-gray-600 font-sans">{ord.branchName} • {new Date(ord.createdAt).toLocaleDateString()}</p>
-                        <p className="text-gray-500 text-[11px]">
+                        <p className="text-ink-muted font-sans">{ord.branchName} • {new Date(ord.createdAt).toLocaleDateString()}</p>
+                        <p className="text-ink-muted text-[11px]">
                           {(ord.items || []).map(i => `${i.quantity}x ${i.medicineName}`).join(', ')}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-4 w-full sm:w-auto justify-between sm:justify-end border-t sm:border-t-0 pt-2 sm:pt-0">
-                        <span className="font-bold text-sm text-gray-900 font-sans">₹{Number(ord.total || 0).toFixed(2)}</span>
+                        <span className="font-bold text-sm text-ink font-sans">₹{Number(ord.total || 0).toFixed(2)}</span>
                         <Link
                           to={`/customer/orders/${ord.id}`}
                           className="bg-sand-100 hover:bg-sand-200 text-pine-800 font-semibold px-3 py-1.5 rounded-lg border border-sand-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -617,19 +617,19 @@ export const ProfilePage: React.FC = () => {
 
           {/* TAB 5: SETTINGS */}
           {activeTab === 'SETTINGS' && (
-            <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
+            <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
               <div className="border-b border-sand-200 pb-4">
-                <h3 className="font-bold text-base text-gray-900">{t('customer:profile.title', 'Account Settings & Preferences')}</h3>
-                <p className="text-xs text-gray-500">Configure language, order updates and security options.</p>
+                <h3 className="font-bold text-base text-ink">{t('customer:profile.title', 'Account Settings & Preferences')}</h3>
+                <p className="text-xs text-ink-muted">Configure language, order updates and security options.</p>
               </div>
 
               {/* Interface Language Preference */}
               <div className="p-4 rounded-lg bg-sand-50 border border-sand-300 space-y-3">
                 <div className="flex items-center gap-2">
                   <Globe className="w-4 h-4 text-pine-700" />
-                  <span className="font-bold text-gray-900 text-xs">{t('customer:profile.languagePreference', 'Interface Language Preference')}</span>
+                  <span className="font-bold text-ink text-xs">{t('customer:profile.languagePreference', 'Interface Language Preference')}</span>
                 </div>
-                <p className="text-xs text-gray-500">
+                <p className="text-xs text-ink-muted">
                   Switch between English, Hindi (हिन्दी), and Marathi (मराठी). Changes persist automatically across sessions.
                 </p>
                 <div className="pt-1 max-w-xs">
@@ -638,12 +638,12 @@ export const ProfilePage: React.FC = () => {
               </div>
 
               <div className="space-y-4 text-xs">
-                <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px]">Communication Channels</h4>
+                <h4 className="font-bold text-ink uppercase font-mono text-[11px]">Communication Channels</h4>
                 
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-gray-900 block">In-App Notifications</span>
-                    <span className="text-gray-500">Live order status and alerts inside Med Bazar top navigation bell.</span>
+                    <span className="font-bold text-ink block">In-App Notifications</span>
+                    <span className="text-ink-muted">Live order status and alerts inside Med Bazar top navigation bell.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -655,8 +655,8 @@ export const ProfilePage: React.FC = () => {
 
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-gray-900 block">WhatsApp Order Updates</span>
-                    <span className="text-gray-500">Receive dispatch milestones, live tracking links, and digital receipts on WhatsApp.</span>
+                    <span className="font-bold text-ink block">WhatsApp Order Updates</span>
+                    <span className="text-ink-muted">Receive dispatch milestones, live tracking links, and digital receipts on WhatsApp.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -668,8 +668,8 @@ export const ProfilePage: React.FC = () => {
 
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-gray-900 block">SMS Notifications</span>
-                    <span className="text-gray-500">SMS updates for OTP verification and courier delivery updates.</span>
+                    <span className="font-bold text-ink block">SMS Notifications</span>
+                    <span className="text-ink-muted">SMS updates for OTP verification and courier delivery updates.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -681,8 +681,8 @@ export const ProfilePage: React.FC = () => {
 
                 <label className="flex items-center justify-between p-3.5 rounded-lg border border-sand-300 cursor-pointer hover:bg-sand-50/50">
                   <div className="space-y-0.5">
-                    <span className="font-bold text-gray-900 block">Email Tax Invoices</span>
-                    <span className="text-gray-500">Send itemized PDF receipts directly to {email || user?.email || 'your email'}.</span>
+                    <span className="font-bold text-ink block">Email Tax Invoices</span>
+                    <span className="text-ink-muted">Send itemized PDF receipts directly to {email || user?.email || 'your email'}.</span>
                   </div>
                   <input
                     type="checkbox"
@@ -692,7 +692,7 @@ export const ProfilePage: React.FC = () => {
                   />
                 </label>
 
-                <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px] pt-2">Notification Topics & Consent</h4>
+                <h4 className="font-bold text-ink uppercase font-mono text-[11px] pt-2">Notification Topics & Consent</h4>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <label className="flex items-center gap-2 p-2.5 rounded-lg border border-sand-300 bg-sand-50/30 text-[11px] cursor-pointer">
                     <input
@@ -701,7 +701,7 @@ export const ProfilePage: React.FC = () => {
                       onChange={(e) => setOrderUpdates(e.target.checked)}
                       className="w-3.5 h-3.5 text-pine-700 rounded"
                     />
-                    <span className="font-medium text-gray-800">Order Updates</span>
+                    <span className="font-medium text-ink">Order Updates</span>
                   </label>
                   <label className="flex items-center gap-2 p-2.5 rounded-lg border border-sand-300 bg-sand-50/30 text-[11px] cursor-pointer">
                     <input
@@ -710,7 +710,7 @@ export const ProfilePage: React.FC = () => {
                       onChange={(e) => setPrescriptionAlerts(e.target.checked)}
                       className="w-3.5 h-3.5 text-pine-700 rounded"
                     />
-                    <span className="font-medium text-gray-800">Prescription Alerts</span>
+                    <span className="font-medium text-ink">Prescription Alerts</span>
                   </label>
                   <label className="flex items-center gap-2 p-2.5 rounded-lg border border-sand-300 bg-sand-50/30 text-[11px] cursor-pointer">
                     <input
@@ -719,7 +719,7 @@ export const ProfilePage: React.FC = () => {
                       onChange={(e) => setAccountAlerts(e.target.checked)}
                       className="w-3.5 h-3.5 text-pine-700 rounded"
                     />
-                    <span className="font-medium text-gray-800">Account Alerts</span>
+                    <span className="font-medium text-ink">Account Alerts</span>
                   </label>
                 </div>
               </div>
@@ -739,18 +739,18 @@ export const ProfilePage: React.FC = () => {
               <div className="pt-6 border-t border-sand-200 space-y-4">
                 <div className="flex items-center gap-2">
                   <Lock className="w-4 h-4 text-pine-700" />
-                  <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px]">Security & Password</h4>
+                  <h4 className="font-bold text-ink uppercase font-mono text-[11px]">Security & Password</h4>
                 </div>
 
                 {passwordError && (
-                  <p role="alert" className="text-xs text-red-600 font-medium">
+                  <p role="alert" className="text-xs text-status-danger font-medium">
                     {passwordError}
                   </p>
                 )}
 
                 <form onSubmit={handleChangePassword} className="space-y-3 max-w-sm">
                   <div>
-                    <label className="block text-gray-700 font-semibold mb-1">Current Password</label>
+                    <label className="block text-ink-muted font-semibold mb-1">Current Password</label>
                     <input
                       type="password"
                       value={currentPassword}
@@ -760,7 +760,7 @@ export const ProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-gray-700 font-semibold mb-1">New Password (8+ chars)</label>
+                    <label className="block text-ink-muted font-semibold mb-1">New Password (8+ chars)</label>
                     <input
                       type="password"
                       value={newPassword}
@@ -770,7 +770,7 @@ export const ProfilePage: React.FC = () => {
                     />
                   </div>
                   <div>
-                    <label className="block text-gray-700 font-semibold mb-1">Confirm New Password</label>
+                    <label className="block text-ink-muted font-semibold mb-1">Confirm New Password</label>
                     <input
                       type="password"
                       value={confirmNewPassword}
@@ -792,13 +792,13 @@ export const ProfilePage: React.FC = () => {
               {/* Account Session & Logout */}
               <div className="pt-6 border-t border-sand-200 flex items-center justify-between">
                 <div>
-                  <h4 className="font-bold text-gray-800 uppercase font-mono text-[11px]">Account Session</h4>
-                  <p className="text-xs text-gray-500">Sign out of this browser session on your current device.</p>
+                  <h4 className="font-bold text-ink uppercase font-mono text-[11px]">Account Session</h4>
+                  <p className="text-xs text-ink-muted">Sign out of this browser session on your current device.</p>
                 </div>
                 <button
                   type="button"
                   onClick={handleSignOut}
-                  className="px-4 py-2 rounded-lg border border-red-300 bg-red-50 hover:bg-red-100 text-red-700 font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
+                  className="px-4 py-2 rounded-lg border border-status-danger-border bg-status-danger-bg hover:bg-status-danger-bg text-status-danger font-semibold text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                 >
                   Sign Out
                 </button>

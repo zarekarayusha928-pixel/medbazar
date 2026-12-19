@@ -90,13 +90,35 @@ export const CustomerDashboardPage: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Dark Green Hero Banner matching MedBazar-3 */}
-      <section className="bg-sidebar text-white rounded-card px-6 py-8 sm:px-10 sm:py-11">
+      {/* Mobile Lime Promo Banner matching Dark-07 (dark #0B2E2A ink for >=12:1 contrast!) */}
+      <section className="md:hidden bg-accent text-accent-ink rounded-card p-5 space-y-2.5">
+        <h1 className="text-xl font-semibold tracking-tight leading-snug text-accent-ink">
+          Upload your prescription
+        </h1>
+        <p className="text-label-md text-accent-ink/85">
+          {selectedBranch.city
+            ? `Verified pharmacies in ${selectedBranch.city} deliver in 60 minutes.`
+            : 'Verified local pharmacies deliver in 60 minutes.'}
+        </p>
+        <div className="pt-1">
+          <Link to="/customer/prescriptions">
+            <button
+              type="button"
+              className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-hero text-white text-label-md font-semibold hover:opacity-95 transition-opacity"
+            >
+              Upload now
+            </button>
+          </Link>
+        </div>
+      </section>
+
+      {/* Desktop Dark Green Hero Banner matching MedBazar-3 & Dark-03 */}
+      <section className="hidden md:block bg-hero text-white rounded-card px-8 py-10 lg:px-10 lg:py-11">
         <div className="max-w-2xl space-y-3">
           <h1 className="text-2xl sm:text-[32px] font-semibold tracking-tight leading-tight text-white">
             {t('customer:dashboard.heroTitle', 'Genuine medicines, delivered by pharmacies near you')}
           </h1>
-          <p className="text-body text-sidebar-text/90">
+          <p className="text-body text-white/80">
             {selectedBranch.city
               ? `Order from verified local pharmacies in ${selectedBranch.city}.`
               : t('customer:dashboard.heroSubtitle', 'Order from verified local pharmacies near you.')}
@@ -108,7 +130,7 @@ export const CustomerDashboardPage: React.FC = () => {
             <Link to="/customer/prescriptions">
               <button
                 type="button"
-                className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white text-accent-ink hover:bg-surface-subtle text-body font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="inline-flex items-center justify-center px-4 py-2 rounded-lg bg-white/10 border border-white/25 text-white hover:bg-white/20 text-body font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 Upload prescription
               </button>
@@ -117,7 +139,7 @@ export const CustomerDashboardPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Category Chips Row */}
+      {/* Category Chips Row (lime active in dark mode, dark green in light mode) */}
       <section aria-label="Filter by category">
         <div className="flex items-center gap-2 overflow-x-auto pb-1">
           <button
@@ -126,7 +148,7 @@ export const CustomerDashboardPage: React.FC = () => {
             className={clsx(
               'px-4 py-1.5 rounded-full text-label-md font-medium whitespace-nowrap border transition-colors',
               selectedCategoryId === 'ALL'
-                ? 'bg-sidebar text-white border-sidebar'
+                ? 'bg-hero text-white border-hero dark:bg-accent dark:text-accent-ink dark:border-accent dark:font-semibold'
                 : 'bg-surface text-ink border-line hover:border-line-strong'
             )}
           >
@@ -142,7 +164,7 @@ export const CustomerDashboardPage: React.FC = () => {
                 className={clsx(
                   'px-4 py-1.5 rounded-full text-label-md font-medium whitespace-nowrap border transition-colors',
                   active
-                    ? 'bg-sidebar text-white border-sidebar'
+                    ? 'bg-hero text-white border-hero dark:bg-accent dark:text-accent-ink dark:border-accent dark:font-semibold'
                     : 'bg-surface text-ink border-line hover:border-line-strong'
                 )}
               >

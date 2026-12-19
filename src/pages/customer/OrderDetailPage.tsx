@@ -144,13 +144,13 @@ export const OrderDetailPage: React.FC = () => {
           <div className="flex items-center gap-3">
             <Link
               to="/customer/orders"
-              className="p-1.5 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-sand-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="p-1.5 rounded-lg text-ink-muted hover:text-ink hover:bg-sand-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
               aria-label="Back to orders list"
               title="Back to orders"
             >
               <ArrowLeft className="w-4 h-4" aria-hidden="true" />
             </Link>
-            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 font-sans">
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-ink font-sans">
               {t('customer:orders.orderNumber', 'Order #')}{order.orderNumber}
             </h1>
             <Badge
@@ -166,7 +166,7 @@ export const OrderDetailPage: React.FC = () => {
               {order.status.replace('_', ' ')}
             </Badge>
           </div>
-          <p className="text-xs text-gray-500 mt-1 font-mono">
+          <p className="text-xs text-ink-muted mt-1 font-mono">
             Placed on {new Date(order.createdAt).toLocaleString('en-IN')} • {t('customer:orders.pharmacy', 'Dispensing Branch')}: {order.branchName}
           </p>
         </div>
@@ -183,12 +183,12 @@ export const OrderDetailPage: React.FC = () => {
       </div>
 
       {/* Minimal Visual Treatment Status Timeline */}
-      <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
+      <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 lg:p-8 space-y-6 shadow-sm">
         <div className="flex items-center justify-between border-b border-sand-200 pb-3">
           <span className="font-mono text-xs uppercase tracking-wider text-pine-800 font-bold">
             {t('customer:orders.liveStatus', 'Fulfillment Timeline')}
           </span>
-          <span className="font-mono text-[11px] text-gray-400">
+          <span className="font-mono text-[11px] text-ink-subtle">
             Estimated Delivery: Within 45 Minutes
           </span>
         </div>
@@ -211,7 +211,7 @@ export const OrderDetailPage: React.FC = () => {
                         ? 'bg-pine-700 text-white'
                         : isCurrent
                         ? 'bg-pine-700 text-white ring-4 ring-pine-100'
-                        : 'bg-sand-100 border border-sand-300 text-gray-400'
+                        : 'bg-sand-100 border border-sand-300 text-ink-subtle'
                     }`}
                   >
                     {isPast ? '✓' : idx + 1}
@@ -220,15 +220,15 @@ export const OrderDetailPage: React.FC = () => {
                     <span
                       className={`text-xs block font-sans ${
                         isCurrent
-                          ? 'font-bold text-gray-900'
+                          ? 'font-bold text-ink'
                           : isPast
-                          ? 'font-medium text-gray-700'
-                          : 'text-gray-400'
+                          ? 'font-medium text-ink-muted'
+                          : 'text-ink-subtle'
                       }`}
                     >
                       {stage.label}
                     </span>
-                    <span className="font-mono text-[10px] text-gray-400 block mt-0.5">
+                    <span className="font-mono text-[10px] text-ink-subtle block mt-0.5">
                       {isPast || isCurrent ? stage.time : '—'}
                     </span>
                   </div>
@@ -248,10 +248,10 @@ export const OrderDetailPage: React.FC = () => {
             <div className="p-4 rounded-lg bg-sand-100 border border-sand-300 flex items-start gap-3 text-xs">
               <FileText className="w-5 h-5 text-pine-700 shrink-0 mt-0.5" />
               <div className="space-y-0.5">
-                <span className="font-bold text-gray-900 block font-sans">
+                <span className="font-bold text-ink block font-sans">
                   {t('customer:checkout.attachPrescription', 'Attached Medical Prescription')} (Rx #{order.prescriptionId})
                 </span>
-                <p className="text-gray-600 font-sans">
+                <p className="text-ink-muted font-sans">
                   Reviewed and verified by on-duty licensed pharmacist at {order.branchName}.
                 </p>
               </div>
@@ -259,14 +259,14 @@ export const OrderDetailPage: React.FC = () => {
           )}
 
           {/* Itemized Table */}
-          <div className="bg-white rounded-lg border border-sand-300 overflow-hidden shadow-sm">
-            <div className="bg-sand-100 px-4 sm:px-6 py-3.5 border-b border-sand-300 font-mono text-xs uppercase tracking-wider text-gray-700 font-bold">
+          <div className="bg-surface rounded-lg border border-sand-300 overflow-hidden shadow-sm">
+            <div className="bg-sand-100 px-4 sm:px-6 py-3.5 border-b border-sand-300 font-mono text-xs uppercase tracking-wider text-ink-muted font-bold">
               {t('customer:orders.items', 'Dispensed Items')} ({order.items.length})
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
                 <thead>
-                  <tr className="border-b border-sand-200 text-gray-400 font-mono text-[10px] uppercase">
+                  <tr className="border-b border-sand-200 text-ink-subtle font-mono text-[10px] uppercase">
                     <th className="py-2.5 px-4 sm:px-6 font-semibold">{t('pharmacy:inventory.medicine', 'Medicine Description')}</th>
                     <th className="py-2.5 px-4 font-semibold text-center">{t('pharmacy:pos.qty', 'Quantity')}</th>
                     <th className="py-2.5 px-4 font-semibold text-right">{t('pharmacy:pos.price', 'Unit Price')}</th>
@@ -277,18 +277,18 @@ export const OrderDetailPage: React.FC = () => {
                   {(order.items || []).map((item: any) => (
                     <tr key={item.id} className="hover:bg-sand-50/40">
                       <td className="py-4 px-4 sm:px-6 font-sans">
-                        <p className="font-bold text-gray-900">{item.medicineName}</p>
-                        <p className="text-[11px] text-gray-400 font-mono">
+                        <p className="font-bold text-ink">{item.medicineName}</p>
+                        <p className="text-[11px] text-ink-subtle font-mono">
                           Item ID: {item.medicineId}
                         </p>
                       </td>
-                      <td className="py-4 px-4 text-center font-mono font-semibold text-gray-800">
+                      <td className="py-4 px-4 text-center font-mono font-semibold text-ink">
                         {item.quantity}
                       </td>
-                      <td className="py-4 px-4 text-right font-mono text-gray-600">
+                      <td className="py-4 px-4 text-right font-mono text-ink-muted">
                         ₹{Number(item.unitPrice).toFixed(2)}
                       </td>
-                      <td className="py-4 px-4 sm:px-6 text-right font-sans font-bold text-gray-900">
+                      <td className="py-4 px-4 sm:px-6 text-right font-sans font-bold text-ink">
                         ₹{Number(item.total).toFixed(2)}
                       </td>
                     </tr>
@@ -302,62 +302,62 @@ export const OrderDetailPage: React.FC = () => {
         {/* Right Column: Pharmacy Details & Financial Receipt */}
         <div className="space-y-6">
           {/* Pharmacy & Delivery Information Card */}
-          <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm text-xs">
-            <h3 className="font-bold text-sm text-gray-900 border-b border-sand-200 pb-3 font-mono uppercase tracking-wider">
+          <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm text-xs">
+            <h3 className="font-bold text-sm text-ink border-b border-sand-200 pb-3 font-mono uppercase tracking-wider">
               Dispensing & Delivery Info
             </h3>
 
             <div className="space-y-2">
-              <span className="font-mono text-[10px] text-gray-400 uppercase block">{t('customer:orders.pharmacy', 'Dispensing Chemist')}:</span>
-              <p className="font-bold text-gray-900 font-sans">{order.pharmacyName || order.organizationName || 'Apothecary Healthcare'}</p>
-              <p className="text-gray-600 font-sans">{order.branchName || 'Main Branch'}</p>
+              <span className="font-mono text-[10px] text-ink-subtle uppercase block">{t('customer:orders.pharmacy', 'Dispensing Chemist')}:</span>
+              <p className="font-bold text-ink font-sans">{order.pharmacyName || order.organizationName || 'Apothecary Healthcare'}</p>
+              <p className="text-ink-muted font-sans">{order.branchName || 'Main Branch'}</p>
             </div>
 
             <div className="pt-2 border-t border-sand-200 space-y-2">
-              <span className="font-mono text-[10px] text-gray-400 uppercase block">{t('pharmacy:orders.orderType', 'Fulfillment Method')}:</span>
-              <div className="flex items-center gap-2 font-bold text-gray-900">
+              <span className="font-mono text-[10px] text-ink-subtle uppercase block">{t('pharmacy:orders.orderType', 'Fulfillment Method')}:</span>
+              <div className="flex items-center gap-2 font-bold text-ink">
                 <Truck className="w-4 h-4 text-pine-700" />
                 <span>{t('customer:dashboard.fastBadge', 'Doorstep Delivery')}</span>
               </div>
-              <p className="text-gray-600 font-sans">
+              <p className="text-ink-muted font-sans">
                 {order.customerName} • {order.customerPhone}
               </p>
-              <p className="text-gray-500 font-mono text-[11px]">
+              <p className="text-ink-muted font-mono text-[11px]">
                 {order.deliveryAddress || order.shippingAddress || 'Plot 402, MG Road, Pune, Maharashtra - 411001'}
               </p>
             </div>
           </div>
 
           {/* Receipt Breakdown */}
-          <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm text-xs">
-            <h3 className="font-bold text-sm text-gray-900 border-b border-sand-200 pb-3 font-mono uppercase tracking-wider">
+          <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm text-xs">
+            <h3 className="font-bold text-sm text-ink border-b border-sand-200 pb-3 font-mono uppercase tracking-wider">
               {t('customer:cart.orderSummary', 'Payment Summary')}
             </h3>
 
             <div className="space-y-2">
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-ink-muted">
                 <span>{t('customer:cart.subtotal', 'Items Subtotal')}</span>
-                <span className="font-mono font-semibold text-gray-900">₹{order.subtotal.toFixed(2)}</span>
+                <span className="font-mono font-semibold text-ink">₹{order.subtotal.toFixed(2)}</span>
               </div>
 
               {order.discount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-medium">
+                <div className="flex justify-between text-status-success font-medium">
                   <span>{t('pharmacy:pos.discount', 'Discount Applied')}</span>
                   <span className="font-mono font-semibold">-₹{order.discount.toFixed(2)}</span>
                 </div>
               )}
 
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-ink-muted">
                 <span>{t('customer:cart.deliveryFee', 'Delivery & Handling')}</span>
-                <span className="font-mono font-semibold text-gray-900">
+                <span className="font-mono font-semibold text-ink">
                   {order.deliveryFee === 0 ? t('common:status.free', 'FREE') : `₹${order.deliveryFee.toFixed(2)}`}
                 </span>
               </div>
 
               <div className="border-t border-sand-200 pt-3 flex justify-between items-baseline">
                 <div>
-                  <span className="font-bold text-sm text-gray-900 font-sans">{t('customer:cart.total', 'Total Paid')}</span>
-                  <span className="text-[10px] text-gray-400 font-mono block">
+                  <span className="font-bold text-sm text-ink font-sans">{t('customer:cart.total', 'Total Paid')}</span>
+                  <span className="text-[10px] text-ink-subtle font-mono block">
                     {order.paymentMethod} • {order.paymentStatus}
                   </span>
                 </div>
@@ -367,7 +367,7 @@ export const OrderDetailPage: React.FC = () => {
               </div>
             </div>
 
-            <div className="pt-3 border-t border-sand-200 text-[11px] text-gray-500 flex items-center gap-1.5 font-sans">
+            <div className="pt-3 border-t border-sand-200 text-[11px] text-ink-muted flex items-center gap-1.5 font-sans">
               <ShieldCheck className="w-4 h-4 text-pine-700 shrink-0" />
               <span>Tax invoice digitally recorded in pharmacy records</span>
             </div>

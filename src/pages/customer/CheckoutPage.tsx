@@ -128,9 +128,9 @@ export const CheckoutPage: React.FC = () => {
   // If cart is empty, redirect back
   if (items.length === 0) {
     return (
-      <div className="text-center py-16 sm:py-20 bg-white rounded-lg border border-sand-300 max-w-lg mx-auto p-6 sm:p-8 space-y-4">
-        <h3 className="text-lg sm:text-xl font-bold text-gray-900">{t('customer:cart.empty', 'Your cart is empty')}</h3>
-        <p className="text-xs text-gray-500">{t('customer:cart.startShopping', 'Please add items to your cart before proceeding to checkout.')}</p>
+      <div className="text-center py-16 sm:py-20 bg-surface rounded-lg border border-sand-300 max-w-lg mx-auto p-6 sm:p-8 space-y-4">
+        <h3 className="text-lg sm:text-xl font-bold text-ink">{t('customer:cart.empty', 'Your cart is empty')}</h3>
+        <p className="text-xs text-ink-muted">{t('customer:cart.startShopping', 'Please add items to your cart before proceeding to checkout.')}</p>
         <Link
           to="/customer/medicines"
           className="inline-block bg-pine-700 hover:bg-pine-800 text-white font-semibold text-xs px-6 py-3 rounded-lg transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -244,24 +244,41 @@ export const CheckoutPage: React.FC = () => {
         ]}
       />
 
-      <div className="border-b border-sand-300 pb-5">
-        <span className="font-mono text-xs uppercase tracking-wider text-pine-800">{t('customer:cart.orderSummary', 'Final Verification')}</span>
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-900 mt-1">{t('customer:checkout.title', 'Order Checkout & Fulfillment')}</h1>
-        <p className="text-xs text-gray-500 mt-1">
-          {t('customer:dashboard.branchPicker', 'Dispensing Pharmacy Branch')}: <strong className="text-gray-800">{selectedBranch.name}</strong>
-        </p>
+      <div className="space-y-4 pb-2">
+        <div>
+          <h1 className="text-page-title text-ink">{t('customer:checkout.title', 'Checkout')}</h1>
+          <p className="text-label-md text-ink-muted mt-0.5">
+            {t('customer:dashboard.branchPicker', 'Dispensing branch')}: <strong className="text-ink">{selectedBranch.name}</strong>
+          </p>
+        </div>
+
+        {/* 3-Step Indicator matching MedBazar-Dark-11-customer-checkout */}
+        <div className="flex flex-wrap items-center gap-4 sm:gap-6 text-label-md">
+          <span className="inline-flex items-center gap-2 font-semibold text-ink">
+            <span className="w-6 h-6 rounded-full bg-accent text-accent-ink flex items-center justify-center text-label font-bold">1</span>
+            <span>Delivery</span>
+          </span>
+          <span className="inline-flex items-center gap-2 text-ink-muted">
+            <span className="w-6 h-6 rounded-full bg-surface-subtle border border-line text-ink-muted flex items-center justify-center text-label font-medium">2</span>
+            <span>Payment</span>
+          </span>
+          <span className="inline-flex items-center gap-2 text-ink-muted">
+            <span className="w-6 h-6 rounded-full bg-surface-subtle border border-line text-ink-muted flex items-center justify-center text-label font-medium">3</span>
+            <span>Confirm</span>
+          </span>
+        </div>
       </div>
 
       <form onSubmit={handlePlaceOrder} className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Left Two Columns: Options */}
         <div className="lg:col-span-2 space-y-6">
           {/* 1. Fulfillment Method (Delivery vs Pickup) */}
-          <div className="bg-white rounded-lg border border-sand-300 p-5 sm:p-6 space-y-4 shadow-sm">
+          <div className="bg-surface rounded-lg border border-sand-300 p-5 sm:p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-sand-200 pb-3">
-              <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
+              <h3 className="font-bold text-sm text-ink uppercase tracking-wider font-mono">
                 1. {t('pharmacy:orders.orderType', 'Select Fulfillment Method')}
               </h3>
-              <span className="font-mono text-[11px] text-gray-500">Step 1 of 4</span>
+              <span className="font-mono text-[11px] text-ink-muted">Step 1 of 4</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -271,15 +288,15 @@ export const CheckoutPage: React.FC = () => {
                 className={`p-4 rounded-lg border text-left transition-all flex items-start gap-3 ${
                   fulfillmentType === 'DELIVERY'
                     ? 'border-pine-700 bg-sand-100 ring-2 ring-pine-600/30'
-                    : 'border-sand-300 bg-white hover:border-sand-400'
+                    : 'border-sand-300 bg-surface hover:border-sand-400'
                 }`}
               >
-                <div className={`p-2 rounded-lg shrink-0 ${fulfillmentType === 'DELIVERY' ? 'bg-pine-700 text-white' : 'bg-sand-100 text-gray-600'}`}>
+                <div className={`p-2 rounded-lg shrink-0 ${fulfillmentType === 'DELIVERY' ? 'bg-pine-700 text-white' : 'bg-sand-100 text-ink-muted'}`}>
                   <Truck className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-bold text-gray-900 text-sm block">{t('customer:dashboard.fastBadge', 'Doorstep Delivery')}</span>
-                  <span className="text-xs text-gray-500 mt-0.5 block">
+                  <span className="font-bold text-ink text-sm block">{t('customer:dashboard.fastBadge', 'Doorstep Delivery')}</span>
+                  <span className="text-xs text-ink-muted mt-0.5 block">
                     Delivered safely to your registered address from {selectedBranch.city}.
                   </span>
                   <span className="font-mono text-[11px] text-pine-800 font-semibold mt-1 block">
@@ -294,18 +311,18 @@ export const CheckoutPage: React.FC = () => {
                 className={`p-4 rounded-lg border text-left transition-all flex items-start gap-3 ${
                   fulfillmentType === 'PICKUP'
                     ? 'border-pine-700 bg-sand-100 ring-2 ring-pine-600/30'
-                    : 'border-sand-300 bg-white hover:border-sand-400'
+                    : 'border-sand-300 bg-surface hover:border-sand-400'
                 }`}
               >
-                <div className={`p-2 rounded-lg shrink-0 ${fulfillmentType === 'PICKUP' ? 'bg-pine-700 text-white' : 'bg-sand-100 text-gray-600'}`}>
+                <div className={`p-2 rounded-lg shrink-0 ${fulfillmentType === 'PICKUP' ? 'bg-pine-700 text-white' : 'bg-sand-100 text-ink-muted'}`}>
                   <Store className="w-5 h-5" aria-hidden="true" />
                 </div>
                 <div>
-                  <span className="font-bold text-gray-900 text-sm block">Pharmacy Counter Pickup</span>
-                  <span className="text-xs text-gray-500 mt-0.5 block">
+                  <span className="font-bold text-ink text-sm block">Pharmacy Counter Pickup</span>
+                  <span className="text-xs text-ink-muted mt-0.5 block">
                     Collect directly from {selectedBranch.name.split('-')[1] || selectedBranch.name}.
                   </span>
-                  <span className="font-mono text-[11px] text-emerald-700 font-semibold mt-1 block">
+                  <span className="font-mono text-[11px] text-status-success font-semibold mt-1 block">
                     Free (Ready within 30 mins)
                   </span>
                 </div>
@@ -315,9 +332,9 @@ export const CheckoutPage: React.FC = () => {
 
           {/* 2. Address (If Delivery chosen) */}
           {fulfillmentType === 'DELIVERY' && (
-            <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
+            <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
               <div className="flex items-center justify-between border-b border-sand-200 pb-3">
-                <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
+                <h3 className="font-bold text-sm text-ink uppercase tracking-wider font-mono">
                   2. {t('customer:checkout.deliveryAddress', 'Delivery Address')}
                 </h3>
                 <button
@@ -338,7 +355,7 @@ export const CheckoutPage: React.FC = () => {
                     className={`p-3.5 sm:p-4 rounded-lg border flex items-start justify-between cursor-pointer transition-colors ${
                       selectedAddressId === addr.id && !isAddingNewAddress
                         ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700'
-                        : 'border-sand-300 bg-white hover:border-sand-400'
+                        : 'border-sand-300 bg-surface hover:border-sand-400'
                     }`}
                   >
                     <div className="flex items-start gap-3">
@@ -355,13 +372,13 @@ export const CheckoutPage: React.FC = () => {
                       />
                       <div className="text-xs space-y-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-gray-900">{addr.type}</span>
+                          <span className="font-bold text-ink">{addr.type}</span>
                           {addr.isDefault && (
                             <Badge variant="brand" size="sm">{t('common:status.active', 'Default')}</Badge>
                           )}
                         </div>
-                        <p className="text-gray-700">{addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}</p>
-                        <p className="text-gray-500 font-mono text-[11px]">Recipient: {user?.name || 'Customer'} ({user?.phone || 'N/A'})</p>
+                        <p className="text-ink-muted">{addr.addressLine}, {addr.city}, {addr.state} - {addr.pincode}</p>
+                        <p className="text-ink-muted font-mono text-[11px]">Recipient: {user?.name || 'Customer'} ({user?.phone || 'N/A'})</p>
                       </div>
                     </div>
                   </label>
@@ -370,34 +387,34 @@ export const CheckoutPage: React.FC = () => {
                 {/* Inline New Address Form */}
                 {isAddingNewAddress && (
                   <div className="p-4 rounded-lg border border-pine-600 bg-sand-50 space-y-3 text-xs">
-                    <span className="font-bold text-gray-900 block font-mono">{t('customer:checkout.addNewAddress', 'Enter Delivery Address')}</span>
+                    <span className="font-bold text-ink block font-mono">{t('customer:checkout.addNewAddress', 'Enter Delivery Address')}</span>
                     <div>
-                      <label className="block text-gray-600 mb-1">{t('customer:checkout.street', 'Street Address / Apartment / Flat')}:</label>
+                      <label className="block text-ink-muted mb-1">{t('customer:checkout.street', 'Street Address / Apartment / Flat')}:</label>
                       <input
                         type="text"
                         value={newAddressLine}
                         onChange={(e) => setNewAddressLine(e.target.value)}
                         placeholder="e.g. Flat 402, Sunshine Heights, MG Road"
-                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white text-xs focus:outline-none focus:border-pine-600"
+                        className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface text-xs focus:outline-none focus:border-pine-600"
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                       <div>
-                        <label className="block text-gray-600 mb-1">{t('customer:checkout.city', 'City')}:</label>
+                        <label className="block text-ink-muted mb-1">{t('customer:checkout.city', 'City')}:</label>
                         <input
                           type="text"
                           value={newCity}
                           onChange={(e) => setNewCity(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white text-xs focus:outline-none focus:border-pine-600"
+                          className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface text-xs focus:outline-none focus:border-pine-600"
                         />
                       </div>
                       <div>
-                        <label className="block text-gray-600 mb-1">{t('customer:checkout.pincode', 'Pincode')}:</label>
+                        <label className="block text-ink-muted mb-1">{t('customer:checkout.pincode', 'Pincode')}:</label>
                         <input
                           type="text"
                           value={newPincode}
                           onChange={(e) => setNewPincode(e.target.value)}
-                          className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-white text-xs focus:outline-none focus:border-pine-600"
+                          className="w-full px-3 py-2 rounded-lg border border-sand-300 bg-surface text-xs focus:outline-none focus:border-pine-600"
                         />
                       </div>
                     </div>
@@ -408,10 +425,10 @@ export const CheckoutPage: React.FC = () => {
           )}
 
           {/* 3. Prescription Requirement Section */}
-          <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
+          <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-sand-200 pb-3">
               <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
+                <h3 className="font-bold text-sm text-ink uppercase tracking-wider font-mono">
                   3. {t('customer:checkout.attachPrescription', 'Doctor Prescription Requirement')}
                 </h3>
                 {hasRxItems ? (
@@ -420,12 +437,12 @@ export const CheckoutPage: React.FC = () => {
                   <Badge variant="neutral" size="sm">{t('customer:checkout.noPrescriptionNeeded', 'Optional')}</Badge>
                 )}
               </div>
-              <span className="font-mono text-[11px] text-gray-500">Step 3 of 4</span>
+              <span className="font-mono text-[11px] text-ink-muted">Step 3 of 4</span>
             </div>
 
             {hasRxItems && (
-              <div className="p-3.5 rounded-lg bg-amber-50/90 border border-amber-200 text-amber-900 text-xs flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-lg bg-status-warning-bg border border-status-warning-border text-status-warning text-xs flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-status-warning shrink-0 mt-0.5" />
                 <p>
                   {t('customer:cart.rxWarning', 'Your order includes regulated medications. Please attach an approved prescription. Your dispensing pharmacist will verify the doctor’s details before packing.')}
                 </p>
@@ -440,11 +457,11 @@ export const CheckoutPage: React.FC = () => {
                   className={`p-3.5 rounded-lg border text-left text-xs transition-colors ${
                     prescriptionChoice === 'EXISTING'
                       ? 'border-pine-700 bg-sand-100 font-bold text-pine-900 ring-1 ring-pine-700'
-                      : 'border-sand-300 bg-white text-gray-700 hover:border-sand-400'
+                      : 'border-sand-300 bg-surface text-ink-muted hover:border-sand-400'
                   }`}
                 >
                   <span className="block font-bold">{t('customer:checkout.selectPrescription', 'Select Saved Prescription')}</span>
-                  <span className="text-[11px] text-gray-500 block mt-0.5">Use existing verified document on file</span>
+                  <span className="text-[11px] text-ink-muted block mt-0.5">Use existing verified document on file</span>
                 </button>
 
                 <button
@@ -453,20 +470,20 @@ export const CheckoutPage: React.FC = () => {
                   className={`p-3.5 rounded-lg border text-left text-xs transition-colors ${
                     prescriptionChoice === 'UPLOAD_NEW'
                       ? 'border-pine-700 bg-sand-100 font-bold text-pine-900 ring-1 ring-pine-700'
-                      : 'border-sand-300 bg-white text-gray-700 hover:border-sand-400'
+                      : 'border-sand-300 bg-surface text-ink-muted hover:border-sand-400'
                   }`}
                 >
                   <span className="block font-bold">{t('customer:checkout.uploadNewPrescription', 'Upload New Prescription')}</span>
-                  <span className="text-[11px] text-gray-500 block mt-0.5">Upload doctor note (JPG/PDF)</span>
+                  <span className="text-[11px] text-ink-muted block mt-0.5">Upload doctor note (JPG/PDF)</span>
                 </button>
               </div>
 
               {prescriptionChoice === 'EXISTING' ? (
                 <div className="space-y-2 pt-2">
-                  <label className="block text-xs font-semibold text-gray-700">{t('customer:checkout.selectPrescription', 'Choose from profile prescriptions')}:</label>
+                  <label className="block text-xs font-semibold text-ink-muted">{t('customer:checkout.selectPrescription', 'Choose from profile prescriptions')}:</label>
                   <div className="space-y-2">
                     {existingPrescriptions.length === 0 ? (
-                      <div className="p-3 rounded-lg border border-sand-300 bg-sand-50 text-xs text-gray-500">
+                      <div className="p-3 rounded-lg border border-sand-300 bg-sand-50 text-xs text-ink-muted">
                         No previously uploaded prescriptions found. Please choose Upload New Prescription above.
                       </div>
                     ) : (
@@ -474,7 +491,7 @@ export const CheckoutPage: React.FC = () => {
                         <label
                           key={rx.id}
                           className={`p-3 rounded-lg border flex items-center justify-between text-xs cursor-pointer transition-colors ${
-                            selectedPrescriptionId === rx.id ? 'border-pine-700 bg-sand-50' : 'border-sand-300 bg-white hover:border-sand-400'
+                            selectedPrescriptionId === rx.id ? 'border-pine-700 bg-sand-50' : 'border-sand-300 bg-surface hover:border-sand-400'
                           }`}
                         >
                           <div className="flex items-center gap-3">
@@ -487,8 +504,8 @@ export const CheckoutPage: React.FC = () => {
                               className="text-pine-700 focus:ring-pine-600"
                             />
                             <div>
-                              <span className="font-bold text-gray-900 block">{rx.doctorName || 'Doctor Prescription'}</span>
-                              <span className="text-gray-500 font-mono text-[11px]">
+                              <span className="font-bold text-ink block">{rx.doctorName || 'Doctor Prescription'}</span>
+                              <span className="text-ink-muted font-mono text-[11px]">
                                 Uploaded on {new Date(rx.uploadedAt || rx.createdAt).toLocaleDateString()} • Verified format: {rx.fileType}
                               </span>
                             </div>
@@ -504,9 +521,9 @@ export const CheckoutPage: React.FC = () => {
               ) : (
                 <div className="p-4 rounded-lg border-2 border-dashed border-sand-300 bg-sand-50 text-center space-y-3">
                   <Upload className="w-8 h-8 text-pine-700 mx-auto" />
-                  <div className="text-xs text-gray-600 space-y-1">
-                    <p className="font-bold text-gray-900">{t('customer:prescriptions.uploadPrompt', 'Upload Doctor Prescription File')}</p>
-                    <p className="text-[11px] text-gray-500">Supports Clear Photos, Scans, PNG, JPG or PDF up to 10MB</p>
+                  <div className="text-xs text-ink-muted space-y-1">
+                    <p className="font-bold text-ink">{t('customer:prescriptions.uploadPrompt', 'Upload Doctor Prescription File')}</p>
+                    <p className="text-[11px] text-ink-muted">Supports Clear Photos, Scans, PNG, JPG or PDF up to 10MB</p>
                   </div>
                   <input
                     type="file"
@@ -517,11 +534,11 @@ export const CheckoutPage: React.FC = () => {
                         showToast(t('customer:prescriptions.uploadSuccess', 'Document Attached'), `${e.target.files[0].name}`, 'info');
                       }
                     }}
-                    className="text-xs text-gray-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pine-700 file:text-white hover:file:bg-pine-800 cursor-pointer"
+                    className="text-xs text-ink-muted file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-pine-700 file:text-white hover:file:bg-pine-800 cursor-pointer"
                   />
                   {newPrescriptionFile && (
-                    <div className="text-xs text-emerald-800 font-mono font-medium flex items-center justify-center gap-1.5">
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <div className="text-xs text-status-success font-mono font-medium flex items-center justify-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-status-success" />
                       <span>Attached: {newPrescriptionFile.name} ({(newPrescriptionFile.size / 1024).toFixed(1)} KB)</span>
                     </div>
                   )}
@@ -531,18 +548,18 @@ export const CheckoutPage: React.FC = () => {
           </div>
 
           {/* 4. Payment Method */}
-          <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
+          <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 space-y-4 shadow-sm">
             <div className="flex items-center justify-between border-b border-sand-200 pb-3">
-              <h3 className="font-bold text-sm text-gray-900 uppercase tracking-wider font-mono">
+              <h3 className="font-bold text-sm text-ink uppercase tracking-wider font-mono">
                 4. {t('customer:checkout.paymentMethod', 'Payment Method')}
               </h3>
-              <span className="font-mono text-[11px] text-gray-500">Step 4 of 4</span>
+              <span className="font-mono text-[11px] text-ink-muted">Step 4 of 4</span>
             </div>
 
             <div className="space-y-3">
               <label
                 className={`p-3.5 sm:p-4 rounded-lg border flex items-center justify-between cursor-pointer transition-colors ${
-                  paymentOption === 'ONLINE_UPI' ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700' : 'border-sand-300 bg-white hover:border-sand-400'
+                  paymentOption === 'ONLINE_UPI' ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700' : 'border-sand-300 bg-surface hover:border-sand-400'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -555,8 +572,8 @@ export const CheckoutPage: React.FC = () => {
                     className="text-pine-700 focus:ring-pine-600"
                   />
                   <div>
-                    <span className="font-bold text-gray-900 text-xs block">{t('customer:checkout.upi', 'UPI / Instant Online Payment')}</span>
-                    <span className="text-[11px] text-gray-500 font-mono">Google Pay, PhonePe, Paytm, or UPI ID</span>
+                    <span className="font-bold text-ink text-xs block">{t('customer:checkout.upi', 'UPI / Instant Online Payment')}</span>
+                    <span className="text-[11px] text-ink-muted font-mono">Google Pay, PhonePe, Paytm, or UPI ID</span>
                   </div>
                 </div>
                 <QrCode className="w-5 h-5 text-pine-700" />
@@ -564,7 +581,7 @@ export const CheckoutPage: React.FC = () => {
 
               <label
                 className={`p-3.5 sm:p-4 rounded-lg border flex items-center justify-between cursor-pointer transition-colors ${
-                  paymentOption === 'CARD' ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700' : 'border-sand-300 bg-white hover:border-sand-400'
+                  paymentOption === 'CARD' ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700' : 'border-sand-300 bg-surface hover:border-sand-400'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -577,16 +594,16 @@ export const CheckoutPage: React.FC = () => {
                     className="text-pine-700 focus:ring-pine-600"
                   />
                   <div>
-                    <span className="font-bold text-gray-900 text-xs block">{t('customer:checkout.netBanking', 'Credit / Debit Cards')}</span>
-                    <span className="text-[11px] text-gray-500 font-mono">Visa, MasterCard, RuPay</span>
+                    <span className="font-bold text-ink text-xs block">{t('customer:checkout.netBanking', 'Credit / Debit Cards')}</span>
+                    <span className="text-[11px] text-ink-muted font-mono">Visa, MasterCard, RuPay</span>
                   </div>
                 </div>
-                <CreditCard className="w-5 h-5 text-gray-500" />
+                <CreditCard className="w-5 h-5 text-ink-muted" />
               </label>
 
               <label
                 className={`p-3.5 sm:p-4 rounded-lg border flex items-center justify-between cursor-pointer transition-colors ${
-                  paymentOption === 'COD' ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700' : 'border-sand-300 bg-white hover:border-sand-400'
+                  paymentOption === 'COD' ? 'border-pine-700 bg-sand-100 ring-1 ring-pine-700' : 'border-sand-300 bg-surface hover:border-sand-400'
                 }`}
               >
                 <div className="flex items-center gap-3">
@@ -599,13 +616,13 @@ export const CheckoutPage: React.FC = () => {
                     className="text-pine-700 focus:ring-pine-600"
                   />
                   <div>
-                    <span className="font-bold text-gray-900 text-xs block">
+                    <span className="font-bold text-ink text-xs block">
                       {fulfillmentType === 'PICKUP' ? 'Pay at Counter on Pickup' : t('customer:checkout.cod', 'Cash on Delivery (COD)')}
                     </span>
-                    <span className="text-[11px] text-gray-500 font-mono">Pay with cash or UPI on receiving goods</span>
+                    <span className="text-[11px] text-ink-muted font-mono">Pay with cash or UPI on receiving goods</span>
                   </div>
                 </div>
-                <Banknote className="w-5 h-5 text-gray-500" />
+                <Banknote className="w-5 h-5 text-ink-muted" />
               </label>
             </div>
           </div>
@@ -613,8 +630,8 @@ export const CheckoutPage: React.FC = () => {
 
         {/* Right Column: Order Summary & Place Order CTA */}
         <div className="space-y-6">
-          <div className="bg-white rounded-lg border border-sand-300 p-4 sm:p-6 space-y-6 lg:sticky lg:top-24 shadow-sm">
-            <h3 className="font-bold text-base text-gray-900 border-b border-sand-200 pb-3">
+          <div className="bg-surface rounded-lg border border-sand-300 p-4 sm:p-6 space-y-6 lg:sticky lg:top-24 shadow-sm">
+            <h3 className="font-bold text-base text-ink border-b border-sand-200 pb-3">
               {t('customer:cart.orderSummary', 'Order Summary')}
             </h3>
 
@@ -623,12 +640,12 @@ export const CheckoutPage: React.FC = () => {
               {items.map((i) => (
                 <div key={i.medicine.id} className="pt-2 first:pt-0 flex justify-between items-start">
                   <div>
-                    <p className="font-bold text-gray-900 line-clamp-1">{i.medicine.name}</p>
-                    <p className="text-[11px] text-gray-500 font-mono">
+                    <p className="font-bold text-ink line-clamp-1">{i.medicine.name}</p>
+                    <p className="text-[11px] text-ink-muted font-mono">
                       Qty: {i.quantity} × ₹{i.unitPrice.toFixed(2)}
                     </p>
                   </div>
-                  <span className="font-bold text-gray-900 font-sans">
+                  <span className="font-bold text-ink font-sans">
                     ₹{(i.quantity * i.unitPrice).toFixed(2)}
                   </span>
                 </div>
@@ -639,19 +656,19 @@ export const CheckoutPage: React.FC = () => {
             <div className="border-t border-sand-200 pt-3 space-y-2.5 text-xs">
               <div className="flex gap-1.5">
                 <div className="relative flex-1">
-                  <Tag className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-gray-400" />
+                  <Tag className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-ink-subtle" />
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value.toUpperCase())}
                     placeholder="OTC Coupon Code (e.g. WELLNESS50)"
-                    className="w-full pl-8 pr-2.5 py-1.5 rounded border border-sand-300 text-xs font-mono uppercase bg-white"
+                    className="w-full pl-8 pr-2.5 py-1.5 rounded border border-sand-300 text-xs font-mono uppercase bg-surface"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={handleApplyCoupon}
-                  className="px-3 py-1.5 rounded border border-sand-300 bg-sand-100 hover:bg-sand-200 text-xs font-semibold text-gray-800"
+                  className="px-3 py-1.5 rounded border border-sand-300 bg-sand-100 hover:bg-sand-200 text-xs font-semibold text-ink"
                 >
                   Apply
                 </button>
@@ -659,7 +676,7 @@ export const CheckoutPage: React.FC = () => {
 
               {wallet && wallet.availablePoints > 0 && (
                 <div className="flex items-center justify-between gap-2 p-2 rounded bg-sand-50 border border-sand-200">
-                  <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-gray-800">
+                  <label className="inline-flex items-center gap-1.5 text-[11px] font-medium text-ink">
                     <input
                       type="checkbox"
                       checked={redeemPointsInput > 0}
@@ -711,29 +728,29 @@ export const CheckoutPage: React.FC = () => {
 
             {/* Calculations breakdown */}
             <div className="border-t border-sand-200 pt-3 space-y-2 text-xs">
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-ink-muted">
                 <span>{t('customer:cart.subtotal', 'Items Subtotal')}</span>
-                <span className="font-mono font-semibold text-gray-900">₹{subtotal.toFixed(2)}</span>
+                <span className="font-mono font-semibold text-ink">₹{subtotal.toFixed(2)}</span>
               </div>
 
               {effectiveDiscount > 0 && (
-                <div className="flex justify-between text-emerald-700 font-medium">
+                <div className="flex justify-between text-status-success font-medium">
                   <span>{appliedCoupon ? `Discounts (${appliedCoupon} & Points)` : t('pharmacy:pos.discount', 'Discounts')}</span>
                   <span className="font-mono font-semibold">-₹{effectiveDiscount.toFixed(2)}</span>
                 </div>
               )}
 
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-ink-muted">
                 <span>{t('customer:cart.deliveryFee', 'Fulfillment Fee')}</span>
-                <span className="font-mono font-semibold text-gray-900">
+                <span className="font-mono font-semibold text-ink">
                   {effectiveDeliveryFee === 0 ? t('common:status.free', 'FREE') : `₹${effectiveDeliveryFee.toFixed(2)}`}
                 </span>
               </div>
 
               <div className="border-t border-sand-200 pt-3 flex justify-between items-baseline">
                 <div>
-                  <span className="font-bold text-sm text-gray-900">{t('customer:cart.total', 'Total Payable')}</span>
-                  <span className="text-[10px] text-gray-400 font-mono block">{t('pharmacy:pos.taxGst', 'All taxes included')}</span>
+                  <span className="font-bold text-sm text-ink">{t('customer:cart.total', 'Total Payable')}</span>
+                  <span className="text-[10px] text-ink-subtle font-mono block">{t('pharmacy:pos.taxGst', 'All taxes included')}</span>
                 </div>
                 <span className="text-2xl font-extrabold text-pine-800 font-sans">
                   ₹{grandPayable.toFixed(2)}
@@ -745,7 +762,7 @@ export const CheckoutPage: React.FC = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full bg-pine-700 hover:bg-pine-800 disabled:bg-sand-200 disabled:text-gray-400 text-white font-semibold text-sm py-3.5 sm:py-4 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+              className="w-full bg-pine-700 hover:bg-pine-800 disabled:bg-sand-200 disabled:text-ink-subtle text-white font-semibold text-sm py-3.5 sm:py-4 px-4 rounded-lg transition-colors duration-150 flex items-center justify-center gap-2 shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
               {isSubmitting ? (
                 <span>{t('customer:checkout.processingOrder', 'CREATING ORDER...')}</span>
@@ -758,12 +775,12 @@ export const CheckoutPage: React.FC = () => {
             </button>
 
             {/* Regulatory Footer */}
-            <div className="text-[11px] text-gray-500 space-y-1.5 pt-2 border-t border-sand-200 font-sans">
+            <div className="text-[11px] text-ink-muted space-y-1.5 pt-2 border-t border-sand-200 font-sans">
               <p className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-pine-700 shrink-0" />
                 <span>Dispensed by licensed pharmacist from <strong>{selectedBranch.name}</strong></span>
               </p>
-              <p className="text-[10px] text-gray-400 leading-tight">
+              <p className="text-[10px] text-ink-subtle leading-tight">
                 By placing this order you consent to branch pharmacists reviewing attached medical prescriptions.
               </p>
             </div>

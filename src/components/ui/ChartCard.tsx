@@ -20,7 +20,7 @@ export const ChartCard: React.FC<ChartCardProps> = ({
 }) => (
   <div
     className={clsx(
-      'bg-surface rounded-card border border-line shadow-card p-5 flex flex-col gap-4',
+      'mb-card-glow bg-surface rounded-card border border-line p-5 flex flex-col gap-4 transition-colors duration-150',
       className
     )}
   >
@@ -367,5 +367,125 @@ export const DonutChart: React.FC<{
         })}
       </ul>
     </div>
+  );
+};
+
+/* ──────────────────────────────────────────────────────────
+   Vertical Bar Chart (latest/highlighted bar in lime)
+────────────────────────────────────────────────────────── */
+export interface BarChartItem {
+  label: string;
+  value: number;
+  highlight?: boolean;
+}
+
+export const BarChart: React.FC<{
+  data: BarChartItem[];
+  formatValue?: (val: number) => string;
+  height?: number;
+  emptyMessage?: string;
+}> = ({
+  data,
+  formatValue = (v) => v.toLocaleString('en-IN'),
+  height = 220,
+  emptyMessage = 'No data available for this period.',
+}) => {
+  if (!data || data.length === 0) {
+    return (
+      <div
+        style={{ height }}
+        className="flex items-center justify-center rounded-lg bg-surface-subtle border border-dashed border-line text-label-md text-ink-muted"
+      >
+        {emptyMessage}
+      </div>
+    );
+  }
+
+  const maxVal = Math.max(1, ...data.map((d) => d.value || 0));
+  const anyExplicitHighlight = data.some((d) => d.highlight);
+
+  return (
+    <div className="w-full" style={{ height }}>
+      <div className="h-[calc(100%-28px)] flex items-end gap-2 sm:gap-3 pt-4">
+        {data.map((item, idx) => {
+          const pct = Math.max(4, Math.round((Math.max(0, item.value) / maxVal) * 100));
+          const isHighlight = anyExplicitHighlight ? Boolean(item.highlight) : idx === data.length - 1;
+          return (
+            <div
+              key={`${item.label}-${idx}`}
+              className="flex-1 h-full flex flex-col justify-end items-center group"
+              title={`${item.label}: ${formatValue(item.value)}`}
+            >
+              <div
+                className={clsx(
+                  'w-full max-w-[38px] rounded-t-md transition-opacity duration-150 group-hover:opacity-85',
+                  isHighlight ? 'bg-accent' : ''
+                )}
+                style={{
+                  height: `${pct}%`,
+                  ...(isHighlight ? {} : { backgroundColor: 'var(--mb-chart-bar)' }),
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
+      <div className="h-7 flex items-center gap-2 sm:gap-3 pt-2">
+        {data.map((item, idx) => (
+          <span
+            key={`${item.label}-lbl-${idx}`}
+            className="flex-1 text-center text-label text-ink-muted truncate"
+          >
+            {item.label}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+};
+
+/* ──────────────────────────────────────────────────────────
+   Horizontal Progress Bar List (Revenue by category)
+────────────────────────────────────────────────────────── */
+export interface ProgressBarItem {
+  label: string;
+  percentage: number;
+  valueText?: string;
+}
+
+export const ProgressBarList: React.FC<{
+  items: ProgressBarItem[];
+  emptyMessage?: string;
+}> = ({ items, emptyMessage = 'No category breakdown available.' }) => {
+  if (!items || items.length === 0) {
+    return (
+      <div className="py-10 text-center text-label-md text-ink-muted rounded-lg bg-surface-subtle border border-dashed border-line">
+        {emptyMessage}
+      </div>
+    );
+  }
+
+  return (
+    <ul className="space-y-4">
+      {items.map((item, idx) => {
+        const pct = Math.min(100, Math.max(0, Math.round(item.percentage)));
+        return (
+          <li key={`${item.label}-${idx}`} className="space-y-1.5">
+            <div className="flex items-center justify-between gap-2 text-label-md">
+              <span className="text-ink font-medium truncate">{item.label}</span>
+              <span className="text-ink-muted tabular-nums shrink-0">
+                {item.valueText ?? `${pct}%`}
+              </span>
+            </div>
+            <div className="h-1.5 w-full rounded-full bg-surface-subtle overflow-hidden">
+              <div
+                className="h-full rounded-full bg-accent transition-all duration-150"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+          </li>
+        );
+      })}
+    </ul>
   );
 };

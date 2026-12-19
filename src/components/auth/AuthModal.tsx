@@ -67,13 +67,13 @@ interface FieldProps {
 
 const Field: React.FC<FieldProps> = ({ id, label, required, error, children }) => (
   <div className="space-y-1.5">
-    <label htmlFor={id} className="block text-xs font-semibold text-gray-700 tracking-wide select-none">
+    <label htmlFor={id} className="block text-xs font-semibold text-ink-muted tracking-wide select-none">
       {label}
       {required && <span className="text-red-500 ml-0.5" aria-hidden="true">*</span>}
     </label>
     {children}
     {error && (
-      <p id={`${id}-error`} role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1">
+      <p id={`${id}-error`} role="alert" className="text-xs text-status-danger font-medium flex items-center gap-1">
         <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
         <span>{error}</span>
       </p>
@@ -92,7 +92,7 @@ interface TextInputProps extends React.InputHTMLAttributes<HTMLInputElement> {
 const TextInput: React.FC<TextInputProps> = ({ hasError, leftIcon, rightSlot, describedBy, className, ...rest }) => (
   <div className="relative">
     {leftIcon && (
-      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-gray-400" aria-hidden="true">
+      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-ink-subtle" aria-hidden="true">
         {leftIcon}
       </div>
     )}
@@ -105,9 +105,9 @@ const TextInput: React.FC<TextInputProps> = ({ hasError, leftIcon, rightSlot, de
         leftIcon ? 'pl-10' : 'pl-3.5',
         rightSlot ? 'pr-10' : 'pr-3.5',
         hasError
-          ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 bg-red-50/20 text-red-950'
-          : 'border-sand-300 hover:border-sand-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-white text-gray-900',
-        'disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed',
+          ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 bg-status-danger-bg text-red-950'
+          : 'border-sand-300 hover:border-sand-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink',
+        'disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed',
         'focus:outline-none',
         className ?? '',
       ].join(' ')}
@@ -127,7 +127,7 @@ const OrSeparator: React.FC = () => (
       <div className="w-full border-t border-sand-200" />
     </div>
     <div className="relative flex justify-center">
-      <span className="bg-white px-3 text-xs text-gray-400 font-medium">OR</span>
+      <span className="bg-surface px-3 text-xs text-ink-subtle font-medium">OR</span>
     </div>
   </div>
 );
@@ -146,11 +146,11 @@ const GoogleButton: React.FC<GoogleButtonProps> = ({ onClick, disabled, loading 
     type="button"
     onClick={onClick}
     disabled={disabled || loading}
-    className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-lg border border-sand-300 bg-white hover:bg-sand-50 text-sm font-medium text-gray-700 shadow-sm transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60 disabled:cursor-not-allowed"
+    className="w-full flex items-center justify-center gap-3 px-4 py-2.5 rounded-lg border border-sand-300 bg-surface hover:bg-sand-50 text-sm font-medium text-ink-muted shadow-sm transition-all duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 disabled:opacity-60 disabled:cursor-not-allowed"
     aria-label="Continue with Google"
   >
     {loading ? (
-      <Loader2 className="w-4 h-4 animate-spin text-gray-500" aria-hidden="true" />
+      <Loader2 className="w-4 h-4 animate-spin text-ink-muted" aria-hidden="true" />
     ) : (
       /* Google "G" SVG icon */
       <svg viewBox="0 0 24 24" className="w-4 h-4 shrink-0" aria-hidden="true" focusable="false">
@@ -295,7 +295,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
     <div className="space-y-4">
       {/* General Error */}
       {errors.general && (
-        <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
+        <div role="alert" className="p-3 rounded-lg bg-status-danger-bg border border-status-danger-border text-status-danger text-xs flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{errors.general}</span>
         </div>
@@ -346,7 +346,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
                 type="button"
                 onClick={() => setShowPassword((s) => !s)}
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
-                className="text-gray-400 hover:text-gray-600 transition-colors focus:outline-none"
+                className="text-ink-subtle hover:text-ink-muted transition-colors focus:outline-none"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -363,7 +363,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
             disabled={isLoading}
             className="w-4 h-4 rounded border-sand-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-0"
           />
-          <span className="text-xs text-gray-600 font-medium">{t('auth:signIn.rememberMe', 'Remember me on this device')}</span>
+          <span className="text-xs text-ink-muted font-medium">{t('auth:signIn.rememberMe', 'Remember me on this device')}</span>
         </label>
 
         {/* Submit */}
@@ -384,7 +384,7 @@ const LoginForm: React.FC<LoginFormProps> = ({ onSuccess, onSwitchToSignup }) =>
       <GoogleButton onClick={handleGoogleLogin} disabled={isLoading} loading={isGoogleLoading} />
 
       {/* Switch to Signup */}
-      <p className="text-center text-xs text-gray-500">
+      <p className="text-center text-xs text-ink-muted">
         {t('auth:signIn.noAccount', 'New to Med Bazar?')}{' '}
         <button
           type="button"
@@ -515,7 +515,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
   return (
     <div className="space-y-4">
       {errors.general && (
-        <div role="alert" className="p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2">
+        <div role="alert" className="p-3 rounded-lg bg-status-danger-bg border border-status-danger-border text-status-danger text-xs flex items-start gap-2">
           <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" aria-hidden="true" />
           <span>{errors.general}</span>
         </div>
@@ -580,16 +580,16 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
             hasError={!!errors.password}
             leftIcon={<Lock className="w-4 h-4" />}
             rightSlot={
-              <button type="button" onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? 'Hide' : 'Show'} className="text-gray-400 hover:text-gray-600 focus:outline-none">
+              <button type="button" onClick={() => setShowPassword((s) => !s)} aria-label={showPassword ? 'Hide' : 'Show'} className="text-ink-subtle hover:text-ink-muted focus:outline-none">
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             }
           />
           {password.length > 0 && (
             <div className="flex items-center gap-3 pt-1 text-[11px] font-mono">
-              <span className={hasMinLength ? 'text-emerald-700 font-bold' : 'text-gray-400'}>✓ 8+ chars</span>
-              <span className={hasLetter ? 'text-emerald-700 font-bold' : 'text-gray-400'}>✓ Letters</span>
-              <span className={hasNumber ? 'text-emerald-700 font-bold' : 'text-gray-400'}>✓ Numbers</span>
+              <span className={hasMinLength ? 'text-status-success font-bold' : 'text-ink-subtle'}>✓ 8+ chars</span>
+              <span className={hasLetter ? 'text-status-success font-bold' : 'text-ink-subtle'}>✓ Letters</span>
+              <span className={hasNumber ? 'text-status-success font-bold' : 'text-ink-subtle'}>✓ Numbers</span>
             </div>
           )}
         </Field>
@@ -607,7 +607,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
             hasError={!!errors.confirmPassword}
             leftIcon={<Lock className="w-4 h-4" />}
             rightSlot={
-              <button type="button" onClick={() => setShowConfirm((s) => !s)} aria-label={showConfirm ? 'Hide' : 'Show'} className="text-gray-400 hover:text-gray-600 focus:outline-none">
+              <button type="button" onClick={() => setShowConfirm((s) => !s)} aria-label={showConfirm ? 'Hide' : 'Show'} className="text-ink-subtle hover:text-ink-muted focus:outline-none">
                 {showConfirm ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             }
@@ -625,12 +625,12 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
               onChange={(e) => { setTermsAccepted(e.target.checked); if (errors.terms) setErrors((p) => ({ ...p, terms: undefined })); }}
               className="w-4 h-4 mt-0.5 rounded border-sand-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-0"
             />
-            <span className="text-xs text-gray-600 leading-relaxed">
+            <span className="text-xs text-ink-muted leading-relaxed">
               {t('auth:signUp.agreeTerms', "I agree to Med Bazar's Terms of Service and Privacy Policy.")}
             </span>
           </label>
           {errors.terms && (
-            <p role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1 pl-6">
+            <p role="alert" className="text-xs text-status-danger font-medium flex items-center gap-1 mt-1 pl-6">
               <AlertCircle className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
               <span>{errors.terms}</span>
             </p>
@@ -653,7 +653,7 @@ const SignupForm: React.FC<SignupFormProps> = ({ onSuccess, onSwitchToLogin }) =
 
       <GoogleButton onClick={handleGoogleSignup} disabled={isLoading} loading={isGoogleLoading} />
 
-      <p className="text-center text-xs text-gray-500">
+      <p className="text-center text-xs text-ink-muted">
         {t('auth:signUp.hasAccount', 'Already have an account?')}{' '}
         <button
           type="button"
@@ -752,7 +752,7 @@ export const AuthModal: React.FC = () => {
       <div className="flex min-h-full items-center justify-center p-4 sm:p-6">
         <div
           ref={dialogRef}
-          className="relative w-full max-w-md bg-white rounded-xl shadow-xl border border-sand-200 overflow-hidden z-10"
+          className="relative w-full max-w-md bg-surface rounded-xl shadow-xl border border-sand-200 overflow-hidden z-10"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Close button */}
@@ -760,7 +760,7 @@ export const AuthModal: React.FC = () => {
             type="button"
             onClick={close}
             aria-label="Close authentication dialog"
-            className="absolute top-3.5 right-3.5 z-20 p-1.5 rounded-lg text-gray-400 hover:text-gray-700 hover:bg-sand-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+            className="absolute top-3.5 right-3.5 z-20 p-1.5 rounded-lg text-ink-subtle hover:text-ink-muted hover:bg-sand-100 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
           >
             <X className="w-4.5 h-4.5" aria-hidden="true" />
           </button>
@@ -830,8 +830,8 @@ export const AuthModal: React.FC = () => {
 
           {/* Footer security note */}
           <div className="bg-sand-50 border-t border-sand-200 px-6 py-3 flex items-center justify-center gap-1.5">
-            <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 shrink-0" aria-hidden="true" />
-            <span className="text-[11px] text-gray-500">
+            <ShieldCheck className="w-3.5 h-3.5 text-status-success shrink-0" aria-hidden="true" />
+            <span className="text-[11px] text-ink-muted">
               Secure session · Verified Pharmacy Marketplace · Patient data protected
             </span>
           </div>

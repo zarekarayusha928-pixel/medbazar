@@ -220,15 +220,15 @@ export const AdminPharmaciesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
               TENANT REGISTRY
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:pharmacies.title', 'Pharmacies Management')}</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink mt-1">{t('admin:pharmacies.title', 'Pharmacies Management')}</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
             {t('admin:pharmacies.subtitle', 'Administer retail pharmacy organizations, owners, licenses, and operational status')}
           </p>
         </div>
@@ -254,7 +254,7 @@ export const AdminPharmaciesPage: React.FC = () => {
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-line shadow-sm">
         <div className="w-full sm:w-80">
           <SearchInput
             placeholder={t('admin:pharmacies.search', 'Search by pharmacy, owner, license...')}
@@ -268,8 +268,8 @@ export const AdminPharmaciesPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="text-xs text-gray-500 font-medium whitespace-nowrap">{t('admin:pharmacies.colStatus', 'Status')}:</span>
-          <div className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-gray-50 text-xs font-medium">
+          <span className="text-xs text-ink-muted font-medium whitespace-nowrap">{t('admin:pharmacies.colStatus', 'Status')}:</span>
+          <div className="inline-flex rounded-lg border border-line p-0.5 bg-surface-subtle text-xs font-medium">
             {(['ALL', 'ACTIVE', 'PENDING', 'SUSPENDED'] as const).map((st) => (
               <button
                 key={st}
@@ -279,8 +279,8 @@ export const AdminPharmaciesPage: React.FC = () => {
                 }}
                 className={`px-3 py-1 rounded-md transition-colors ${
                   statusFilter === st
-                    ? 'bg-white text-gray-900 font-bold shadow-sm'
-                    : 'text-gray-600 hover:text-gray-900'
+                    ? 'bg-surface text-ink font-bold shadow-sm'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {st === 'ALL' ? t('admin:pharmacies.filterAll', 'All') : st}
@@ -307,7 +307,7 @@ export const AdminPharmaciesPage: React.FC = () => {
           <TableBody>
             {paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-10 text-gray-400">
+                <TableCell colSpan={6} className="text-center py-10 text-ink-subtle">
                   No pharmacies found matching the criteria.
                 </TableCell>
               </TableRow>
@@ -319,24 +319,24 @@ export const AdminPharmaciesPage: React.FC = () => {
                     <div>
                       <button
                         onClick={() => handleView(pharm)}
-                        className="font-bold text-gray-900 hover:text-brand-600 transition-colors text-left flex items-center gap-1.5"
+                        className="font-bold text-ink hover:text-brand-600 transition-colors text-left flex items-center gap-1.5"
                       >
                         <span>{pharm.name}</span>
                       </button>
-                      <div className="text-[11px] text-gray-500 font-mono mt-0.5">
-                        Lic: <span className="text-gray-700 font-semibold">{pharm.licenseNumber}</span>
+                      <div className="text-[11px] text-ink-muted font-mono mt-0.5">
+                        Lic: <span className="text-ink-muted font-semibold">{pharm.licenseNumber}</span>
                       </div>
-                      <div className="text-[11px] text-gray-400 truncate max-w-xs">{pharm.email}</div>
+                      <div className="text-[11px] text-ink-subtle truncate max-w-xs">{pharm.email}</div>
                     </div>
                   </TableCell>
 
                   {/* Column 2: Owner */}
                   <TableCell>
                     <div>
-                      <span className="font-semibold text-gray-900 text-xs">
+                      <span className="font-semibold text-ink text-xs">
                         {pharm.ownerName || 'Dr. Suresh Mehta'}
                       </span>
-                      <div className="text-[11px] text-gray-500 font-mono mt-0.5">
+                      <div className="text-[11px] text-ink-muted font-mono mt-0.5">
                         {pharm.ownerPhone || pharm.phone}
                       </div>
                     </div>
@@ -367,7 +367,7 @@ export const AdminPharmaciesPage: React.FC = () => {
                   </TableCell>
 
                   {/* Column 5: Joined */}
-                  <TableCell className="font-mono text-xs text-gray-600">
+                  <TableCell className="font-mono text-xs text-ink-muted">
                     {pharm.createdAt}
                   </TableCell>
 
@@ -392,7 +392,7 @@ export const AdminPharmaciesPage: React.FC = () => {
                           variant="ghost"
                           onClick={() => handleOpenActivate(pharm)}
                           title="Activate Pharmacy"
-                          className="text-xs text-emerald-700 hover:bg-emerald-50 px-2 py-1"
+                          className="text-xs text-status-success hover:bg-status-success-bg px-2 py-1"
                         >
                           Activate
                         </Button>
@@ -402,7 +402,7 @@ export const AdminPharmaciesPage: React.FC = () => {
                           variant="ghost"
                           onClick={() => handleOpenDeactivate(pharm)}
                           title="Deactivate Pharmacy"
-                          className="text-xs text-amber-700 hover:bg-amber-50 px-2 py-1"
+                          className="text-xs text-status-warning hover:bg-status-warning-bg px-2 py-1"
                         >
                           Deactivate
                         </Button>
@@ -427,8 +427,8 @@ export const AdminPharmaciesPage: React.FC = () => {
         </Table>
 
         {totalPages > 1 && (
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-xs text-gray-500">
+          <div className="p-4 border-t border-line flex items-center justify-between">
+            <span className="text-xs text-ink-muted">
               Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
               {Math.min(currentPage * itemsPerPage, filtered.length)} of {filtered.length} pharmacies
             </span>
@@ -500,8 +500,8 @@ export const AdminPharmaciesPage: React.FC = () => {
             />
           </div>
 
-          <div className="border-t border-gray-100 pt-3">
-            <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Owner Credentials</h4>
+          <div className="border-t border-line pt-3">
+            <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider mb-2">Owner Credentials</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <Input
                 label="Owner Full Name"
@@ -525,8 +525,8 @@ export const AdminPharmaciesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="border-t border-gray-100 pt-3">
-            <h4 className="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">Headquarter Location</h4>
+          <div className="border-t border-line pt-3">
+            <h4 className="text-xs font-bold text-ink-muted uppercase tracking-wider mb-2">Headquarter Location</h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div className="sm:col-span-3">
                 <Input
@@ -554,7 +554,7 @@ export const AdminPharmaciesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <Button variant="outline" type="button" onClick={() => setOnboardModalOpen(false)}>
               Cancel
             </Button>
@@ -626,11 +626,11 @@ export const AdminPharmaciesPage: React.FC = () => {
             />
           </div>
 
-          <div className="border-t border-gray-100 pt-3">
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Operational Status</label>
+          <div className="border-t border-line pt-3">
+            <label className="block text-xs font-semibold text-ink-muted mb-1.5">Operational Status</label>
             <div className="flex items-center gap-3">
               {(['ACTIVE', 'PENDING', 'SUSPENDED'] as const).map((st) => (
-                <label key={st} className="flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+                <label key={st} className="flex items-center gap-2 text-xs font-medium text-ink-muted cursor-pointer">
                   <input
                     type="radio"
                     name="pharmacyStatus"
@@ -645,7 +645,7 @@ export const AdminPharmaciesPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <Button variant="outline" type="button" onClick={() => setManageModalOpen(false)}>
               Cancel
             </Button>

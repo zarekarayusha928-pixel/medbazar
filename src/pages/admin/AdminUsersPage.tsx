@@ -203,15 +203,15 @@ export const AdminUsersPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
               ACCESS CONTROL
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:users.title', 'Platform Users & Roles')}</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink mt-1">{t('admin:users.title', 'Platform Users & Roles')}</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
             {t('admin:users.subtitle', 'Directory of administrative, pharmacy operational, staff, and customer accounts')}
           </p>
         </div>
@@ -237,7 +237,7 @@ export const AdminUsersPage: React.FC = () => {
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-line shadow-sm">
         <div className="w-full sm:w-72">
           <SearchInput
             placeholder={t('admin:users.search', 'Search by name, email, phone...')}
@@ -252,14 +252,14 @@ export const AdminUsersPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">{t('admin:users.role', 'Role')}:</span>
+            <span className="text-xs text-ink-muted font-medium">{t('admin:users.role', 'Role')}:</span>
             <select
               value={selectedRole}
               onChange={(e) => {
                 setSelectedRole(e.target.value);
                 setCurrentPage(1);
               }}
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">{t('admin:users.filterRole', 'All Roles')}</option>
               <option value="PLATFORM_ADMIN">PLATFORM_ADMIN</option>
@@ -273,14 +273,14 @@ export const AdminUsersPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Status:</span>
+            <span className="text-xs text-ink-muted font-medium">Status:</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
                 setSelectedStatus(e.target.value);
                 setCurrentPage(1);
               }}
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">All Status</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -307,7 +307,7 @@ export const AdminUsersPage: React.FC = () => {
           <TableBody>
             {paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={6} className="text-center py-10 text-gray-400">
+                <TableCell colSpan={6} className="text-center py-10 text-ink-subtle">
                   No users found matching query.
                 </TableCell>
               </TableRow>
@@ -316,8 +316,8 @@ export const AdminUsersPage: React.FC = () => {
                 <TableRow key={user.id}>
                   {/* 1. User */}
                   <TableCell>
-                    <div className="font-bold text-gray-900">{user.name}</div>
-                    <div className="text-[11px] text-gray-500 flex items-center gap-2 mt-0.5">
+                    <div className="font-bold text-ink">{user.name}</div>
+                    <div className="text-[11px] text-ink-muted flex items-center gap-2 mt-0.5">
                       <span className="truncate max-w-xs">{user.email}</span>
                       <span>•</span>
                       <span className="font-mono">{user.phone}</span>
@@ -334,11 +334,11 @@ export const AdminUsersPage: React.FC = () => {
                   {/* 3. Pharmacy */}
                   <TableCell>
                     {user.pharmacyName ? (
-                      <span className="text-xs font-medium text-gray-900">
+                      <span className="text-xs font-medium text-ink">
                         {user.pharmacyName}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400 italic">
+                      <span className="text-xs text-ink-subtle italic">
                         {user.role === 'PLATFORM_ADMIN' ? 'Platform Core' : 'Direct Consumer'}
                       </span>
                     )}
@@ -347,11 +347,11 @@ export const AdminUsersPage: React.FC = () => {
                   {/* 4. Branch */}
                   <TableCell>
                     {user.branchName ? (
-                      <span className="text-xs text-gray-700">
+                      <span className="text-xs text-ink-muted">
                         {user.branchName}
                       </span>
                     ) : (
-                      <span className="text-xs text-gray-400">
+                      <span className="text-xs text-ink-subtle">
                         {user.role === 'PHARMACY_OWNER' ? 'All Organization Branches' : '—'}
                       </span>
                     )}
@@ -381,8 +381,8 @@ export const AdminUsersPage: React.FC = () => {
                         onClick={() => handleOpenToggle(user)}
                         className={`text-xs px-2 py-1 ${
                           user.status === 'ACTIVE'
-                            ? 'text-gray-600 hover:text-amber-800 hover:bg-amber-50'
-                            : 'text-emerald-700 hover:bg-emerald-50'
+                            ? 'text-ink-muted hover:text-status-warning hover:bg-status-warning-bg'
+                            : 'text-status-success hover:bg-status-success-bg'
                         }`}
                       >
                         {user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
@@ -396,8 +396,8 @@ export const AdminUsersPage: React.FC = () => {
         </Table>
 
         {totalPages > 1 && (
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-xs text-gray-500">
+          <div className="p-4 border-t border-line flex items-center justify-between">
+            <span className="text-xs text-ink-muted">
               Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
               {Math.min(currentPage * itemsPerPage, filtered.length)} of {filtered.length} users
             </span>
@@ -432,11 +432,11 @@ export const AdminUsersPage: React.FC = () => {
       >
         <form onSubmit={handleSaveRole} className="space-y-4">
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1.5">Select Platform Role</label>
+            <label className="block text-xs font-semibold text-ink-muted mb-1.5">Select Platform Role</label>
             <select
               value={targetRole}
               onChange={(e) => setTargetRole(e.target.value as UserRole)}
-              className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="PLATFORM_ADMIN">PLATFORM_ADMIN (Full Platform Privileges)</option>
               <option value="PHARMACY_OWNER">PHARMACY_OWNER (All Branches & Sales)</option>
@@ -448,7 +448,7 @@ export const AdminUsersPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-line">
             <Button variant="outline" type="button" onClick={() => setEditRoleModalOpen(false)}>
               Cancel
             </Button>
@@ -491,11 +491,11 @@ export const AdminUsersPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-xs font-semibold text-gray-700 mb-1">Assigned Platform Role</label>
+            <label className="block text-xs font-semibold text-ink-muted mb-1">Assigned Platform Role</label>
             <select
               value={newUser.role}
               onChange={(e) => setNewUser({ ...newUser, role: e.target.value as UserRole })}
-              className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="PLATFORM_ADMIN">PLATFORM_ADMIN</option>
               <option value="PHARMACY_OWNER">PHARMACY_OWNER</option>
@@ -508,13 +508,13 @@ export const AdminUsersPage: React.FC = () => {
           </div>
 
           {newUser.role !== 'PLATFORM_ADMIN' && newUser.role !== 'CUSTOMER' && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-gray-100 pt-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 border-t border-line pt-3">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Parent Pharmacy</label>
+                <label className="block text-xs font-semibold text-ink-muted mb-1">Parent Pharmacy</label>
                 <select
                   value={newUser.pharmacyId}
                   onChange={(e) => setNewUser({ ...newUser, pharmacyId: e.target.value })}
-                  className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
                 >
                   {pharmacies.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -525,11 +525,11 @@ export const AdminUsersPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1">Branch (Optional)</label>
+                <label className="block text-xs font-semibold text-ink-muted mb-1">Branch (Optional)</label>
                 <select
                   value={newUser.branchId}
                   onChange={(e) => setNewUser({ ...newUser, branchId: e.target.value })}
-                  className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                  className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
                 >
                   <option value="">All Branches</option>
                   {branches
@@ -544,7 +544,7 @@ export const AdminUsersPage: React.FC = () => {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <Button variant="outline" type="button" onClick={() => setAddModalOpen(false)}>
               Cancel
             </Button>

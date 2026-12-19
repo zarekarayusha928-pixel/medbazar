@@ -4,6 +4,8 @@ import { ToastProvider } from '@/components/ui/Toast';
 import { CartProvider } from '@/context/CartContext';
 import { AuthProvider } from '@/context/AuthContext';
 import { AuthModalProvider } from '@/context/AuthModalContext';
+import { ThemeProvider } from '@/context/ThemeContext';
+import { CursorGlow } from '@/components/ui/CursorGlow';
 import { AuthModal } from '@/components/auth/AuthModal';
 import { MedBazarChatbot } from '@/components/chat/MedBazarChatbot';
 
@@ -61,7 +63,9 @@ import { AdminAuditLogPage } from '@/pages/admin/AdminAuditLogPage';
 
 export const App: React.FC = () => {
   return (
-    <ToastProvider>
+    <ThemeProvider>
+      <CursorGlow />
+      <ToastProvider>
       <AuthProvider>
         <AuthModalProvider>
           <CartProvider>
@@ -137,7 +141,8 @@ export const App: React.FC = () => {
           </CartProvider>
         </AuthModalProvider>
       </AuthProvider>
-    </ToastProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 };
 

@@ -276,12 +276,12 @@ export const PharmacyInventoryAiPage: React.FC = () => {
   const reorderSummary = reorders?.summary;
 
   return (
-    <div className="space-y-5 font-sans text-gray-900 antialiased">
+    <div className="space-y-5 font-sans text-ink antialiased">
       {/* Page Header */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-sand-300 pb-4">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink flex items-center gap-2">
               <Sparkles className="w-5 h-5 text-pine-700" aria-hidden="true" />
               <span>
                 {t('pharmacy:aiInventory.title', 'AI Inventory Prediction & Smart Reorder')}
@@ -294,14 +294,14 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               {t('pharmacy:aiInventory.noAutoOrders', 'Approval Required (0 Auto-PO)')}
             </Badge>
           </div>
-          <p className="text-xs text-gray-600 mt-1">
+          <p className="text-xs text-ink-muted mt-1">
             Unified Online + Counter POS demand forecasting, expiry & stock alerts, and staff-approved procurement
           </p>
         </div>
 
         {/* Filters & Controls */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1.5 bg-white border border-sand-300 rounded-md px-2.5 py-1.5 text-xs shadow-sm">
+          <div className="flex items-center gap-1.5 bg-surface border border-sand-300 rounded-md px-2.5 py-1.5 text-xs shadow-sm">
             <Building2 className="w-3.5 h-3.5 text-pine-700" />
             <label htmlFor="ai-branch-select" className="sr-only">
               Filter by branch
@@ -310,7 +310,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               id="ai-branch-select"
               value={selectedBranchId}
               onChange={(e) => setSelectedBranchId(e.target.value)}
-              className="bg-transparent font-semibold text-gray-800 focus:outline-none cursor-pointer text-xs"
+              className="bg-transparent font-semibold text-ink focus:outline-none cursor-pointer text-xs"
             >
               <option value="ALL">All Authorized Branches</option>
               {branches.map((b) => (
@@ -321,7 +321,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             </select>
           </div>
 
-          <div className="inline-flex rounded-md border border-sand-300 bg-white p-0.5 text-[11px] font-mono shadow-sm">
+          <div className="inline-flex rounded-md border border-sand-300 bg-surface p-0.5 text-[11px] font-mono shadow-sm">
             {[14, 30, 60].map((days) => (
               <button
                 key={days}
@@ -330,7 +330,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                 className={`px-2.5 py-1 rounded transition-colors ${
                   horizonDays === days
                     ? 'bg-pine-700 text-white font-bold'
-                    : 'text-gray-600 hover:text-gray-900'
+                    : 'text-ink-muted hover:text-ink'
                 }`}
               >
                 {days}d Forecast
@@ -353,11 +353,11 @@ export const PharmacyInventoryAiPage: React.FC = () => {
       {/* AI Safety & Transparency Notice */}
       <div className="bg-pine-50/70 border border-pine-600/25 rounded-lg px-4 py-3 flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-pine-700 shrink-0 mt-0.5" aria-hidden="true" />
-        <div className="text-xs text-gray-800 space-y-0.5">
+        <div className="text-xs text-ink space-y-0.5">
           <p className="font-semibold text-pine-900">
             AI Safety & Human-in-the-Loop Governance
           </p>
-          <p className="text-gray-700 leading-relaxed">
+          <p className="text-ink-muted leading-relaxed">
             {insights?.aiSafety.disclaimer}{' '}
             <span className="font-mono text-[11px] text-pine-800 font-semibold">
               {insights?.aiSafety.dataCoverageNote}
@@ -371,15 +371,15 @@ export const PharmacyInventoryAiPage: React.FC = () => {
         <Card className="border-sand-300">
           <CardBody className="p-3.5 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-amber-800">
+              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-status-warning">
                 Low Stock
               </span>
-              <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
+              <AlertTriangle className="w-3.5 h-3.5 text-status-warning" />
             </div>
-            <div className="font-mono text-xl font-bold text-amber-700">
+            <div className="font-mono text-xl font-bold text-status-warning">
               {summary?.lowStockCount ?? 0}
             </div>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-ink-muted">
               + {summary?.outOfStockCount ?? 0} out-of-stock SKUs
             </p>
           </CardBody>
@@ -388,15 +388,15 @@ export const PharmacyInventoryAiPage: React.FC = () => {
         <Card className="border-sand-300">
           <CardBody className="p-3.5 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-red-800">
+              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-status-danger">
                 Near Expiry / Expired
               </span>
-              <Clock className="w-3.5 h-3.5 text-red-600" />
+              <Clock className="w-3.5 h-3.5 text-status-danger" />
             </div>
-            <div className="font-mono text-xl font-bold text-red-700">
+            <div className="font-mono text-xl font-bold text-status-danger">
               {summary?.nearExpiryCount ?? 0}
             </div>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-ink-muted">
               {summary?.expiredBatchCount ?? 0} expired batch(es) excluded
             </p>
           </CardBody>
@@ -405,30 +405,30 @@ export const PharmacyInventoryAiPage: React.FC = () => {
         <Card className="border-sand-300">
           <CardBody className="p-3.5 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-emerald-800">
+              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-status-success">
                 Fast-Moving
               </span>
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
+              <TrendingUp className="w-3.5 h-3.5 text-status-success" />
             </div>
-            <div className="font-mono text-xl font-bold text-emerald-700">
+            <div className="font-mono text-xl font-bold text-status-success">
               {summary?.fastMovingCount ?? 0}
             </div>
-            <p className="text-[11px] text-gray-500">High daily Online + POS velocity</p>
+            <p className="text-[11px] text-ink-muted">High daily Online + POS velocity</p>
           </CardBody>
         </Card>
 
         <Card className="border-sand-300">
           <CardBody className="p-3.5 space-y-1">
             <div className="flex items-center justify-between">
-              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-gray-600">
+              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-ink-muted">
                 Slow-Moving
               </span>
-              <TrendingDown className="w-3.5 h-3.5 text-gray-500" />
+              <TrendingDown className="w-3.5 h-3.5 text-ink-muted" />
             </div>
-            <div className="font-mono text-xl font-bold text-gray-800">
+            <div className="font-mono text-xl font-bold text-ink">
               {summary?.slowMovingCount ?? 0}
             </div>
-            <p className="text-[11px] text-gray-500">Low turnover / aging stock</p>
+            <p className="text-[11px] text-ink-muted">Low turnover / aging stock</p>
           </CardBody>
         </Card>
 
@@ -444,7 +444,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               {forecast?.summary.totalEstimatedHorizonUnits ?? 0}{' '}
               <span className="text-xs font-normal">units</span>
             </div>
-            <p className="text-[11px] text-gray-500">
+            <p className="text-[11px] text-ink-muted">
               {forecast?.summary.forecastableSkus ?? 0} forecastable /{' '}
               {forecast?.summary.insufficientDataSkus ?? 0} low-data
             </p>
@@ -462,7 +462,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             <div className="font-mono text-xl font-bold text-pine-800">
               {reorderSummary?.pendingApprovalCount ?? 0}
             </div>
-            <p className="text-[11px] text-gray-600 font-mono">
+            <p className="text-[11px] text-ink-muted font-mono">
               Est. ₹{(reorderSummary?.totalEstimatedCost ?? 0).toLocaleString('en-IN')}
             </p>
           </CardBody>
@@ -510,14 +510,14 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             <CardHeader className="bg-sand-50/80 py-3.5 flex-col sm:flex-row sm:items-center gap-2">
               <div>
                 <div className="flex items-center gap-2">
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-ink">
                     Historical Sales Trend (Online Orders vs Offline POS)
                   </h2>
                   <Badge variant="neutral" size="sm">
                     ACTUAL HISTORICAL DATA
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Recorded unit throughput across counter POS and online customer marketplace (Last{' '}
                   {insights.salesTrend.periodDays} days)
                 </p>
@@ -531,7 +531,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                   <span className="w-2.5 h-2.5 rounded-sm bg-brand-500" />
                   Online: <strong>{insights.salesTrend.totals.onlineUnits}</strong>
                 </span>
-                <span className="text-gray-700">
+                <span className="text-ink-muted">
                   Rev: <strong>₹{insights.salesTrend.totals.totalRevenue.toLocaleString('en-IN')}</strong>
                 </span>
               </div>
@@ -551,10 +551,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             <Card className="border-sand-300">
               <CardHeader className="bg-sand-50/70 py-3">
                 <div>
-                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                     Low-Stock & Out-of-Stock Alerts
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[11px] text-ink-muted">
                     Sellable stock excluding expired batches
                   </p>
                 </div>
@@ -568,7 +568,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               </CardHeader>
               <CardBody className="p-0">
                 {[...insights.outOfStockAlerts, ...insights.lowStockAlerts].length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gray-500">
+                  <div className="p-6 text-center text-xs text-ink-muted">
                     All monitored medicines are above their branch reorder levels.
                   </div>
                 ) : (
@@ -580,7 +580,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-semibold text-xs text-gray-900 truncate">
+                            <span className="font-semibold text-xs text-ink truncate">
                               {item.medicineName}
                             </span>
                             <Badge
@@ -590,17 +590,17 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                               {item.status === 'OUT_OF_STOCK' ? 'OUT OF STOCK' : 'LOW STOCK'}
                             </Badge>
                           </div>
-                          <p className="text-[11px] text-gray-500 truncate mt-0.5">
+                          <p className="text-[11px] text-ink-muted truncate mt-0.5">
                             {item.branchName} • Reorder Level: {item.reorderLevel}
                             {item.expiredStockExcluded > 0 &&
                               ` • (${item.expiredStockExcluded} expired excluded)`}
                           </p>
                         </div>
                         <div className="text-right shrink-0 font-mono">
-                          <div className="text-sm font-bold text-gray-900">
+                          <div className="text-sm font-bold text-ink">
                             {item.currentStock} units
                           </div>
-                          <div className="text-[10px] text-red-700">
+                          <div className="text-[10px] text-status-danger">
                             Deficit: {item.deficit}
                           </div>
                         </div>
@@ -615,10 +615,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             <Card className="border-sand-300">
               <CardHeader className="bg-sand-50/70 py-3">
                 <div>
-                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                     Near-Expiry & Expired Batch Identification
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[11px] text-ink-muted">
                     Batches expiring within {insights.expiryWarningDays} days or already expired
                   </p>
                 </div>
@@ -631,7 +631,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               </CardHeader>
               <CardBody className="p-0">
                 {[...insights.expiredBatches, ...insights.nearExpiryBatches].length === 0 ? (
-                  <div className="p-6 text-center text-xs text-gray-500">
+                  <div className="p-6 text-center text-xs text-ink-muted">
                     No expired or near-expiry batches detected in this branch.
                   </div>
                 ) : (
@@ -643,7 +643,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                       >
                         <div className="min-w-0">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="font-semibold text-xs text-gray-900">
+                            <span className="font-semibold text-xs text-ink">
                               {bat.medicineName}
                             </span>
                             <Badge
@@ -661,13 +661,13 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                                 : `${bat.daysUntilExpiry}d left`}
                             </Badge>
                           </div>
-                          <p className="text-[11px] text-gray-500 font-mono mt-0.5">
+                          <p className="text-[11px] text-ink-muted font-mono mt-0.5">
                             Batch: {bat.batchNumber} • Exp: {bat.expiryDate} • {bat.branchName}
                           </p>
                         </div>
                         <div className="text-right shrink-0 font-mono">
-                          <div className="text-xs font-bold text-gray-900">{bat.quantity} units</div>
-                          <div className="text-[10px] text-gray-500">
+                          <div className="text-xs font-bold text-ink">{bat.quantity} units</div>
+                          <div className="text-[10px] text-ink-muted">
                             Risk: ₹{bat.estimatedValueAtRisk.toLocaleString('en-IN')}
                           </div>
                         </div>
@@ -688,7 +688,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                   <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-900">
                     Fast-Moving Medicines (High Velocity)
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[11px] text-ink-muted">
                     Ranked by combined Online + Offline POS units sold per day
                   </p>
                 </div>
@@ -698,7 +698,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               </CardHeader>
               <CardBody className="p-4 space-y-3">
                 {insights.fastMovingMedicines.length === 0 ? (
-                  <p className="text-xs text-gray-500 text-center py-4">
+                  <p className="text-xs text-ink-muted text-center py-4">
                     No fast-moving SKUs detected in the selected window.
                   </p>
                 ) : (
@@ -711,10 +711,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                     return (
                       <div key={`${item.branchId}-${item.medicineId}`} className="space-y-1">
                         <div className="flex items-center justify-between text-xs">
-                          <span className="font-semibold text-gray-900 truncate pr-2">
+                          <span className="font-semibold text-ink truncate pr-2">
                             {item.medicineName}
                           </span>
-                          <span className="font-mono font-bold text-emerald-700 shrink-0">
+                          <span className="font-mono font-bold text-status-success shrink-0">
                             {item.avgDailyVelocity} /day ({item.totalUnitsSold} sold)
                           </span>
                         </div>
@@ -724,7 +724,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             style={{ width: `${pct}%` }}
                           />
                         </div>
-                        <div className="flex justify-between text-[10px] font-mono text-gray-500">
+                        <div className="flex justify-between text-[10px] font-mono text-ink-muted">
                           <span>
                             POS: {item.offlinePosUnitsSold} | Online: {item.onlineUnitsSold}
                           </span>
@@ -741,10 +741,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             <Card className="border-sand-300">
               <CardHeader className="bg-sand-50/70 py-3">
                 <div>
-                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                  <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                     Slow-Moving Medicines (Low Turnover)
                   </h3>
-                  <p className="text-[11px] text-gray-500">
+                  <p className="text-[11px] text-ink-muted">
                     Stocked items with minimal movement and tied-up working capital
                   </p>
                 </div>
@@ -754,7 +754,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
               </CardHeader>
               <CardBody className="p-4 space-y-3">
                 {insights.slowMovingMedicines.length === 0 ? (
-                  <p className="text-xs text-gray-500 text-center py-4">
+                  <p className="text-xs text-ink-muted text-center py-4">
                     No slow-moving stock flagged in this period.
                   </p>
                 ) : (
@@ -764,10 +764,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                       className="p-2.5 rounded-md border border-sand-200 bg-sand-50/50 flex items-center justify-between gap-3"
                     >
                       <div className="min-w-0">
-                        <p className="text-xs font-semibold text-gray-900 truncate">
+                        <p className="text-xs font-semibold text-ink truncate">
                           {item.medicineName}
                         </p>
-                        <p className="text-[11px] text-gray-500 font-mono">
+                        <p className="text-[11px] text-ink-muted font-mono">
                           {item.totalUnitsSold} sold ({item.avgDailyVelocity}/day) •{' '}
                           {item.daysSinceLastSale !== null
                             ? `${item.daysSinceLastSale}d since last sale`
@@ -775,10 +775,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                         </p>
                       </div>
                       <div className="text-right shrink-0 font-mono">
-                        <div className="text-xs font-bold text-gray-800">
+                        <div className="text-xs font-bold text-ink">
                           {item.currentStock} units
                         </div>
-                        <div className="text-[10px] text-amber-800">
+                        <div className="text-[10px] text-status-warning">
                           ₹{item.capitalTiedUp.toLocaleString('en-IN')} tied up
                         </div>
                       </div>
@@ -801,27 +801,27 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             <CardHeader className="bg-sand-50/80 py-3.5 flex-col md:flex-row md:items-center gap-3">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <h2 className="text-sm font-bold text-gray-900">
+                  <h2 className="text-sm font-bold text-ink">
                     Actual Historical Demand vs AI Estimated Forecast
                   </h2>
                   <Badge variant="info" size="sm">
                     {horizonDays}-Day Projection
                   </Badge>
                 </div>
-                <p className="text-xs text-gray-500 mt-0.5">
+                <p className="text-xs text-ink-muted mt-0.5">
                   Solid pine line shows actual recorded sales; dashed teal line & shaded band show estimated demand
                 </p>
               </div>
 
               <div className="flex items-center gap-2">
-                <label htmlFor="forecast-med-select" className="text-[11px] font-mono text-gray-600">
+                <label htmlFor="forecast-med-select" className="text-[11px] font-mono text-ink-muted">
                   SKU:
                 </label>
                 <select
                   id="forecast-med-select"
                   value={selectedMedicineId}
                   onChange={(e) => setSelectedMedicineId(e.target.value)}
-                  className="border border-sand-300 rounded px-2.5 py-1 text-xs bg-white font-medium text-gray-800 focus:outline-none focus:border-pine-700"
+                  className="border border-sand-300 rounded px-2.5 py-1 text-xs bg-surface font-medium text-ink focus:outline-none focus:border-pine-700"
                 >
                   <option value="ALL">All Forecastable Medicines (Aggregate)</option>
                   {forecast.forecasts.map((f) => (
@@ -834,16 +834,16 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             </CardHeader>
             <CardBody className="p-4">
               {chartData.hasInsufficient ? (
-                <div className="p-6 rounded-lg border border-amber-200 bg-amber-50/60 flex items-start gap-3">
-                  <Info className="w-5 h-5 text-amber-700 shrink-0 mt-0.5" />
+                <div className="p-6 rounded-lg border border-status-warning-border bg-status-warning-bg flex items-start gap-3">
+                  <Info className="w-5 h-5 text-status-warning shrink-0 mt-0.5" />
                   <div className="text-xs space-y-1">
-                    <p className="font-bold text-amber-900">
+                    <p className="font-bold text-status-warning">
                       AI Prediction Withheld — Insufficient Historical Data
                     </p>
-                    <p className="text-amber-800">
+                    <p className="text-status-warning">
                       {activeForecastItem?.prediction.insufficientDataReason}
                     </p>
-                    <p className="text-[11px] font-mono text-amber-900">
+                    <p className="text-[11px] font-mono text-status-warning">
                       Rule: {forecast.aiSafety.minimumDataRule}
                     </p>
                   </div>
@@ -858,10 +858,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
           <Card className="border-sand-300">
             <CardHeader className="bg-sand-50/70 py-3">
               <div>
-                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                   SKU-Level Demand Forecast & Safety Basis
                 </h3>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   {forecast.aiSafety.minimumDataRule}
                 </p>
               </div>
@@ -882,21 +882,21 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                   {forecast.forecasts.map((f) => (
                     <TableRow key={f.inventoryId}>
                       <TableCell className="align-top">
-                        <div className="font-semibold text-xs text-gray-900">{f.medicineName}</div>
-                        <div className="text-[11px] text-gray-500">{f.genericName}</div>
-                        <div className="text-[10px] font-mono text-gray-400 mt-0.5">
+                        <div className="font-semibold text-xs text-ink">{f.medicineName}</div>
+                        <div className="text-[11px] text-ink-muted">{f.genericName}</div>
+                        <div className="text-[10px] font-mono text-ink-subtle mt-0.5">
                           {f.branchName}
                         </div>
                       </TableCell>
                       <TableCell className="align-top font-mono text-xs">
-                        <div className="font-bold text-gray-900">
+                        <div className="font-bold text-ink">
                           {f.actualHistorical.totalUnitsSold} units
                         </div>
-                        <div className="text-[10px] text-gray-600">
+                        <div className="text-[10px] text-ink-muted">
                           POS: {f.actualHistorical.offlinePosUnitsSold} | Online:{' '}
                           {f.actualHistorical.onlineUnitsSold}
                         </div>
-                        <div className="text-[10px] text-gray-500">
+                        <div className="text-[10px] text-ink-muted">
                           {f.actualHistorical.avgDailyDemand}/day ({f.actualHistorical.activeSalesDays}{' '}
                           active days)
                         </div>
@@ -910,7 +910,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             <div className="font-bold text-brand-700">
                               ~{f.prediction.estimatedHorizonDemand} units
                             </div>
-                            <div className="text-[10px] text-gray-600">
+                            <div className="text-[10px] text-ink-muted">
                               ~{f.prediction.estimatedDailyDemand} units/day
                             </div>
                             <Badge variant="brand" size="sm" className="mt-1">
@@ -922,7 +922,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             <Badge variant="warning" size="sm">
                               INSUFFICIENT DATA
                             </Badge>
-                            <p className="text-[10px] font-sans text-amber-800 max-w-[200px]">
+                            <p className="text-[10px] font-sans text-status-warning max-w-[200px]">
                               No forecast generated
                             </p>
                           </div>
@@ -932,10 +932,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                         <div>
                           Sellable: <strong>{f.stockContext.currentSellableStock}</strong>
                         </div>
-                        <div className="text-[10px] text-gray-600">
+                        <div className="text-[10px] text-ink-muted">
                           Pending PO: +{f.stockContext.pendingPurchaseOrderQty}
                         </div>
-                        <div className="text-[10px] text-gray-600">
+                        <div className="text-[10px] text-ink-muted">
                           Lead Time: {f.stockContext.supplierLeadTimeDays}d
                         </div>
                         {f.stockContext.estimatedDaysOfStockRemaining !== null && (
@@ -943,8 +943,8 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             className={`text-[10px] font-bold mt-0.5 ${
                               f.stockContext.estimatedDaysOfStockRemaining <=
                               f.stockContext.supplierLeadTimeDays
-                                ? 'text-red-700'
-                                : 'text-emerald-700'
+                                ? 'text-status-danger'
+                                : 'text-status-success'
                             }`}
                           >
                             ~{f.stockContext.estimatedDaysOfStockRemaining}d cover left
@@ -971,7 +971,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-gray-600 leading-snug">
+                        <p className="text-[11px] text-ink-muted leading-snug">
                           {f.prediction.seasonalityNote}
                         </p>
                       </TableCell>
@@ -990,7 +990,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                           {f.prediction.hasSufficientData &&
                             ` (${Math.round(f.prediction.confidenceScore * 100)}%)`}
                         </Badge>
-                        <ul className="mt-1.5 space-y-0.5 text-[10px] text-gray-600 list-disc pl-3">
+                        <ul className="mt-1.5 space-y-0.5 text-[10px] text-ink-muted list-disc pl-3">
                           {f.aiSafety.basis.slice(0, 2).map((b, i) => (
                             <li key={i}>{b}</li>
                           ))}
@@ -1010,12 +1010,12 @@ export const PharmacyInventoryAiPage: React.FC = () => {
       {/* ============================================================ */}
       {activeTab === 'reorders' && reorders && (
         <div className="space-y-4">
-          <div className="bg-white border border-sand-300 rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+          <div className="bg-surface border border-sand-300 rounded-lg p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
             <div className="flex items-center gap-2.5 text-xs">
               <CheckCircle2 className="w-4 h-4 text-pine-700 shrink-0" />
               <span>
                 <strong>Approval Policy:</strong> {reorders.approvalPolicy} —{' '}
-                <span className="text-gray-600">
+                <span className="text-ink-muted">
                   Authorized staff must review and approve each suggestion before any Purchase Order is created.
                 </span>
               </span>
@@ -1039,7 +1039,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                     <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <h3 className="text-sm font-bold text-gray-900">{s.medicineName}</h3>
+                          <h3 className="text-sm font-bold text-ink">{s.medicineName}</h3>
                           <Badge
                             variant={
                               s.urgency === 'CRITICAL'
@@ -1071,9 +1071,9 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                           )}
                         </div>
 
-                        <p className="text-xs text-gray-500">
+                        <p className="text-xs text-ink-muted">
                           {s.genericName} • {s.branchName} • Preferred Supplier:{' '}
-                          <strong className="text-gray-800">
+                          <strong className="text-ink">
                             {s.preferredSupplier?.name || 'Manual Selection Required'}
                           </strong>
                           {s.preferredSupplier && ` (${s.preferredSupplier.leadTimeDays}d lead time)`}
@@ -1082,31 +1082,31 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                         {/* Metric Grid */}
                         <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-1">
                           <div className="bg-sand-50 border border-sand-200 rounded px-2.5 py-1.5">
-                            <span className="text-[10px] font-mono text-gray-500 block">
+                            <span className="text-[10px] font-mono text-ink-muted block">
                               Current Stock
                             </span>
-                            <span className="font-mono text-xs font-bold text-gray-900">
+                            <span className="font-mono text-xs font-bold text-ink">
                               {s.currentStock} units
                             </span>
                           </div>
                           <div className="bg-sand-50 border border-sand-200 rounded px-2.5 py-1.5">
-                            <span className="text-[10px] font-mono text-gray-500 block">
+                            <span className="text-[10px] font-mono text-ink-muted block">
                               Pending PO
                             </span>
-                            <span className="font-mono text-xs font-bold text-gray-900">
+                            <span className="font-mono text-xs font-bold text-ink">
                               +{s.pendingOrderQuantity} units
                             </span>
                           </div>
                           <div className="bg-sand-50 border border-sand-200 rounded px-2.5 py-1.5">
-                            <span className="text-[10px] font-mono text-gray-500 block">
+                            <span className="text-[10px] font-mono text-ink-muted block">
                               Reorder Point
                             </span>
-                            <span className="font-mono text-xs font-bold text-gray-900">
+                            <span className="font-mono text-xs font-bold text-ink">
                               {s.reorderPoint} units
                             </span>
                           </div>
                           <div className="bg-sand-50 border border-sand-200 rounded px-2.5 py-1.5">
-                            <span className="text-[10px] font-mono text-gray-500 block">
+                            <span className="text-[10px] font-mono text-ink-muted block">
                               Est. Demand ({s.horizonDays}d)
                             </span>
                             <span className="font-mono text-xs font-bold text-brand-700">
@@ -1124,8 +1124,8 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                         </div>
 
                         {/* Basis of Recommendation */}
-                        <div className="bg-sand-50/70 border border-sand-200 rounded p-2.5 text-[11px] text-gray-700 space-y-1">
-                          <span className="font-mono font-bold text-[10px] uppercase text-gray-600 block">
+                        <div className="bg-sand-50/70 border border-sand-200 rounded p-2.5 text-[11px] text-ink-muted space-y-1">
+                          <span className="font-mono font-bold text-[10px] uppercase text-ink-muted block">
                             Basis of Recommendation
                           </span>
                           <ul className="list-disc pl-4 space-y-0.5">
@@ -1163,11 +1163,11 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             </Button>
                           </>
                         ) : s.status === 'APPROVED' ? (
-                          <div className="p-2.5 rounded-md bg-emerald-50 border border-emerald-200 text-xs space-y-1">
+                          <div className="p-2.5 rounded-md bg-status-success-bg border border-status-success-border text-xs space-y-1">
                             <div className="font-bold text-emerald-900">
                               PO Created (Pending)
                             </div>
-                            <div className="font-mono text-[11px] text-emerald-800">
+                            <div className="font-mono text-[11px] text-status-success">
                               {s.purchaseNumber || s.purchaseOrderId}
                             </div>
                             <Link
@@ -1178,9 +1178,9 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             </Link>
                           </div>
                         ) : (
-                          <div className="p-2.5 rounded-md bg-gray-100 border border-gray-200 text-xs text-gray-700">
+                          <div className="p-2.5 rounded-md bg-surface-hover border border-line text-xs text-ink-muted">
                             <div className="font-semibold">Dismissed</div>
-                            <div className="text-[11px] text-gray-500 mt-0.5">
+                            <div className="text-[11px] text-ink-muted mt-0.5">
                               {s.dismissedReason}
                             </div>
                           </div>
@@ -1212,7 +1212,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             />
           ) : (
             <>
-              <div className="bg-white border border-sand-300 rounded-lg px-4 py-3 text-xs text-gray-700 flex items-center gap-2.5 shadow-sm">
+              <div className="bg-surface border border-sand-300 rounded-lg px-4 py-3 text-xs text-ink-muted flex items-center gap-2.5 shadow-sm">
                 <ShieldCheck className="w-4 h-4 text-pine-700 shrink-0" />
                 <span>{branchComparison.aiSafety.tenantIsolationNote}</span>
               </div>
@@ -1222,10 +1222,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                 <Card className="border-sand-300">
                   <CardHeader className="bg-sand-50/70 py-3">
                     <div>
-                      <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                      <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                         Branch-Wise Sales Volume (Online vs Counter POS)
                       </h3>
-                      <p className="text-[11px] text-gray-500">
+                      <p className="text-[11px] text-ink-muted">
                         Comparing your organization&apos;s branches over the last{' '}
                         {branchComparison.lookbackDays} days
                       </p>
@@ -1242,11 +1242,11 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                       return (
                         <div key={b.branchId} className="space-y-1">
                           <div className="flex items-center justify-between text-xs">
-                            <span className="font-semibold text-gray-900">
+                            <span className="font-semibold text-ink">
                               {b.branchName}{' '}
-                              <span className="text-gray-500 font-normal">({b.city})</span>
+                              <span className="text-ink-muted font-normal">({b.city})</span>
                             </span>
-                            <span className="font-mono text-gray-800">
+                            <span className="font-mono text-ink">
                               <strong>{b.periodTotalUnits}</strong> units (₹
                               {b.periodRevenue.toLocaleString('en-IN')})
                             </span>
@@ -1263,7 +1263,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                               title={`Online: ${b.periodOnlineUnits}`}
                             />
                           </div>
-                          <div className="flex justify-between text-[10px] font-mono text-gray-500">
+                          <div className="flex justify-between text-[10px] font-mono text-ink-muted">
                             <span>
                               POS: {b.periodOfflinePosUnits} • Online: {b.periodOnlineUnits}
                             </span>
@@ -1299,10 +1299,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                       {branchComparison.branches.map((b) => (
                         <TableRow key={b.branchId}>
                           <TableCell>
-                            <div className="font-semibold text-xs text-gray-900">
+                            <div className="font-semibold text-xs text-ink">
                               {b.branchName}
                             </div>
-                            <div className="text-[11px] text-gray-500">{b.city}</div>
+                            <div className="text-[11px] text-ink-muted">{b.city}</div>
                           </TableCell>
                           <TableCell className="text-right font-mono text-xs">
                             {b.totalSkus}
@@ -1330,7 +1330,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                             {b.topFastMover ? (
                               <span>
                                 {b.topFastMover.medicineName}{' '}
-                                <span className="font-mono text-[10px] text-emerald-700">
+                                <span className="font-mono text-[10px] text-status-success">
                                   ({b.topFastMover.avgDailyVelocity}/d)
                                 </span>
                               </span>
@@ -1352,10 +1352,10 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                     <div className="flex items-center gap-2">
                       <ArrowRightLeft className="w-4 h-4 text-pine-700" />
                       <div>
-                        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                        <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                           Inter-Branch Stock Balancing Suggestions
                         </h3>
-                        <p className="text-[11px] text-gray-500">
+                        <p className="text-[11px] text-ink-muted">
                           Rebalance excess stock between your own branches before ordering from suppliers
                         </p>
                       </div>
@@ -1368,8 +1368,8 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                         className="p-3 rounded-md border border-sand-200 bg-sand-50/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
                       >
                         <div>
-                          <p className="font-bold text-gray-900">{op.medicineName}</p>
-                          <p className="text-gray-600 mt-0.5">{op.basis}</p>
+                          <p className="font-bold text-ink">{op.medicineName}</p>
+                          <p className="text-ink-muted mt-0.5">{op.basis}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <Badge variant="brand" size="sm">
@@ -1415,7 +1415,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Approved Order Quantity
                 </label>
                 <input
@@ -1428,7 +1428,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Estimated Unit Cost (₹)
                 </label>
                 <input
@@ -1444,7 +1444,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">
+              <label className="block font-semibold text-ink-muted mb-1">
                 Supplier / Distributor Name
               </label>
               <input
@@ -1457,7 +1457,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">
+              <label className="block font-semibold text-ink-muted mb-1">
                 Approval Notes (Audit Trail)
               </label>
               <textarea
@@ -1469,7 +1469,7 @@ export const PharmacyInventoryAiPage: React.FC = () => {
             </div>
 
             <div className="flex items-center justify-between pt-2 border-t border-sand-200">
-              <div className="font-mono font-bold text-gray-800">
+              <div className="font-mono font-bold text-ink">
                 Total PO Value: ₹
                 {(Number(approveQty || 0) * Number(approveUnitPrice || 0)).toLocaleString('en-IN', {
                   minimumFractionDigits: 2,
@@ -1504,13 +1504,13 @@ export const PharmacyInventoryAiPage: React.FC = () => {
       >
         {dismissingSuggestion && (
           <form onSubmit={handleConfirmDismiss} className="space-y-4 text-xs">
-            <p className="text-gray-700">
+            <p className="text-ink-muted">
               Dismissing AI reorder recommendation for{' '}
               <strong>{dismissingSuggestion.medicineName}</strong>. No purchase order will be
               created.
             </p>
             <div>
-              <label className="block font-semibold text-gray-700 mb-1">
+              <label className="block font-semibold text-ink-muted mb-1">
                 Reason for Dismissal
               </label>
               <input
@@ -1574,7 +1574,7 @@ const ActualSalesBarChart: React.FC<{
             );
           })}
         </div>
-        <div className="min-w-[560px] flex justify-between text-[10px] font-mono text-gray-500 px-1 pt-1">
+        <div className="min-w-[560px] flex justify-between text-[10px] font-mono text-ink-muted px-1 pt-1">
           <span>{series[0]?.label}</span>
           <span>{series[Math.floor(series.length / 2)]?.label}</span>
           <span>{series[series.length - 1]?.label} (Latest Actual)</span>

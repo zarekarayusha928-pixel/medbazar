@@ -136,19 +136,19 @@ export const PharmacyStaffPage: React.FC = () => {
   }
 
   return (
-    <div className="space-y-4 font-sans text-gray-900">
+    <div className="space-y-4 font-sans text-ink">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink">
               {t('pharmacy:staff.title', 'Staff & Role Access Control')}
             </h1>
-            <span className="font-mono text-[11px] bg-sand-200 text-gray-700 px-2 py-0.5 rounded border border-sand-300">
+            <span className="font-mono text-[11px] bg-sand-200 text-ink-muted px-2 py-0.5 rounded border border-sand-300">
               {filtered.length} members
             </span>
           </div>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Branch pharmacists, dispensing operators, POS cashiers, and doorstep delivery personnel
           </p>
         </div>
@@ -164,26 +164,26 @@ export const PharmacyStaffPage: React.FC = () => {
       </div>
 
       {/* Filter toolbar */}
-      <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
+      <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
         <div className="relative max-w-sm">
-          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-gray-400" aria-hidden="true" />
+          <Search className="w-3.5 h-3.5 absolute left-3 top-2.5 text-ink-subtle" aria-hidden="true" />
           <input
             type="text"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder={t('common:actions.search', 'Search staff name, email, role...')}
             aria-label="Search staff members by name, email, or role"
-            className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
+            className="w-full pl-9 pr-3 py-1.5 rounded border border-sand-300 text-xs bg-surface text-ink focus:outline-none focus:border-pine-700 focus-visible:ring-2 focus-visible:ring-pine-600"
           />
         </div>
       </div>
 
       {/* Table: Name, Role, Branch, Status, Actions */}
-      <div className="bg-white border border-sand-300 rounded-md overflow-hidden shadow-sm">
+      <div className="bg-surface border border-sand-300 rounded-md overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs border-collapse">
             <thead>
-              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
+              <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-ink-muted bg-sand-50/80">
                 <th className="py-2.5 px-3">{t('pharmacy:staff.name', 'Name')}</th>
                 <th className="py-2.5 px-3">{t('pharmacy:staff.role', 'Role')}</th>
                 <th className="py-2.5 px-3">{t('common:labels.branch', 'Branch')}</th>
@@ -196,8 +196,8 @@ export const PharmacyStaffPage: React.FC = () => {
                 <tr key={s.id} className="hover:bg-sand-50/50 transition-colors">
                   {/* Name */}
                   <td className="py-2.5 px-3">
-                    <span className="font-bold text-gray-900 block">{s.name}</span>
-                    <span className="font-mono text-[10px] text-gray-500">{s.email} • {s.phone}</span>
+                    <span className="font-bold text-ink block">{s.name}</span>
+                    <span className="font-mono text-[10px] text-ink-muted">{s.email} • {s.phone}</span>
                   </td>
 
                   {/* Role */}
@@ -208,7 +208,7 @@ export const PharmacyStaffPage: React.FC = () => {
                   </td>
 
                   {/* Branch */}
-                  <td className="py-2.5 px-3 text-gray-700 text-[11px]">
+                  <td className="py-2.5 px-3 text-ink-muted text-[11px]">
                     {s.branchName?.split('-')[1]?.trim() || s.branchName || 'Pune Station'}
                   </td>
 
@@ -239,8 +239,8 @@ export const PharmacyStaffPage: React.FC = () => {
                         onClick={() => handleToggleStatus(s.id)}
                         className={`px-2 py-1 rounded border text-xs font-semibold transition-colors ${
                           s.status === 'ACTIVE'
-                            ? 'bg-white hover:bg-sand-100 text-gray-700 border-sand-300'
-                            : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
+                            ? 'bg-surface hover:bg-sand-100 text-ink-muted border-sand-300'
+                            : 'bg-status-success-bg hover:bg-status-success-bg text-status-success border-status-success-border'
                         }`}
                       >
                         {s.status === 'ACTIVE' ? 'Deactivate' : 'Activate'}
@@ -266,7 +266,7 @@ export const PharmacyStaffPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsInviteOpen(false)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -282,48 +282,48 @@ export const PharmacyStaffPage: React.FC = () => {
         >
           <form onSubmit={handleInviteSubmit} className="space-y-3 text-xs">
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Full Legal Name</label>
+              <label className="block text-ink-muted font-semibold mb-1">Full Legal Name</label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Ramesh Pawar"
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Email Address</label>
+                <label className="block text-ink-muted font-semibold mb-1">Email Address</label>
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="ramesh@apothecary.com"
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                   required
                 />
               </div>
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Phone Number</label>
+                <label className="block text-ink-muted font-semibold mb-1">Phone Number</label>
                 <input
                   type="tel"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   placeholder="+91 98230 33221"
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Operational Role</label>
+                <label className="block text-ink-muted font-semibold mb-1">Operational Role</label>
                 <select
                   value={role}
                   onChange={(e) => setRole(e.target.value as UserRole)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 >
                   <option value="PHARMACIST">Licensed Pharmacist</option>
                   <option value="CASHIER">POS Cashier</option>
@@ -333,11 +333,11 @@ export const PharmacyStaffPage: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-gray-700 font-semibold mb-1">Assigned Branch</label>
+                <label className="block text-ink-muted font-semibold mb-1">Assigned Branch</label>
                 <select
                   value={branchId}
                   onChange={(e) => setBranchId(e.target.value)}
-                  className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                  className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
                 >
                   {availableBranches.map(b => (
                     <option key={b.id} value={b.id}>{b.name.split('-')[1]?.trim() || b.name}</option>
@@ -361,7 +361,7 @@ export const PharmacyStaffPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setEditingStaff(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-gray-700 bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs text-ink-muted bg-surface"
               >
                 Cancel
               </button>
@@ -376,15 +376,15 @@ export const PharmacyStaffPage: React.FC = () => {
           }
         >
           <div className="space-y-3 text-xs">
-            <p className="text-gray-600">
+            <p className="text-ink-muted">
               Select access permissions role for <span className="font-bold">{editingStaff.name}</span>:
             </p>
             <div>
-              <label className="block text-gray-700 font-semibold mb-1">Role</label>
+              <label className="block text-ink-muted font-semibold mb-1">Role</label>
               <select
                 value={editRole}
                 onChange={(e) => setEditRole(e.target.value as UserRole)}
-                className="w-full p-2 border border-sand-300 rounded text-xs bg-white text-gray-900 focus:outline-none focus:border-pine-700"
+                className="w-full p-2 border border-sand-300 rounded text-xs bg-surface text-ink focus:outline-none focus:border-pine-700"
               >
                 <option value="PHARMACIST">Licensed Pharmacist</option>
                 <option value="CASHIER">POS Cashier</option>

@@ -66,7 +66,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({
   return (
     <article
       className={clsx(
-        'bg-surface rounded-card border border-line shadow-card p-4 flex flex-col gap-3 transition-colors duration-150 hover:border-line-strong',
+        'mb-card-glow bg-surface rounded-card border border-line p-4 flex flex-col gap-3 transition-colors duration-150 hover:border-line-strong',
         className
       )}
     >

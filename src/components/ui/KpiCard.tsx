@@ -50,8 +50,8 @@ export const KpiCard: React.FC<KpiCardProps> = ({
       onClick={onClick}
       className={twMerge(
         clsx(
-          'w-full text-left bg-surface rounded-card border border-line shadow-card p-5 transition-colors duration-150',
-          onClick && 'hover:border-line-strong cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar',
+          'mb-card-glow w-full text-left bg-surface rounded-card border border-line p-5 transition-colors duration-150',
+          onClick && 'hover:border-line-strong cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-sidebar dark:focus-visible:ring-accent',
           className
         )
       )}

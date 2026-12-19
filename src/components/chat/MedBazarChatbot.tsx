@@ -216,7 +216,7 @@ export const MedBazarChatbot: React.FC = () => {
             <span>{pre}</span>
             <Link
               to={path}
-              className="inline-flex items-center gap-1 text-emerald-600 font-semibold hover:underline ml-1"
+              className="inline-flex items-center gap-1 text-status-success font-semibold hover:underline ml-1"
               onClick={() => setIsMinimized(true)}
             >
               <span>View Product</span>
@@ -265,7 +265,7 @@ export const MedBazarChatbot: React.FC = () => {
       {/* Chat Window */}
       {isOpen && (
         <div
-          className={`flex flex-col bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden transition-all duration-200 w-[calc(100vw-2rem)] sm:w-[420px] ${
+          className={`flex flex-col bg-surface rounded-2xl shadow-2xl border border-line overflow-hidden transition-all duration-200 w-[calc(100vw-2rem)] sm:w-[420px] ${
             isMinimized ? 'h-14' : 'h-[600px] max-h-[88vh]'
           }`}
           role="dialog"
@@ -274,7 +274,7 @@ export const MedBazarChatbot: React.FC = () => {
           {/* Header */}
           <div className="bg-gradient-to-r from-emerald-700 via-teal-700 to-emerald-800 text-white px-3.5 py-2.5 flex items-center justify-between shrink-0 select-none shadow-sm">
             <div className="flex items-center gap-2">
-              <div className="w-8 h-8 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center text-white border border-white/20">
+              <div className="w-8 h-8 rounded-xl bg-surface backdrop-blur-sm flex items-center justify-center text-white border border-white/20">
                 <Bot className="w-4 h-4 text-emerald-100" />
               </div>
               <div>
@@ -297,7 +297,7 @@ export const MedBazarChatbot: React.FC = () => {
                   onClick={() => handleLanguageChange('en')}
                   className={`px-1.5 py-0.5 rounded transition-colors ${
                     chatLang === 'en'
-                      ? 'bg-white text-emerald-800 shadow-xs'
+                      ? 'bg-surface text-status-success shadow-xs'
                       : 'text-emerald-100 hover:text-white'
                   }`}
                   title="Switch to English"
@@ -309,7 +309,7 @@ export const MedBazarChatbot: React.FC = () => {
                   onClick={() => handleLanguageChange('hi')}
                   className={`px-1.5 py-0.5 rounded transition-colors ${
                     chatLang === 'hi'
-                      ? 'bg-white text-emerald-800 shadow-xs'
+                      ? 'bg-surface text-status-success shadow-xs'
                       : 'text-emerald-100 hover:text-white'
                   }`}
                   title="हिन्दी में बातचीत करें"
@@ -321,7 +321,7 @@ export const MedBazarChatbot: React.FC = () => {
                   onClick={() => handleLanguageChange('mr')}
                   className={`px-1.5 py-0.5 rounded transition-colors ${
                     chatLang === 'mr'
-                      ? 'bg-white text-emerald-800 shadow-xs'
+                      ? 'bg-surface text-status-success shadow-xs'
                       : 'text-emerald-100 hover:text-white'
                   }`}
                   title="मराठीत संवाद साधा"
@@ -333,7 +333,7 @@ export const MedBazarChatbot: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsMinimized(!isMinimized)}
-                className="p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none"
+                className="p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-surface transition-colors focus:outline-none"
                 title={isMinimized ? 'Maximize' : t('chatbot:header.minimize', 'Minimize')}
                 aria-label={isMinimized ? 'Maximize' : 'Minimize'}
               >
@@ -342,7 +342,7 @@ export const MedBazarChatbot: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-white/10 transition-colors focus:outline-none"
+                className="p-1 rounded-lg text-emerald-100 hover:text-white hover:bg-surface transition-colors focus:outline-none"
                 title={t('chatbot:header.close', 'Close')}
                 aria-label="Close"
               >
@@ -353,11 +353,11 @@ export const MedBazarChatbot: React.FC = () => {
 
           {/* Body Area (Hidden when minimized) */}
           {!isMinimized && (
-            <div className="flex flex-col flex-1 min-h-0 bg-slate-50/60">
+            <div className="flex flex-col flex-1 min-h-0 bg-surface-subtle">
               {/* Medical Safety Disclaimer Strip */}
-              <div className="bg-amber-50 border-b border-amber-200/80 px-3 py-2 text-[11px] text-amber-900 flex items-start gap-2 shrink-0">
-                <ShieldAlert className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                <p className="leading-tight text-[10px] text-amber-800">
+              <div className="bg-status-warning-bg border-b border-status-warning-border px-3 py-2 text-[11px] text-status-warning flex items-start gap-2 shrink-0">
+                <ShieldAlert className="w-4 h-4 text-status-warning shrink-0 mt-0.5" />
+                <p className="leading-tight text-[10px] text-status-warning">
                   {t('chatbot:disclaimer')}
                 </p>
               </div>
@@ -389,20 +389,20 @@ export const MedBazarChatbot: React.FC = () => {
                             isUser
                               ? 'bg-emerald-600 text-white rounded-tr-none'
                               : msg.isError
-                              ? 'bg-red-50 text-red-900 border border-red-200 rounded-tl-none'
-                              : 'bg-white text-slate-800 border border-slate-200/80 rounded-tl-none'
+                              ? 'bg-status-danger-bg text-status-danger border border-status-danger-border rounded-tl-none'
+                              : 'bg-surface text-ink border border-line/80 rounded-tl-none'
                           }`}
                         >
                           {renderFormattedText(msg.text)}
 
                           {/* Retry button on error */}
                           {msg.isError && msg.failedQuery && (
-                            <div className="mt-2 pt-2 border-t border-red-200/70 flex items-center justify-between">
-                              <span className="text-[10px] text-red-600 font-medium">Request failed</span>
+                            <div className="mt-2 pt-2 border-t border-status-danger-border flex items-center justify-between">
+                              <span className="text-[10px] text-status-danger font-medium">Request failed</span>
                               <button
                                 type="button"
                                 onClick={() => handleSendMessage(msg.failedQuery)}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-red-100 hover:bg-red-200 text-red-800 font-semibold text-[10px] transition-colors"
+                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-status-danger-bg hover:bg-red-200 text-status-danger font-semibold text-[10px] transition-colors"
                               >
                                 <RotateCcw className="w-2.5 h-2.5" />
                                 {t('chatbot:input.retry', 'Retry')}
@@ -413,7 +413,7 @@ export const MedBazarChatbot: React.FC = () => {
 
                         {/* Footer & Copy */}
                         <div
-                          className={`flex items-center gap-1.5 mt-1 px-1 text-[9px] text-slate-400 ${
+                          className={`flex items-center gap-1.5 mt-1 px-1 text-[9px] text-ink-subtle ${
                             isUser ? 'justify-end' : 'justify-start'
                           }`}
                         >
@@ -422,11 +422,11 @@ export const MedBazarChatbot: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => handleCopy(msg.id, msg.text)}
-                              className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-slate-600 transition-opacity p-0.5 rounded"
+                              className="opacity-0 group-hover:opacity-100 text-ink-subtle hover:text-ink-muted transition-opacity p-0.5 rounded"
                               title="Copy response"
                             >
                               {copiedId === msg.id ? (
-                                <Check className="w-2.5 h-2.5 text-emerald-600" />
+                                <Check className="w-2.5 h-2.5 text-status-success" />
                               ) : (
                                 <Copy className="w-2.5 h-2.5" />
                               )}
@@ -444,11 +444,11 @@ export const MedBazarChatbot: React.FC = () => {
                     <div className="w-6 h-6 rounded-full bg-teal-700 text-white flex items-center justify-center shrink-0">
                       <Bot className="w-3.5 h-3.5" />
                     </div>
-                    <div className="bg-white border border-slate-200 text-slate-500 rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-xs flex items-center gap-1.5">
+                    <div className="bg-surface border border-line text-ink-muted rounded-2xl rounded-tl-none px-3.5 py-2.5 shadow-xs flex items-center gap-1.5">
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce" />
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.2s]" />
                       <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.4s]" />
-                      <span className="text-[10px] text-slate-400 font-medium ml-1">
+                      <span className="text-[10px] text-ink-subtle font-medium ml-1">
                         {t('chatbot:states.thinking', 'Med Bazar AI is typing...')}
                       </span>
                     </div>
@@ -459,8 +459,8 @@ export const MedBazarChatbot: React.FC = () => {
 
               {/* 6 Suggested Questions (Chips) */}
               {messages.length <= 2 && (
-                <div className="px-3 py-2 border-t border-slate-100 bg-white/70 shrink-0">
-                  <p className="text-[10px] font-semibold text-slate-500 mb-1.5 flex items-center gap-1">
+                <div className="px-3 py-2 border-t border-line bg-surface shrink-0">
+                  <p className="text-[10px] font-semibold text-ink-muted mb-1.5 flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-amber-500" />
                     {t('chatbot:suggestions.title', 'Frequently Asked:')}
                   </p>
@@ -470,7 +470,7 @@ export const MedBazarChatbot: React.FC = () => {
                         key={idx}
                         type="button"
                         onClick={() => handleSendMessage(q)}
-                        className="text-[10px] bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 hover:border-emerald-300 border border-slate-200 text-slate-700 px-2.5 py-1 rounded-full text-left transition-colors flex items-center gap-1 font-medium"
+                        className="text-[10px] bg-surface-hover hover:bg-status-success-bg hover:text-status-success hover:border-status-success-border border border-line text-ink-muted px-2.5 py-1 rounded-full text-left transition-colors flex items-center gap-1 font-medium"
                       >
                         <span>{q}</span>
                         <ChevronRight className="w-2.5 h-2.5 opacity-50" />
@@ -481,7 +481,7 @@ export const MedBazarChatbot: React.FC = () => {
               )}
 
               {/* Input Form */}
-              <div className="p-2.5 bg-white border-t border-slate-200 shrink-0">
+              <div className="p-2.5 bg-surface border-t border-line shrink-0">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -492,7 +492,7 @@ export const MedBazarChatbot: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleClearChat}
-                    className="p-2 rounded-xl text-slate-400 hover:text-red-500 hover:bg-slate-100 transition-colors focus:outline-none"
+                    className="p-2 rounded-xl text-ink-subtle hover:text-red-500 hover:bg-surface-hover transition-colors focus:outline-none"
                     title={t('chatbot:input.clearChat', 'Clear Conversation')}
                     aria-label="Clear chat history"
                   >
@@ -513,7 +513,7 @@ export const MedBazarChatbot: React.FC = () => {
                     }
                     disabled={isLoading}
                     maxLength={1000}
-                    className="flex-1 bg-slate-100 border border-slate-200 rounded-xl px-3 py-2 text-xs text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all disabled:opacity-50"
+                    className="flex-1 bg-surface-hover border border-line rounded-xl px-3 py-2 text-xs text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-surface transition-all disabled:opacity-50"
                   />
 
                   <button

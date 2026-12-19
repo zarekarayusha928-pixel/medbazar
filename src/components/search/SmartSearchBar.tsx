@@ -223,7 +223,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
           {placeholder || t('customer:marketplace.searchPlaceholder', 'Search by brand name, generic composition, or salt...')}
         </label>
         <Search
-          className={`text-gray-400 absolute ${iconSizeClasses} pointer-events-none`}
+          className={`text-ink-subtle absolute ${iconSizeClasses} pointer-events-none`}
           aria-hidden="true"
         />
 
@@ -244,7 +244,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
           aria-autocomplete="list"
           aria-expanded={isOpen}
           aria-controls="smart-search-dropdown"
-          className={`w-full rounded-xl border border-sand-300 bg-white text-gray-900 placeholder-gray-400 hover:border-sand-400 focus:outline-none focus:border-pine-600 focus-visible:ring-2 focus-visible:ring-brand-500 font-sans shadow-sm transition-all duration-150 ${sizeClasses}`}
+          className={`w-full rounded-xl border border-sand-300 bg-surface text-ink placeholder-gray-400 hover:border-sand-400 focus:outline-none focus:border-pine-600 focus-visible:ring-2 focus-visible:ring-brand-500 font-sans shadow-sm transition-all duration-150 ${sizeClasses}`}
         />
 
         {/* Clear Button */}
@@ -258,7 +258,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
               inputRef.current?.focus();
             }}
             aria-label="Clear search input"
-            className="absolute right-12 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 rounded-full hover:bg-sand-100 transition-colors"
+            className="absolute right-12 top-1/2 -translate-y-1/2 p-1 text-ink-subtle hover:text-ink-muted rounded-full hover:bg-sand-100 transition-colors"
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -283,13 +283,13 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
         <div
           id="smart-search-dropdown"
           role="listbox"
-          className="absolute left-0 right-0 top-full mt-2 bg-white rounded-xl border border-sand-300 shadow-xl overflow-hidden z-50 divide-y divide-sand-100 max-h-[480px] overflow-y-auto animate-in fade-in-50 duration-150"
+          className="absolute left-0 right-0 top-full mt-2 bg-surface rounded-xl border border-sand-300 shadow-xl overflow-hidden z-50 divide-y divide-sand-100 max-h-[480px] overflow-y-auto animate-in fade-in-50 duration-150"
         >
           {/* Typo Correction Suggestion Banner ("Did you mean?") */}
           {suggestedCorrection && (
-            <div className="bg-emerald-50/80 px-4 py-2.5 flex items-center justify-between text-xs border-b border-emerald-100">
+            <div className="bg-status-success-bg px-4 py-2.5 flex items-center justify-between text-xs border-b border-emerald-100">
               <div className="flex items-center gap-2 text-emerald-900 font-medium">
-                <Sparkles className="w-4 h-4 text-emerald-700 shrink-0" />
+                <Sparkles className="w-4 h-4 text-status-success shrink-0" />
                 <span>
                   Did you mean:{' '}
                   <button
@@ -299,7 +299,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
                       setQuery(corrected);
                       executeSearch(corrected);
                     }}
-                    className="font-bold underline decoration-emerald-600 underline-offset-2 hover:text-emerald-700 focus:outline-none"
+                    className="font-bold underline decoration-emerald-600 underline-offset-2 hover:text-status-success focus:outline-none"
                   >
                     {suggestedCorrection}
                   </button>
@@ -311,7 +311,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
           {/* Autocomplete Suggestions (When typing) */}
           {suggestions.length > 0 && (
             <div className="p-2">
-              <div className="px-3 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-400">
+              <div className="px-3 py-1.5 text-[10px] font-mono font-semibold uppercase tracking-wider text-ink-subtle">
                 Medicines & Compositions
               </div>
               <div className="space-y-0.5">
@@ -334,17 +334,17 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
                         </div>
                         <div className="min-w-0">
                           <div className="flex items-center gap-2">
-                            <span className="font-bold text-gray-900 text-xs sm:text-sm truncate">
+                            <span className="font-bold text-ink text-xs sm:text-sm truncate">
                               {item.name}
                             </span>
                             {item.prescriptionRequired && (
-                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 shrink-0">
+                              <span className="px-1.5 py-0.5 rounded text-[9px] font-bold bg-status-warning-bg text-status-warning shrink-0">
                                 Rx
                               </span>
                             )}
                           </div>
-                          <p className="text-[11px] text-gray-500 truncate">
-                            <span className="font-medium text-gray-700">{item.genericName}</span> •{' '}
+                          <p className="text-[11px] text-ink-muted truncate">
+                            <span className="font-medium text-ink-muted">{item.genericName}</span> •{' '}
                             <span>{item.brand}</span>
                           </p>
                         </div>
@@ -352,16 +352,16 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
 
                       {/* Price & Branch Stock Status */}
                       <div className="text-right shrink-0">
-                        <div className="text-xs font-bold text-gray-900 font-sans">
+                        <div className="text-xs font-bold text-ink font-sans">
                           ₹{item.price.toFixed(2)}
                         </div>
                         <div className="text-[10px] font-semibold flex items-center justify-end gap-1">
                           {item.inStock ? (
-                            <span className="text-emerald-700 flex items-center gap-0.5">
+                            <span className="text-status-success flex items-center gap-0.5">
                               <CheckCircle2 className="w-3 h-3" /> In Stock
                             </span>
                           ) : (
-                            <span className="text-red-600 flex items-center gap-0.5">
+                            <span className="text-status-danger flex items-center gap-0.5">
                               <XCircle className="w-3 h-3" /> Out of Stock
                             </span>
                           )}
@@ -381,13 +381,13 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
               {recentSearches.length > 0 && (
                 <div className="p-3">
                   <div className="flex items-center justify-between px-1 mb-2">
-                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
-                      <Clock className="w-3.5 h-3.5 text-gray-400" /> Recent Searches
+                    <span className="text-[10px] font-mono font-semibold uppercase tracking-wider text-ink-subtle flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-ink-subtle" /> Recent Searches
                     </span>
                     <button
                       type="button"
                       onClick={clearAllRecent}
-                      className="text-[10px] text-gray-400 hover:text-gray-700 hover:underline"
+                      className="text-[10px] text-ink-subtle hover:text-ink-muted hover:underline"
                     >
                       Clear
                     </button>
@@ -400,15 +400,15 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
                           setQuery(term);
                           executeSearch(term);
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-sand-100 text-gray-800 hover:bg-sand-200 cursor-pointer transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs bg-sand-100 text-ink hover:bg-sand-200 cursor-pointer transition-colors"
                       >
-                        <Clock className="w-3 h-3 text-gray-400" />
+                        <Clock className="w-3 h-3 text-ink-subtle" />
                         <span>{term}</span>
                         <button
                           type="button"
                           onClick={(e) => removeRecentSearch(term, e)}
                           aria-label={`Remove ${term}`}
-                          className="hover:text-red-600 p-0.5 text-gray-400 transition-colors"
+                          className="hover:text-status-danger p-0.5 text-ink-subtle transition-colors"
                         >
                           <X className="w-3 h-3" />
                         </button>
@@ -420,7 +420,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
 
               {/* Popular Searches */}
               <div className="p-3 bg-sand-50/50">
-                <div className="px-1 mb-2 text-[10px] font-mono font-semibold uppercase tracking-wider text-gray-400 flex items-center gap-1.5">
+                <div className="px-1 mb-2 text-[10px] font-mono font-semibold uppercase tracking-wider text-ink-subtle flex items-center gap-1.5">
                   <TrendingUp className="w-3.5 h-3.5 text-pine-700" /> Popular Searches
                 </div>
                 <div className="flex flex-wrap gap-1.5">
@@ -432,7 +432,7 @@ export const SmartSearchBar: React.FC<SmartSearchBarProps> = ({
                         setQuery(term);
                         executeSearch(term);
                       }}
-                      className="px-3 py-1 rounded-full text-xs bg-white border border-sand-300 text-gray-700 hover:border-pine-600 hover:text-pine-800 hover:bg-sand-50 transition-colors shadow-2xs font-medium"
+                      className="px-3 py-1 rounded-full text-xs bg-surface border border-sand-300 text-ink-muted hover:border-pine-600 hover:text-pine-800 hover:bg-sand-50 transition-colors shadow-2xs font-medium"
                     >
                       {term}
                     </button>

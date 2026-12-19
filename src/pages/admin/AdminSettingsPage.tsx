@@ -143,7 +143,7 @@ export const AdminSettingsPage: React.FC = () => {
     return (
       <div className="py-20 text-center">
         <RefreshCw className="w-8 h-8 text-brand-600 animate-spin mx-auto mb-2" />
-        <p className="text-xs text-gray-500">Loading platform configuration parameters...</p>
+        <p className="text-xs text-ink-muted">Loading platform configuration parameters...</p>
       </div>
     );
   }
@@ -151,15 +151,15 @@ export const AdminSettingsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
               CORE CONTROLS
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:settings.title', 'Platform Settings & Parameters')}</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink mt-1">{t('admin:settings.title', 'Platform Settings & Parameters')}</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
             {t('admin:settings.subtitle', 'Configure system parameters, take-rate commissions, regulatory compliance, and notification gateways')}
           </p>
         </div>
@@ -191,8 +191,8 @@ export const AdminSettingsPage: React.FC = () => {
         {/* Tab 1: General & Marketplace */}
         {activeTab === 'general' && (
           <Card>
-            <CardHeader className="bg-gray-50/70 py-3.5 px-5">
-              <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+            <CardHeader className="bg-surface-subtle py-3.5 px-5">
+              <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                 General System Parameters
               </h2>
             </CardHeader>
@@ -236,7 +236,7 @@ export const AdminSettingsPage: React.FC = () => {
                 />
 
                 <div className="flex flex-col justify-center">
-                  <label className="text-xs font-semibold text-gray-700 mb-1">
+                  <label className="text-xs font-semibold text-ink-muted mb-1">
                     System Maintenance Mode
                   </label>
                   <label className="flex items-center gap-2 cursor-pointer mt-1">
@@ -244,9 +244,9 @@ export const AdminSettingsPage: React.FC = () => {
                       type="checkbox"
                       checked={settings.maintenanceMode}
                       onChange={(e) => setSettings({ ...settings, maintenanceMode: e.target.checked })}
-                      className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4"
+                      className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4"
                     />
-                    <span className="text-xs text-gray-800">
+                    <span className="text-xs text-ink">
                       Temporarily pause public marketplace transactions for scheduled maintenance
                     </span>
                   </label>
@@ -259,8 +259,8 @@ export const AdminSettingsPage: React.FC = () => {
         {/* Tab 2: Commissions & Payouts */}
         {activeTab === 'commercial' && (
           <Card>
-            <CardHeader className="bg-gray-50/70 py-3.5 px-5">
-              <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+            <CardHeader className="bg-surface-subtle py-3.5 px-5">
+              <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                 Commercial Rules & Automated Payout Policies
               </h2>
             </CardHeader>
@@ -292,8 +292,8 @@ export const AdminSettingsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="border-t border-gray-100 pt-4">
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
+              <div className="border-t border-line pt-4">
+                <label className="block text-xs font-semibold text-ink-muted mb-1.5">
                   Automated Settlement & Payout Frequency
                 </label>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -306,8 +306,8 @@ export const AdminSettingsPage: React.FC = () => {
                       key={cycle.id}
                       className={`border rounded-xl p-3.5 cursor-pointer transition-colors flex items-start gap-3 ${
                         settings.payoutCycle === cycle.id
-                          ? 'border-brand-600 bg-brand-50/40 text-gray-900'
-                          : 'border-gray-200 hover:border-gray-300 text-gray-600'
+                          ? 'border-brand-600 bg-brand-50/40 text-ink'
+                          : 'border-line hover:border-line-strong text-ink-muted'
                       }`}
                     >
                       <input
@@ -319,8 +319,8 @@ export const AdminSettingsPage: React.FC = () => {
                         className="text-brand-600 focus:ring-brand-500 mt-0.5"
                       />
                       <div>
-                        <div className="text-xs font-bold text-gray-900">{cycle.title}</div>
-                        <div className="text-[11px] text-gray-500 mt-0.5">{cycle.desc}</div>
+                        <div className="text-xs font-bold text-ink">{cycle.title}</div>
+                        <div className="text-[11px] text-ink-muted mt-0.5">{cycle.desc}</div>
                       </div>
                     </label>
                   ))}
@@ -333,8 +333,8 @@ export const AdminSettingsPage: React.FC = () => {
         {/* Tab 3: Regulatory & Compliance */}
         {activeTab === 'compliance' && (
           <Card>
-            <CardHeader className="bg-gray-50/70 py-3.5 px-5">
-              <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+            <CardHeader className="bg-surface-subtle py-3.5 px-5">
+              <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                 Drug Regulatory Authority & Statutory Controls
               </h2>
             </CardHeader>
@@ -356,19 +356,19 @@ export const AdminSettingsPage: React.FC = () => {
                 />
               </div>
 
-              <div className="border-t border-gray-100 pt-4 space-y-3.5">
+              <div className="border-t border-line pt-4 space-y-3.5">
                 <label className="flex items-start gap-3 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={settings.requireDigitalRxVerification}
                     onChange={(e) => setSettings({ ...settings, requireDigitalRxVerification: e.target.checked })}
-                    className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 mt-0.5"
+                    className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 mt-0.5"
                   />
                   <div>
-                    <span className="text-xs font-semibold text-gray-900">
+                    <span className="text-xs font-semibold text-ink">
                       Enforce Mandatory Registered Pharmacist Verification for Schedule H / X Drugs
                     </span>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       Prevents order packing and payment collection until a pharmacist reviews the uploaded Rx.
                     </p>
                   </div>
@@ -379,13 +379,13 @@ export const AdminSettingsPage: React.FC = () => {
                     type="checkbox"
                     checked={settings.require2FAForOwners}
                     onChange={(e) => setSettings({ ...settings, require2FAForOwners: e.target.checked })}
-                    className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 mt-0.5"
+                    className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 mt-0.5"
                   />
                   <div>
-                    <span className="text-xs font-semibold text-gray-900">
+                    <span className="text-xs font-semibold text-ink">
                       Enforce Two-Factor Authentication (2FA) for Pharmacy Owners & Branch Managers
                     </span>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       Requires OTP verification on all pharmacy business profile modifications and bank payout changes.
                     </p>
                   </div>
@@ -400,118 +400,118 @@ export const AdminSettingsPage: React.FC = () => {
           <div className="space-y-6">
             {/* Telemetry Metrics Header */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Total Notifications</span>
                   <Bell className="w-4 h-4 text-brand-600" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-gray-900">{notifStats?.total ?? 0}</span>
+                  <span className="text-2xl font-bold text-ink">{notifStats?.total ?? 0}</span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">Enqueued across all channels</p>
+                <p className="text-[10px] text-ink-subtle mt-1">Enqueued across all channels</p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Delivered / Sent</span>
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                  <CheckCircle2 className="w-4 h-4 text-status-success" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-emerald-600">{notifStats?.delivered ?? 0}</span>
+                  <span className="text-2xl font-bold text-status-success">{notifStats?.delivered ?? 0}</span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">Successfully dispatched</p>
+                <p className="text-[10px] text-ink-subtle mt-1">Successfully dispatched</p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Pending in Queue</span>
-                  <Clock className="w-4 h-4 text-amber-600" />
+                  <Clock className="w-4 h-4 text-status-warning" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-amber-600">{notifStats?.pending ?? 0}</span>
+                  <span className="text-2xl font-bold text-status-warning">{notifStats?.pending ?? 0}</span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">Awaiting retry / worker poll</p>
+                <p className="text-[10px] text-ink-subtle mt-1">Awaiting retry / worker poll</p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Failed Dispatches</span>
-                  <AlertCircle className="w-4 h-4 text-red-600" />
+                  <AlertCircle className="w-4 h-4 text-status-danger" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
-                  <span className="text-2xl font-bold text-red-600">{notifStats?.failed ?? 0}</span>
+                  <span className="text-2xl font-bold text-status-danger">{notifStats?.failed ?? 0}</span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">Exceeded max retries</p>
+                <p className="text-[10px] text-ink-subtle mt-1">Exceeded max retries</p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Setup Pending</span>
                   <ShieldCheck className="w-4 h-4 text-blue-600" />
                 </div>
                 <div className="mt-2 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-blue-600">{notifStats?.providerNotConfigured ?? 0}</span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">Awaiting provider credentials</p>
+                <p className="text-[10px] text-ink-subtle mt-1">Awaiting provider credentials</p>
               </div>
             </div>
 
             {/* Provider Integrations Status Cards */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {/* In-App */}
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs space-y-2">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-900">In-App Notifications</span>
+                  <span className="text-xs font-bold text-ink">In-App Notifications</span>
                   <Badge variant="success" size="sm">ACTIVE</Badge>
                 </div>
-                <p className="text-[11px] text-gray-500">Internal navigation bell alerts & toast triggers.</p>
-                <div className="pt-2 text-[10px] text-emerald-700 font-mono">100% Operational</div>
+                <p className="text-[11px] text-ink-muted">Internal navigation bell alerts & toast triggers.</p>
+                <div className="pt-2 text-[10px] text-status-success font-mono">100% Operational</div>
               </div>
 
               {/* WhatsApp */}
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs space-y-2">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-900">Official WhatsApp API</span>
+                  <span className="text-xs font-bold text-ink">Official WhatsApp API</span>
                   <Badge variant={notifChannels?.whatsapp.enabled ? 'success' : 'neutral'} size="sm">
                     {notifChannels?.whatsapp.status ?? 'UNCONFIGURED'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   {notifChannels?.whatsapp.description || 'Meta WhatsApp Cloud API integration'}
                 </p>
-                <div className="pt-2 text-[10px] text-gray-400 font-mono">
+                <div className="pt-2 text-[10px] text-ink-subtle font-mono">
                   {notifChannels?.whatsapp.enabled ? 'Live Cloud API' : 'WHATSAPP_API_KEY required in .env'}
                 </div>
               </div>
 
               {/* SMS Gateway */}
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs space-y-2">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-900">SMS Gateway</span>
+                  <span className="text-xs font-bold text-ink">SMS Gateway</span>
                   <Badge variant={notifChannels?.sms.enabled ? 'success' : 'neutral'} size="sm">
                     {notifChannels?.sms.status ?? 'UNCONFIGURED'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   {notifChannels?.sms.description || 'Twilio / Fast2SMS gateway routing'}
                 </p>
-                <div className="pt-2 text-[10px] text-gray-400 font-mono">
+                <div className="pt-2 text-[10px] text-ink-subtle font-mono">
                   {notifChannels?.sms.enabled ? 'Live SMS Provider' : 'SMS_API_KEY or TWILIO credentials in .env'}
                 </div>
               </div>
 
               {/* Email */}
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs space-y-2">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-900">Email (SMTP)</span>
+                  <span className="text-xs font-bold text-ink">Email (SMTP)</span>
                   <Badge variant={notifChannels?.email.enabled ? 'success' : 'neutral'} size="sm">
                     {notifChannels?.email.status ?? 'UNCONFIGURED'}
                   </Badge>
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   {notifChannels?.email.description || 'Automated GST tax receipts & order emails'}
                 </p>
-                <div className="pt-2 text-[10px] text-gray-400 font-mono">
+                <div className="pt-2 text-[10px] text-ink-subtle font-mono">
                   {notifChannels?.email.enabled ? 'Live SMTP Transport' : 'SMTP_HOST/USER/PASS in .env'}
                 </div>
               </div>
@@ -519,12 +519,12 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* Test Notification Triggers */}
             <Card>
-              <CardHeader className="bg-gray-50/70 py-3.5 px-5 flex items-center justify-between">
+              <CardHeader className="bg-surface-subtle py-3.5 px-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                  <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                     Notification Test Simulator
                   </h2>
-                  <p className="text-[11px] text-gray-500 mt-0.5">
+                  <p className="text-[11px] text-ink-muted mt-0.5">
                     Trigger test events to verify template rendering across English, Hindi, and Marathi channels.
                   </p>
                 </div>
@@ -567,14 +567,14 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* Notification Delivery & Audit Logs */}
             <Card>
-              <CardHeader className="bg-gray-50/70 py-3.5 px-5">
-                <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+              <CardHeader className="bg-surface-subtle py-3.5 px-5">
+                <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                   Live Dispatch Audit Trail ({notifLogs.length} events logged)
                 </h2>
               </CardHeader>
               <CardBody className="p-0 overflow-x-auto">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-50 border-b border-gray-200 text-gray-500 text-[11px] uppercase font-mono">
+                  <thead className="bg-surface-subtle border-b border-line text-ink-muted text-[11px] uppercase font-mono">
                     <tr>
                       <th className="py-2.5 px-4">Timestamp</th>
                       <th className="py-2.5 px-4">Event</th>
@@ -585,26 +585,26 @@ export const AdminSettingsPage: React.FC = () => {
                       <th className="py-2.5 px-4">Message / Error Details</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-line">
                     {notifLogs.length === 0 ? (
                       <tr>
-                        <td colSpan={7} className="text-center py-8 text-gray-400 text-xs">
+                        <td colSpan={7} className="text-center py-8 text-ink-subtle text-xs">
                           No notification events logged yet. Trigger a test event or place an order to see live dispatches.
                         </td>
                       </tr>
                     ) : (
                       notifLogs.map((log) => (
-                        <tr key={log.id} className="hover:bg-gray-50/50">
-                          <td className="py-2.5 px-4 font-mono text-[11px] text-gray-500">
+                        <tr key={log.id} className="hover:bg-surface-subtle">
+                          <td className="py-2.5 px-4 font-mono text-[11px] text-ink-muted">
                             {new Date(log.createdAt).toLocaleTimeString()}
                           </td>
-                          <td className="py-2.5 px-4 font-medium text-gray-900">{log.event}</td>
+                          <td className="py-2.5 px-4 font-medium text-ink">{log.event}</td>
                           <td className="py-2.5 px-4">
-                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-gray-100 text-gray-700">
+                            <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-surface-hover text-ink-muted">
                               {log.channel}
                             </span>
                           </td>
-                          <td className="py-2.5 px-4 font-mono text-[11px] text-gray-600">{log.recipient}</td>
+                          <td className="py-2.5 px-4 font-mono text-[11px] text-ink-muted">{log.recipient}</td>
                           <td className="py-2.5 px-4">
                             <Badge
                               size="sm"
@@ -621,8 +621,8 @@ export const AdminSettingsPage: React.FC = () => {
                               {log.status}
                             </Badge>
                           </td>
-                          <td className="py-2.5 px-4 text-center font-mono text-gray-600">{log.retries}</td>
-                          <td className="py-2.5 px-4 text-gray-500 text-[11px] max-w-xs truncate" title={log.lastError || log.content}>
+                          <td className="py-2.5 px-4 text-center font-mono text-ink-muted">{log.retries}</td>
+                          <td className="py-2.5 px-4 text-ink-muted text-[11px] max-w-xs truncate" title={log.lastError || log.content}>
                             {log.lastError || log.content}
                           </td>
                         </tr>
@@ -640,55 +640,55 @@ export const AdminSettingsPage: React.FC = () => {
           <div className="space-y-6">
             {/* Status & Telemetry Summary */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Engine Status</span>
-                  <Activity className="w-4 h-4 text-emerald-600" />
+                  <Activity className="w-4 h-4 text-status-success" />
                 </div>
                 <div className="mt-2 flex items-center gap-2">
                   <span className={`w-2.5 h-2.5 rounded-full ${aiConfig.enabled ? 'bg-emerald-500 animate-pulse' : 'bg-red-500'}`} />
-                  <span className="text-sm font-bold text-gray-900">
+                  <span className="text-sm font-bold text-ink">
                     {aiConfig.enabled ? 'ACTIVE & ONLINE' : 'ADMIN DISABLED'}
                   </span>
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">Model: {aiConfig.model}</p>
+                <p className="text-[10px] text-ink-subtle mt-1">Model: {aiConfig.model}</p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Total Conversions</span>
                   <Bot className="w-4 h-4 text-brand-600" />
                 </div>
-                <div className="text-xl font-bold text-gray-900 mt-2">
+                <div className="text-xl font-bold text-ink mt-2">
                   {aiStats?.totalRequests ?? 0}
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">
+                <p className="text-[10px] text-ink-subtle mt-1">
                   Success: {aiStats?.successfulRequests ?? 0} | Fallback: {aiStats?.fallbackRequests ?? 0}
                 </p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Supported Locales</span>
                   <Globe className="w-4 h-4 text-blue-600" />
                 </div>
-                <div className="text-sm font-bold text-gray-900 mt-2">
+                <div className="text-sm font-bold text-ink mt-2">
                   English, हिन्दी, मराठी
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">
+                <p className="text-[10px] text-ink-subtle mt-1">
                   EN: {aiStats?.requestsByLanguage.en ?? 0} | HI: {aiStats?.requestsByLanguage.hi ?? 0} | MR: {aiStats?.requestsByLanguage.mr ?? 0}
                 </p>
               </div>
 
-              <div className="p-4 bg-white border border-gray-200 rounded-xl shadow-xs">
-                <div className="flex items-center justify-between text-xs text-gray-500 font-medium">
+              <div className="p-4 bg-surface border border-line rounded-xl shadow-xs">
+                <div className="flex items-center justify-between text-xs text-ink-muted font-medium">
                   <span>Latency & Safety</span>
-                  <ShieldCheck className="w-4 h-4 text-amber-600" />
+                  <ShieldCheck className="w-4 h-4 text-status-warning" />
                 </div>
-                <div className="text-sm font-bold text-gray-900 mt-2">
+                <div className="text-sm font-bold text-ink mt-2">
                   {aiStats?.averageResponseTimeMs ? `${aiStats.averageResponseTimeMs} ms avg` : 'Instant cache'}
                 </div>
-                <p className="text-[10px] text-gray-400 mt-1">
+                <p className="text-[10px] text-ink-subtle mt-1">
                   Security Blocks: {aiStats?.blockedSecurityRequests ?? 0}
                 </p>
               </div>
@@ -696,30 +696,30 @@ export const AdminSettingsPage: React.FC = () => {
 
             {/* AI Controls */}
             <Card>
-              <CardHeader className="bg-gray-50/70 py-3.5 px-5 flex items-center justify-between">
+              <CardHeader className="bg-surface-subtle py-3.5 px-5 flex items-center justify-between">
                 <div>
-                  <h2 className="text-xs font-bold text-gray-800 uppercase tracking-wider">
+                  <h2 className="text-xs font-bold text-ink uppercase tracking-wider">
                     Grok AI Pharmacy Assistant Configuration
                   </h2>
-                  <p className="text-[11px] text-gray-500">Manage runtime availability, rate limits, and custom localized greeting prompts.</p>
+                  <p className="text-[11px] text-ink-muted">Manage runtime availability, rate limits, and custom localized greeting prompts.</p>
                 </div>
                 <Badge variant={aiConfig.enabled ? 'success' : 'danger'}>
                   {aiConfig.enabled ? 'Operational' : 'Disabled'}
                 </Badge>
               </CardHeader>
               <CardBody className="p-6 space-y-5">
-                <label className="flex items-start gap-3 cursor-pointer p-3 bg-gray-50/80 rounded-xl border border-gray-200">
+                <label className="flex items-start gap-3 cursor-pointer p-3 bg-surface-subtle rounded-xl border border-line">
                   <input
                     type="checkbox"
                     checked={aiConfig.enabled}
                     onChange={(e) => setAiConfig({ ...aiConfig, enabled: e.target.checked })}
-                    className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4 mt-0.5"
+                    className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4 mt-0.5"
                   />
                   <div>
-                    <span className="text-xs font-semibold text-gray-900">
+                    <span className="text-xs font-semibold text-ink">
                       Enable Multilingual AI Assistant for Consumers & Dispensary Staff
                     </span>
-                    <p className="text-[11px] text-gray-500 mt-0.5">
+                    <p className="text-[11px] text-ink-muted mt-0.5">
                       When enabled, the 24/7 floating assistant appears on the marketplace to answer medicine, order, and prescription inquiries in English, Hindi, and Marathi.
                     </p>
                   </div>
@@ -741,14 +741,14 @@ export const AdminSettingsPage: React.FC = () => {
                   />
                 </div>
 
-                <div className="space-y-4 pt-2 border-t border-gray-100">
-                  <h3 className="text-xs font-bold text-gray-800 flex items-center gap-1.5">
+                <div className="space-y-4 pt-2 border-t border-line">
+                  <h3 className="text-xs font-bold text-ink flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     Custom Welcome Messages by Language
                   </h3>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-ink-muted mb-1">
                       English Greeting
                     </label>
                     <textarea
@@ -760,12 +760,12 @@ export const AdminSettingsPage: React.FC = () => {
                           welcomeMessage: { ...aiConfig.welcomeMessage, en: e.target.value },
                         })
                       }
-                      className="w-full text-xs rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                      className="w-full text-xs rounded-lg border border-line-strong p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-ink-muted mb-1">
                       हिन्दी स्वागत संदेश (Hindi Greeting)
                     </label>
                     <textarea
@@ -777,12 +777,12 @@ export const AdminSettingsPage: React.FC = () => {
                           welcomeMessage: { ...aiConfig.welcomeMessage, hi: e.target.value },
                         })
                       }
-                      className="w-full text-xs rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                      className="w-full text-xs rounded-lg border border-line-strong p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-medium text-gray-700 mb-1">
+                    <label className="block text-xs font-medium text-ink-muted mb-1">
                       मराठी स्वागत संदेश (Marathi Greeting)
                     </label>
                     <textarea
@@ -794,7 +794,7 @@ export const AdminSettingsPage: React.FC = () => {
                           welcomeMessage: { ...aiConfig.welcomeMessage, mr: e.target.value },
                         })
                       }
-                      className="w-full text-xs rounded-lg border border-gray-300 p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
+                      className="w-full text-xs rounded-lg border border-line-strong p-2.5 focus:ring-2 focus:ring-brand-500 focus:outline-none"
                     />
                   </div>
                 </div>

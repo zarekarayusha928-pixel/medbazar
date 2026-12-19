@@ -3,11 +3,13 @@
 @tailwind utilities;
 
 :root {
-  /* Core Surfaces & Text */
+  color-scheme: light;
+
+  /* LIGHT — Exact Reference Tokens */
   --mb-canvas: #F5F5F6;
   --mb-surface: #FFFFFF;
-  --mb-surface-subtle: #F8FAFC;
-  --mb-surface-hover: #F1F5F9;
+  --mb-surface-subtle: #F8F9FA;
+  --mb-surface-hover: #F1F2F4;
   --mb-surface-sage: #ECF3EE;
   --mb-border: #E8EAEC;
   --mb-border-strong: #D1D5DB;
@@ -15,124 +17,146 @@
   --mb-text-muted: #64748B;
   --mb-text-subtle: #94A3B8;
 
-  /* Dark Green Sidebar */
+  /* Light Sidebar — Dark Forest Green */
+  --mb-hero: #0B3B36;
   --mb-sidebar: #0B3B36;
   --mb-sidebar-hover: #12493F;
   --mb-sidebar-active: #134436;
   --mb-sidebar-border: #164C45;
-  --mb-sidebar-text: #E2ECE9;
-  --mb-sidebar-muted: #8DB2AA;
+  --mb-sidebar-text: #DCE8E4;
+  --mb-sidebar-muted: #8FB1A8;
 
-  /* Lime Primary Accent */
+  /* Lime Accent (shared across both themes) */
   --mb-accent: #C6F24E;
   --mb-accent-hover: #B5E43A;
   --mb-accent-ink: #0B2E2A;
-  --mb-accent-soft: #F2FBE4;
+  --mb-accent-soft: rgba(198, 242, 78, 0.22);
 
-  /* Semantic Statuses */
+  /* Statuses (12–14% tinted pill backgrounds) */
   --mb-success: #15803D;
-  --mb-success-bg: #ECFDF3;
-  --mb-success-border: #BBF7D0;
+  --mb-success-bg: rgba(21, 128, 61, 0.12);
+  --mb-success-border: rgba(21, 128, 61, 0.24);
   --mb-danger: #B91C1C;
-  --mb-danger-bg: #FEF2F2;
-  --mb-danger-border: #FECACA;
-  --mb-warning: #B45309;
-  --mb-warning-bg: #FFFBEB;
-  --mb-warning-border: #FDE68A;
+  --mb-danger-bg: rgba(185, 28, 28, 0.12);
+  --mb-danger-border: rgba(185, 28, 28, 0.24);
+  --mb-warning: #D97706;
+  --mb-warning-bg: rgba(217, 119, 6, 0.13);
+  --mb-warning-border: rgba(217, 119, 6, 0.26);
   --mb-info: #1D4ED8;
-  --mb-info-bg: #EFF6FF;
-  --mb-info-border: #BFDBFE;
+  --mb-info-bg: rgba(29, 78, 216, 0.12);
+  --mb-info-border: rgba(29, 78, 216, 0.24);
   --mb-neutral: #475569;
-  --mb-neutral-bg: #F1F5F9;
-  --mb-neutral-border: #E2E8F0;
+  --mb-neutral-bg: rgba(100, 116, 139, 0.12);
+  --mb-neutral-border: rgba(100, 116, 139, 0.22);
 
-  /* Quick-Action & KPI Soft Tints */
-  --mb-tint-lime-bg: #F0FCD1;
-  --mb-tint-lime-fg: #3A5A00;
-  --mb-tint-green-bg: #E6F7EE;
+  /* Soft KPI / Icon Tints */
+  --mb-tint-lime-bg: rgba(198, 242, 78, 0.26);
+  --mb-tint-lime-fg: #3B5B00;
+  --mb-tint-green-bg: rgba(21, 128, 61, 0.12);
   --mb-tint-green-fg: #15803D;
-  --mb-tint-blue-bg: #E8F1FE;
+  --mb-tint-blue-bg: rgba(29, 78, 216, 0.12);
   --mb-tint-blue-fg: #1D4ED8;
-  --mb-tint-orange-bg: #FEF1E2;
+  --mb-tint-orange-bg: rgba(217, 119, 6, 0.14);
   --mb-tint-orange-fg: #C2410C;
-  --mb-tint-red-bg: #FDECEC;
+  --mb-tint-red-bg: rgba(185, 28, 28, 0.12);
   --mb-tint-red-fg: #B91C1C;
-  --mb-tint-grey-bg: #F1F3F5;
+  --mb-tint-grey-bg: rgba(100, 116, 139, 0.12);
   --mb-tint-grey-fg: #475569;
-  --mb-tint-violet-bg: #F1ECFE;
+  --mb-tint-violet-bg: rgba(109, 40, 217, 0.12);
   --mb-tint-violet-fg: #6D28D9;
 
   /* Chart Series */
-  --mb-chart-sales: #9AD419;
+  --mb-chart-sales: #92C918;
   --mb-chart-sales-fill: rgba(198, 242, 78, 0.22);
   --mb-chart-purchase: #0B3B36;
-  --mb-chart-grid: #EEF0F2;
+  --mb-chart-bar: #2B5E52;
+  --mb-chart-grid: #ECEEEF;
   --mb-chart-cat-1: #16A34A;
   --mb-chart-cat-2: #B5E43A;
   --mb-chart-cat-3: #8B5CF6;
   --mb-chart-cat-4: #3B82F6;
   --mb-chart-cat-5: #64748B;
+
+  /* Cursor & Card Hover Glow */
+  --mb-cursor-glow: rgba(120, 190, 40, 0.16);
+  --mb-card-glow: rgba(120, 190, 40, 0.13);
+  --mb-card-glow-border: rgba(120, 190, 40, 0.38);
 }
 
 .dark {
-  --mb-canvas: #0B1413;
-  --mb-surface: #111F1D;
-  --mb-surface-subtle: #162724;
-  --mb-surface-hover: #1D332F;
-  --mb-surface-sage: #182E28;
-  --mb-border: #203733;
-  --mb-border-strong: #2E4B46;
-  --mb-text: #F1F5F4;
-  --mb-text-muted: #9DB3AE;
-  --mb-text-subtle: #6E8882;
+  color-scheme: dark;
 
-  --mb-sidebar: #072622;
-  --mb-sidebar-hover: #0E3732;
-  --mb-sidebar-active: #134436;
-  --mb-sidebar-border: #123B35;
-  --mb-sidebar-text: #E2ECE9;
-  --mb-sidebar-muted: #7FA59C;
+  /* DARK — Exact Reference Tokens */
+  --mb-canvas: #08110E;
+  --mb-surface: #0E1C18;
+  --mb-surface-subtle: #12241F;
+  --mb-surface-hover: #172E27;
+  --mb-surface-sage: #152822;
+  --mb-border: #1D312B;
+  --mb-border-strong: #2A453D;
+  --mb-text: #E8F1EE;
+  --mb-text-muted: #8FA89F;
+  --mb-text-subtle: #647E75;
 
+  /* Dark Sidebar — Deep Obsidian Green */
+  --mb-hero: #0B3B36;
+  --mb-sidebar: #060E0B;
+  --mb-sidebar-hover: #0C1B16;
+  --mb-sidebar-active: #10281F;
+  --mb-sidebar-border: #162822;
+  --mb-sidebar-text: #CFE0DA;
+  --mb-sidebar-muted: #7C968D;
+
+  /* Same Lime Accent */
   --mb-accent: #C6F24E;
   --mb-accent-hover: #B5E43A;
   --mb-accent-ink: #0B2E2A;
   --mb-accent-soft: rgba(198, 242, 78, 0.14);
 
+  /* Dark Statuses (12–14% opacity tinted backgrounds) */
   --mb-success: #4ADE80;
-  --mb-success-bg: rgba(22, 163, 74, 0.16);
-  --mb-success-border: rgba(74, 222, 128, 0.3);
+  --mb-success-bg: rgba(74, 222, 128, 0.13);
+  --mb-success-border: rgba(74, 222, 128, 0.28);
   --mb-danger: #F87171;
-  --mb-danger-bg: rgba(185, 28, 28, 0.18);
-  --mb-danger-border: rgba(248, 113, 113, 0.3);
+  --mb-danger-bg: rgba(248, 113, 113, 0.13);
+  --mb-danger-border: rgba(248, 113, 113, 0.28);
   --mb-warning: #FBBF24;
-  --mb-warning-bg: rgba(217, 119, 6, 0.18);
-  --mb-warning-border: rgba(251, 191, 36, 0.3);
+  --mb-warning-bg: rgba(251, 191, 36, 0.13);
+  --mb-warning-border: rgba(251, 191, 36, 0.28);
   --mb-info: #60A5FA;
-  --mb-info-bg: rgba(29, 78, 216, 0.18);
-  --mb-info-border: rgba(96, 165, 250, 0.3);
-  --mb-neutral: #CBD5E1;
-  --mb-neutral-bg: rgba(100, 116, 139, 0.18);
-  --mb-neutral-border: rgba(148, 163, 184, 0.25);
+  --mb-info-bg: rgba(96, 165, 250, 0.13);
+  --mb-info-border: rgba(96, 165, 250, 0.28);
+  --mb-neutral: #9FB5AD;
+  --mb-neutral-bg: rgba(143, 168, 159, 0.13);
+  --mb-neutral-border: rgba(143, 168, 159, 0.24);
 
-  --mb-tint-lime-bg: rgba(198, 242, 78, 0.18);
+  /* Soft KPI / Icon Tints (Dark) */
+  --mb-tint-lime-bg: rgba(198, 242, 78, 0.14);
   --mb-tint-lime-fg: #C6F24E;
-  --mb-tint-green-bg: rgba(22, 163, 74, 0.2);
+  --mb-tint-green-bg: rgba(74, 222, 128, 0.14);
   --mb-tint-green-fg: #4ADE80;
-  --mb-tint-blue-bg: rgba(37, 99, 235, 0.2);
+  --mb-tint-blue-bg: rgba(96, 165, 250, 0.14);
   --mb-tint-blue-fg: #60A5FA;
-  --mb-tint-orange-bg: rgba(234, 88, 12, 0.2);
-  --mb-tint-orange-fg: #FB923C;
-  --mb-tint-red-bg: rgba(220, 38, 38, 0.2);
+  --mb-tint-orange-bg: rgba(251, 191, 36, 0.14);
+  --mb-tint-orange-fg: #FBBF24;
+  --mb-tint-red-bg: rgba(248, 113, 113, 0.14);
   --mb-tint-red-fg: #F87171;
-  --mb-tint-grey-bg: rgba(148, 163, 184, 0.16);
-  --mb-tint-grey-fg: #CBD5E1;
-  --mb-tint-violet-bg: rgba(139, 92, 246, 0.2);
+  --mb-tint-grey-bg: rgba(143, 168, 159, 0.14);
+  --mb-tint-grey-fg: #B8CCC5;
+  --mb-tint-violet-bg: rgba(167, 139, 250, 0.14);
   --mb-tint-violet-fg: #A78BFA;
 
+  /* Chart Series (Dark) */
   --mb-chart-sales: #C6F24E;
-  --mb-chart-sales-fill: rgba(198, 242, 78, 0.14);
+  --mb-chart-sales-fill: rgba(198, 242, 78, 0.16);
   --mb-chart-purchase: #60A5FA;
-  --mb-chart-grid: #1E332F;
+  --mb-chart-bar: #2F6053;
+  --mb-chart-grid: #182C26;
+
+  /* Cursor & Card Hover Glow (Dark) */
+  --mb-cursor-glow: rgba(198, 242, 78, 0.11);
+  --mb-card-glow: rgba(198, 242, 78, 0.085);
+  --mb-card-glow-border: rgba(198, 242, 78, 0.30);
 }
 
 @layer base {
@@ -160,7 +184,58 @@
   }
 }
 
-/* Custom subtle scrollbars */
+/* Full-screen subtle cursor glow overlay (enabled only on fine pointer + motion OK) */
+.mb-cursor-glow {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0;
+  transition: opacity 200ms ease;
+  background: radial-gradient(
+    420px circle at var(--mx, -9999px) var(--my, -9999px),
+    var(--mb-cursor-glow),
+    transparent 65%
+  );
+}
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mb-cursor-glow[data-active='true'] {
+    opacity: 1;
+  }
+}
+
+/* Card hover spotlight glow (single shared pointer listener updates --x / --y) */
+.mb-card-glow {
+  position: relative;
+  overflow: hidden;
+}
+
+.mb-card-glow::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 180ms ease;
+  background: radial-gradient(
+    260px circle at var(--x, 50%) var(--y, 50%),
+    var(--mb-card-glow),
+    transparent 70%
+  );
+}
+
+@media (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .mb-card-glow:hover {
+    border-color: var(--mb-card-glow-border);
+  }
+  .mb-card-glow:hover::before {
+    opacity: 1;
+  }
+}
+
+/* Subtle theme-matched scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -176,7 +251,7 @@
   background: var(--mb-text-subtle);
 }
 
-/* Respect reduced motion */
+/* Reduced motion preference */
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after {
     animation-duration: 0.01ms !important;
@@ -186,7 +261,6 @@
   }
 }
 
-/* Utility classes for clean tabular numbers */
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }

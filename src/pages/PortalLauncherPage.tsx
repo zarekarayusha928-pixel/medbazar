@@ -6,6 +6,7 @@ import { Badge } from '@/components/ui/Badge';
 import { MockModeToggle } from '@/components/ui/MockModeToggle';
 import { LanguageSelector } from '@/components/ui/LanguageSelector';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useAuthModal } from '@/context/AuthModalContext';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from 'react-i18next';
@@ -20,14 +21,7 @@ export const PortalLauncherPage: React.FC = () => {
       {/* Top Header Bar */}
       <header className="w-full border-b border-line bg-surface sticky top-0 z-40">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-xl bg-accent text-accent-ink flex items-center justify-center">
-              <Pill className="w-5 h-5" strokeWidth={1.9} />
-            </div>
-            <span className="text-[17px] font-semibold tracking-tight text-ink">
-              Med Bazar
-            </span>
-          </div>
+          <BrandLogo variant="auto" />
 
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -83,7 +77,7 @@ export const PortalLauncherPage: React.FC = () => {
 
       {/* Main Content */}
       <main className="max-w-6xl mx-auto w-full px-4 sm:px-6 py-10 sm:py-14 space-y-8 my-auto">
-        <div className="bg-sidebar text-white rounded-card px-6 py-10 sm:px-12 sm:py-14 text-center space-y-4">
+        <div className="bg-hero text-white rounded-card px-6 py-10 sm:px-12 sm:py-14 text-center space-y-4">
           <div className="w-12 h-12 rounded-xl bg-accent text-accent-ink flex items-center justify-center mx-auto">
             <Pill className="w-6 h-6" strokeWidth={1.9} />
           </div>

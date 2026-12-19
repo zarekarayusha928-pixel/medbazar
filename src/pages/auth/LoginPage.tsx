@@ -1,340 +1,304 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { Pill, Mail, Phone, Lock, Eye, EyeOff, AlertCircle, CheckCircle2, ArrowRight, ShieldCheck, User } from 'lucide-react';
+import { Eye, EyeOff, AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/Button';
+import { BrandLogo } from '@/components/ui/BrandLogo';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { LanguageSelector } from '@/components/ui/LanguageSelector';
+import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { SegmentedControl } from '@/components/ui/SegmentedControl';
 import { useToast } from '@/components/ui/Toast';
 import { useAuth } from '@/context/AuthContext';
 import { useTranslation } from 'react-i18next';
-import { LanguageSelector } from '@/components/ui/LanguageSelector';
-import { MockModeToggle } from '@/components/ui/MockModeToggle';
+import { UserRole } from '@/types';
+
+type PortalTab = 'PHARMACY' | 'CUSTOMER' | 'ADMIN';
+
+const TAB_TO_ROLE: Record<PortalTab, UserRole> = {
+  PHARMACY: 'PHARMACY_OWNER',
+  CUSTOMER: 'CUSTOMER',
+  ADMIN: 'PLATFORM_ADMIN',
+};
+
+const TAB_PLACEHOLDER: Record<PortalTab, string> = {
+  PHARMACY: 'you@pharmacy.com',
+  CUSTOMER: 'you@example.com',
+  ADMIN: 'admin@medbazar.com',
+};
+
+const TAB_COPY: Record<PortalTab, { headline: string; sub: string }> = {
+  PHARMACY: {
+    headline: 'Run your pharmacy with confidence.',
+    sub: 'Inventory, billing and online orders in one place.',
+  },
+  CUSTOMER: {
+    headline: 'Genuine medicines, delivered locally.',
+    sub: 'Order from verified pharmacies near you with live stock.',
+  },
+  ADMIN: {
+    headline: 'Oversee the Med Bazar network.',
+    sub: 'Manage onboarding, license approvals, and platform analytics.',
+  },
+};
+
+function getRoleRedirect(role: UserRole): string {
+  switch (role) {
+    case 'PLATFORM_ADMIN':
+      return '/admin';
+    case 'PHARMACY_OWNER':
+    case 'BRANCH_MANAGER':
+    case 'PHARMACIST':
+    case 'CASHIER':
+      return '/pharmacy';
+    case 'DELIVERY_STAFF':
+      return '/pharmacy/deliveries';
+    default:
+      return '/customer';
+  }
+}
 
 export const LoginPage: React.FC = () => {
   const { t } = useTranslation(['auth', 'common']);
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const explicitRedirect = searchParams.get('redirect');
+  const redirectParam = searchParams.get('redirect');
   const { login } = useAuth();
   const { showToast } = useToast();
 
-  // Form inputs
-  const [identifier, setIdentifier] = useState(''); // email or mobile
+  const [portalTab, setPortalTab] = useState<PortalTab>(() => {
+    const p = searchParams.get('portal')?.toUpperCase();
+    if (p === 'ADMIN') return 'ADMIN';
+    if (p === 'CUSTOMER') return 'CUSTOMER';
+    return 'PHARMACY';
+  });
+  const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(false);
-
-  // Form states
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuccess, setIsSuccess] = useState(false);
   const [errors, setErrors] = useState<{ identifier?: string; password?: string; general?: string }>({});
 
-  const validate = (): boolean => {
-    const newErrors: { identifier?: string; password?: string } = {};
+  useEffect(() => {
+    const saved = localStorage.getItem('medbazar_remember');
+    if (saved) {
+      setIdentifier(saved);
+      setRememberMe(true);
+    }
+  }, []);
 
+  const validate = (): boolean => {
+    const next: typeof errors = {};
     if (!identifier.trim()) {
-      newErrors.identifier = 'Please enter your registered email address or mobile number.';
+      next.identifier = t('auth:validation.emailRequired', 'Email address is required.');
     } else {
       const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(identifier.trim());
       const isPhone = /^[0-9+\s-]{10,15}$/.test(identifier.trim());
       if (!isEmail && !isPhone) {
-        newErrors.identifier = 'Please enter a valid email address (e.g. name@example.com) or 10-digit mobile number.';
+        next.identifier = t('auth:validation.emailInvalid', 'Please enter a valid email address or mobile number.');
       }
     }
-
     if (!password) {
-      newErrors.password = 'Password is required.';
+      next.password = t('auth:validation.passwordRequired', 'Password is required.');
     } else if (password.length < 6) {
-      newErrors.password = 'Password must be at least 6 characters.';
+      next.password = 'Password must be at least 6 characters.';
     }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    setErrors(next);
+    return Object.keys(next).length === 0;
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-
-    if (!validate()) {
-      return;
-    }
+    if (!validate() || isLoading) return;
 
     setIsLoading(true);
     setErrors({});
-
     try {
-      const loggedInUser = await login(identifier.trim(), password);
-
-      setIsSuccess(true);
-      showToast('Login Successful', `Welcome back, ${loggedInUser.name}!`, 'success');
-
+      const authenticated = await login(identifier.trim(), password, TAB_TO_ROLE[portalTab]);
       if (rememberMe) {
         localStorage.setItem('medbazar_remember', identifier.trim());
       } else {
         localStorage.removeItem('medbazar_remember');
       }
-
-      const defaultRoute =
-        loggedInUser.role === 'PLATFORM_ADMIN'
-          ? '/admin'
-          : loggedInUser.role === 'DELIVERY_STAFF'
-          ? '/pharmacy/deliveries'
-          : ['PHARMACY_OWNER', 'BRANCH_MANAGER', 'PHARMACIST', 'CASHIER'].includes(loggedInUser.role)
-          ? '/pharmacy'
-          : '/customer';
-
-      setTimeout(() => {
-        navigate(explicitRedirect || defaultRoute);
-      }, 700);
+      showToast(t('auth:messages.loginSuccess', 'Signed in'), 'Welcome back to Med Bazar.', 'success');
+      navigate(redirectParam || getRoleRedirect(authenticated.role));
     } catch (err: any) {
       setErrors({
-        general: err?.message || 'Authentication failed. Please check your credentials and try again.',
+        general: err?.message || 'Invalid email or password. Please verify your credentials.',
       });
     } finally {
       setIsLoading(false);
     }
   };
 
-  // Quick fill helper for testing
-  const handleQuickFill = (type: 'email' | 'phone') => {
-    if (type === 'email') {
-      setIdentifier('rajesh.sharma@example.com');
-    } else {
-      setIdentifier('+91 98765 43210');
-    }
-    setPassword('Customer@123');
-    setErrors({});
-  };
+  const copy = TAB_COPY[portalTab];
 
   return (
-    <div className="min-h-screen bg-sand-50 text-gray-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 font-sans antialiased relative">
-      <div className="absolute top-4 left-4">
-        <MockModeToggle showApiUrl />
-      </div>
-      <div className="absolute top-4 right-4">
-        <LanguageSelector />
-      </div>
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        {/* Brand Header */}
-        <Link
-          to="/customer"
-          className="inline-flex items-center gap-2.5 group focus:outline-none focus:ring-2 focus:ring-brand-500 rounded-lg p-1"
-          aria-label="Med Bazar Home"
-        >
-          <div className="w-12 h-12 rounded-lg bg-brand-600 text-white flex items-center justify-center font-bold shadow-sm group-hover:bg-brand-700 transition-colors">
-            <Pill className="w-7 h-7" />
-          </div>
-          <span className="text-3xl font-extrabold text-gray-900 tracking-tight">
-            Med<span className="text-brand-600">Bazar</span>
-          </span>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-canvas text-ink font-sans antialiased">
+      {/* Left Brand Panel (#0B3B36) matching MedBazar-Dark-12-login */}
+      <aside className="hidden lg:flex flex-col justify-between bg-hero text-white p-10 xl:p-14">
+        <Link to="/" className="w-fit focus:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-lg">
+          <BrandLogo variant="dark" />
         </Link>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-gray-900">
-          {t('auth:signIn.title')}
-        </h1>
-        <p className="mt-1 text-xs text-gray-600">
-          {t('auth:signIn.subtitle')}
-        </p>
-      </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white border border-sand-300 rounded-lg p-4 sm:p-6 lg:p-8 shadow-sm space-y-6">
-          {/* General Error Banner */}
-          {errors.general && (
-            <div
-              role="alert"
-              className="p-3.5 rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs flex items-start gap-2.5 animate-fadeIn"
-            >
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errors.general}</span>
+        <div className="max-w-md space-y-4">
+          <h1 className="text-4xl font-semibold tracking-tight leading-[1.15] text-white">
+            {copy.headline}
+          </h1>
+          <p className="text-base text-white/75 leading-relaxed">
+            {copy.sub}
+          </p>
+        </div>
+
+        <p className="text-label text-white/55">© {new Date().getFullYear()} Med Bazar</p>
+      </aside>
+
+      {/* Right Form Panel */}
+      <main className="flex flex-col min-h-screen">
+        {/* Top utility row */}
+        <div className="flex items-center justify-between px-6 py-4 lg:justify-end gap-2">
+          <Link to="/" className="lg:hidden">
+            <BrandLogo variant="auto" size="sm" />
+          </Link>
+          <div className="flex items-center gap-2">
+            <MockModeToggle className="hidden sm:inline-flex" />
+            <LanguageSelector />
+            <ThemeToggle />
+          </div>
+        </div>
+
+        <div className="flex-1 flex items-center justify-center px-6 py-10">
+          <div className="w-full max-w-sm space-y-6">
+            <div>
+              <h2 className="text-2xl font-semibold text-ink tracking-tight">
+                {t('auth:signIn.title', 'Welcome back')}
+              </h2>
+              <p className="text-body text-ink-muted mt-1">
+                {t('auth:signIn.subtitle', 'Sign in to your account')}
+              </p>
             </div>
-          )}
 
-          {/* Success Banner */}
-          {isSuccess && (
-            <div
-              role="status"
-              className="p-3.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2.5 animate-fadeIn"
-            >
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span className="font-semibold">{t('common:messages.success')}</span>
-            </div>
-          )}
+            {/* Pharmacy | Customer | Admin Segmented Tabs */}
+            <SegmentedControl<PortalTab>
+              ariaLabel="Select account portal"
+              value={portalTab}
+              onChange={(tab) => {
+                setPortalTab(tab);
+                setErrors({});
+              }}
+              size="md"
+              className="w-full grid grid-cols-3"
+              options={[
+                { value: 'PHARMACY', label: 'Pharmacy' },
+                { value: 'CUSTOMER', label: 'Customer' },
+                { value: 'ADMIN', label: 'Admin' },
+              ]}
+            />
 
-          <form onSubmit={handleSubmit} noValidate className="space-y-4">
-            {/* Email / Mobile Field */}
-            <div className="space-y-1.5 text-left">
-              <label
-                htmlFor="login-identifier"
-                className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
+            {errors.general && (
+              <div
+                role="alert"
+                className="p-3 rounded-lg bg-status-danger-bg border border-status-danger-border text-status-danger text-label-md flex items-start gap-2"
               >
-                {t('auth:signIn.emailLabel')} <span className="text-red-500" aria-hidden="true">*</span>
-              </label>
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" strokeWidth={1.7} />
+                <span>{errors.general}</span>
+              </div>
+            )}
 
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                  {identifier.includes('@') ? (
-                    <Mail className="w-4 h-4" />
-                  ) : (
-                    <Phone className="w-4 h-4" />
-                  )}
-                </div>
-
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="login-email" className="block text-label-md text-ink">
+                  {t('auth:fields.email', 'Email')}
+                </label>
                 <input
-                  id="login-identifier"
+                  id="login-email"
                   name="identifier"
                   type="text"
                   autoComplete="username"
-                  disabled={isLoading || isSuccess}
+                  disabled={isLoading}
                   value={identifier}
                   onChange={(e) => {
                     setIdentifier(e.target.value);
-                    if (errors.identifier) setErrors((prev) => ({ ...prev, identifier: undefined }));
+                    if (errors.identifier) setErrors((p) => ({ ...p, identifier: undefined }));
                   }}
-                  placeholder={t('auth:signIn.emailPlaceholder')}
+                  placeholder={TAB_PLACEHOLDER[portalTab]}
                   aria-invalid={Boolean(errors.identifier)}
-                  aria-describedby={errors.identifier ? 'identifier-error' : undefined}
-                  className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
-                    errors.identifier
-                      ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-red-50/20'
-                      : 'border-sand-300 hover:border-sand-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-white text-gray-900'
-                  } disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+                  className="block w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-body text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent disabled:opacity-60"
                 />
+                {errors.identifier && (
+                  <p role="alert" className="text-label text-status-danger">{errors.identifier}</p>
+                )}
               </div>
 
-              {errors.identifier && (
-                <p id="identifier-error" role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{errors.identifier}</span>
-                </p>
-              )}
-            </div>
+              <div className="space-y-1.5">
+                <label htmlFor="login-password" className="block text-label-md text-ink">
+                  {t('auth:fields.password', 'Password')}
+                </label>
+                <div className="relative">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    disabled={isLoading}
+                    value={password}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      if (errors.password) setErrors((p) => ({ ...p, password: undefined }));
+                    }}
+                    placeholder="••••••••"
+                    aria-invalid={Boolean(errors.password)}
+                    className="block w-full rounded-lg border border-line bg-surface pl-3.5 pr-10 py-2.5 text-body text-ink placeholder:text-ink-subtle focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent disabled:opacity-60"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((s) => !s)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-ink-muted hover:text-ink"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" strokeWidth={1.7} /> : <Eye className="w-4 h-4" strokeWidth={1.7} />}
+                  </button>
+                </div>
+                {errors.password && (
+                  <p role="alert" className="text-label text-status-danger">{errors.password}</p>
+                )}
+              </div>
 
-            {/* Password Field with Show/Hide */}
-            <div className="space-y-1.5 text-left">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="login-password"
-                  className="block text-xs font-semibold text-gray-700 tracking-wider select-none"
-                >
-                  {t('auth:signIn.passwordLabel')} <span className="text-red-500" aria-hidden="true">*</span>
+              <div className="flex items-center justify-between text-label-md pt-0.5">
+                <label className="inline-flex items-center gap-2 cursor-pointer text-ink-muted select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberMe}
+                    onChange={(e) => setRememberMe(e.target.checked)}
+                    disabled={isLoading}
+                    className="w-4 h-4 rounded border-line bg-surface accent-accent"
+                  />
+                  <span>Remember me</span>
                 </label>
                 <Link
                   to="/forgot-password"
-                  className="text-[11px] font-semibold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
+                  className="text-ink-muted hover:text-accent transition-colors underline underline-offset-2"
                 >
-                  {t('auth:signIn.forgotPassword')}
+                  {t('auth:signIn.forgotPassword', 'Forgot password?')}
                 </Link>
               </div>
 
-              <div className="relative rounded-lg shadow-sm">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-gray-400">
-                  <Lock className="w-4 h-4" />
-                </div>
+              <Button type="submit" size="lg" isLoading={isLoading} className="w-full">
+                {t('auth:signIn.submit', 'Sign in')}
+              </Button>
+            </form>
 
-                <input
-                  id="login-password"
-                  name="password"
-                  type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  disabled={isLoading || isSuccess}
-                  value={password}
-                  onChange={(e) => {
-                    setPassword(e.target.value);
-                    if (errors.password) setErrors((prev) => ({ ...prev, password: undefined }));
-                  }}
-                  placeholder="••••••••"
-                  aria-invalid={Boolean(errors.password)}
-                  aria-describedby={errors.password ? 'password-error' : undefined}
-                  className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-10 py-2.5 transition-all duration-150 ${
-                    errors.password
-                      ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-red-50/20'
-                      : 'border-sand-300 hover:border-sand-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-white text-gray-900'
-                  } disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed`}
-                />
-
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-gray-400 hover:text-gray-600 focus:outline-none focus:text-brand-600 transition-colors"
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
-              </div>
-
-              {errors.password && (
-                <p id="password-error" role="alert" className="text-xs text-red-600 font-medium flex items-center gap-1 mt-1">
-                  <AlertCircle className="w-3.5 h-3.5 shrink-0" />
-                  <span>{errors.password}</span>
-                </p>
-              )}
-            </div>
-
-            {/* Remember Session UI */}
-            <div className="flex items-center justify-between pt-1">
-              <label className="flex items-center gap-2 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={rememberMe}
-                  disabled={isLoading || isSuccess}
-                  onChange={(e) => setRememberMe(e.target.checked)}
-                  className="w-4 h-4 rounded border-sand-300 text-brand-600 focus:ring-2 focus:ring-brand-500 focus:ring-offset-0 transition-colors"
-                />
-                <span className="text-xs text-gray-600 font-medium">{t('auth:signIn.rememberMe')}</span>
-              </label>
-            </div>
-
-            {/* Login CTA */}
-            <Button
-              type="submit"
-              disabled={isLoading || isSuccess}
-              isLoading={isLoading}
-              className="w-full bg-brand-600 hover:bg-brand-700 text-white font-semibold py-2.5 rounded-lg shadow-sm transition-all duration-150 focus:ring-2 focus:ring-brand-500 focus:ring-offset-2"
-              rightIcon={!isLoading && <ArrowRight className="w-4 h-4" />}
-            >
-              {isSuccess ? t('common:messages.success') : t('auth:signIn.submitBtn')}
-            </Button>
-          </form>
-
-          {/* Quick Demo Pre-fill helper (Frontend testing) */}
-          <div className="pt-2 border-t border-sand-200">
-            <span className="text-[11px] font-mono text-gray-400 uppercase tracking-wider block mb-2 text-center">
-              {t('auth:signIn.demoCredentials')}
-            </span>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => handleQuickFill('email')}
-                className="flex-1 py-1.5 px-2 rounded-lg bg-sand-100 hover:bg-sand-200 border border-sand-300 text-[11px] font-medium text-gray-700 transition-colors"
+            <div className="text-center text-label-md text-ink-muted pt-1">
+              {t('auth:signIn.noAccount', "Don't have an account?")}{' '}
+              <Link
+                to="/register"
+                className="font-semibold text-ink hover:text-accent underline underline-offset-2"
               >
-                Customer (Email)
-              </button>
-              <button
-                type="button"
-                onClick={() => handleQuickFill('phone')}
-                className="flex-1 py-1.5 px-2 rounded-lg bg-sand-100 hover:bg-sand-200 border border-sand-300 text-[11px] font-medium text-gray-700 transition-colors"
-              >
-                Customer (Phone)
-              </button>
+                {t('common:nav.signUp', 'Create account')}
+              </Link>
             </div>
           </div>
-
-          {/* Register Link */}
-          <div className="text-center pt-2 border-t border-sand-200 text-xs text-gray-600">
-            {t('auth:signIn.noAccount')}{' '}
-            <Link
-              to="/register"
-              className="font-bold text-brand-700 hover:text-brand-800 hover:underline focus:outline-none focus:ring-2 focus:ring-brand-500 rounded px-1"
-            >
-              {t('auth:signIn.signUpLink')}
-            </Link>
-          </div>
         </div>
-
-        {/* Security / HIPAA compliance note */}
-        <div className="mt-6 text-center flex items-center justify-center gap-1.5 text-xs text-gray-500 font-sans">
-          <ShieldCheck className="w-4 h-4 text-emerald-600" />
-          <span>Verified Pharmacy Marketplace & Secure Healthcare Session</span>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

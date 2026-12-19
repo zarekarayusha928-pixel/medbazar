@@ -377,7 +377,7 @@ export const PharmacyPosPage: React.FC = () => {
                   onClick={() => setCategoryFilter('ALL')}
                   className={`px-3 py-1.5 rounded-full text-label-md font-medium whitespace-nowrap border transition-colors ${
                     categoryFilter === 'ALL'
-                      ? 'bg-sidebar text-white border-sidebar'
+                      ? 'bg-accent text-accent-ink border-accent font-semibold'
                       : 'bg-surface text-ink-muted border-line hover:text-ink'
                   }`}
                 >
@@ -390,7 +390,7 @@ export const PharmacyPosPage: React.FC = () => {
                     onClick={() => setCategoryFilter(c.id)}
                     className={`px-3 py-1.5 rounded-full text-label-md font-medium whitespace-nowrap border transition-colors ${
                       categoryFilter === c.id
-                        ? 'bg-sidebar text-white border-sidebar'
+                        ? 'bg-accent text-accent-ink border-accent font-semibold'
                         : 'bg-surface text-ink-muted border-line hover:text-ink'
                     }`}
                   >
@@ -645,16 +645,16 @@ export const PharmacyPosPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Large Lime Primary CTA */}
+              {/* Large Lime Primary CTA matching Dark-04 */}
               <button
                 type="button"
                 onClick={handleCompleteSale}
                 disabled={isProcessing || cartItems.length === 0}
-                className="w-full py-3.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-[15px] transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-sidebar"
+                className="w-full py-3.5 px-5 rounded-xl bg-accent hover:bg-accent-hover text-accent-ink font-semibold text-[15px] transition-colors disabled:opacity-45 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-accent tabular-nums"
               >
                 {isProcessing
                   ? t('pharmacy:pos.completingSale', 'Completing sale...')
-                  : t('pharmacy:pos.completeSale', 'Complete sale')}
+                  : `${t('pharmacy:pos.completeSale', 'Complete sale')}${cartItems.length > 0 ? ` · ₹${total.toFixed(2)}` : ''}`}
               </button>
             </div>
           </div>
@@ -663,17 +663,17 @@ export const PharmacyPosPage: React.FC = () => {
         /* ========================================================================= */
         /* SALES HISTORY VIEW: Receipt, Date, Customer, Items, Amount, Payment, Cashier */
         /* ========================================================================= */
-        <div className="bg-white border border-sand-300 rounded-lg overflow-hidden shadow-sm">
+        <div className="bg-surface border border-sand-300 rounded-lg overflow-hidden shadow-sm">
           <div className="p-3 border-b border-sand-200 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold uppercase font-mono text-gray-900">
+              <h2 className="text-sm font-bold uppercase font-mono text-ink">
                 {t('pharmacy:pos.auditLog', 'Terminal Sales Audit Log')}
               </h2>
-              <p className="text-xs text-gray-500">
+              <p className="text-xs text-ink-muted">
                 {t('pharmacy:pos.auditSubtitle', 'Completed counter receipts recorded in the branch ledger')}
               </p>
             </div>
-            <span className="font-mono text-xs text-gray-600 font-bold">
+            <span className="font-mono text-xs text-ink-muted font-bold">
               {t('pharmacy:reports.netRevenue', 'Total Revenue')}: ₹{salesHistory.reduce((s, r) => s + r.amount, 0).toFixed(2)}
             </span>
           </div>
@@ -681,7 +681,7 @@ export const PharmacyPosPage: React.FC = () => {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs border-collapse">
               <thead>
-                <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-gray-500 bg-sand-50/80">
+                <tr className="border-b border-sand-200 text-[10px] font-mono uppercase tracking-wider text-ink-muted bg-sand-50/80">
                   <th className="py-2.5 px-3">{t('pharmacy:purchases.invoiceNo', 'Receipt')}</th>
                   <th className="py-2.5 px-3">{t('customer:orderList.orderDate', 'Date')}</th>
                   <th className="py-2.5 px-3">{t('pharmacy:customers.colCustomer', 'Customer')}</th>
@@ -695,27 +695,27 @@ export const PharmacyPosPage: React.FC = () => {
               <tbody className="divide-y divide-sand-200 font-sans">
                 {salesHistory.map((s) => (
                   <tr key={s.receipt} className="hover:bg-sand-50/50 transition-colors">
-                    <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
+                    <td className="py-2.5 px-3 font-mono font-bold text-ink">
                       {s.receipt}
                     </td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-gray-600">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-ink-muted">
                       {s.date}
                     </td>
-                    <td className="py-2.5 px-3 font-semibold text-gray-900">
+                    <td className="py-2.5 px-3 font-semibold text-ink">
                       {s.customer}
                     </td>
-                    <td className="py-2.5 px-3 text-gray-600 max-w-[200px] truncate" title={s.items}>
+                    <td className="py-2.5 px-3 text-ink-muted max-w-[200px] truncate" title={s.items}>
                       {s.items}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-gray-900">
+                    <td className="py-2.5 px-3 font-mono font-bold text-ink">
                       ₹{s.amount.toFixed(2)}
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sand-100 border border-sand-300 text-gray-800 font-bold">
+                      <span className="font-mono text-[10px] px-1.5 py-0.5 rounded bg-sand-100 border border-sand-300 text-ink font-bold">
                         {s.payment}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 text-gray-600 text-[11px]">
+                    <td className="py-2.5 px-3 text-ink-muted text-[11px]">
                       {s.cashier}
                     </td>
                     <td className="py-2.5 px-3 text-right">
@@ -757,7 +757,7 @@ export const PharmacyPosPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setCompletedReceipt(null)}
-                className="px-3 py-1.5 rounded border border-sand-300 bg-white text-xs font-semibold text-gray-700 hover:bg-sand-100"
+                className="px-3 py-1.5 rounded border border-sand-300 bg-surface text-xs font-semibold text-ink-muted hover:bg-sand-100"
               >
                 {t('common:actions.done', 'Done')}
               </button>
@@ -765,41 +765,41 @@ export const PharmacyPosPage: React.FC = () => {
           }
         >
           {/* Printable Receipt Container */}
-          <div className="p-4 bg-white border border-sand-300 rounded font-mono text-xs space-y-3 print:border-none print:p-0">
+          <div className="p-4 bg-surface border border-sand-300 rounded font-mono text-xs space-y-3 print:border-none print:p-0">
             {/* Header */}
-            <div className="text-center border-b border-dashed border-gray-300 pb-2.5 space-y-0.5">
-              <h2 className="font-extrabold text-sm text-gray-900 uppercase">
+            <div className="text-center border-b border-dashed border-line-strong pb-2.5 space-y-0.5">
+              <h2 className="font-extrabold text-sm text-ink uppercase">
                 Apothecary Healthcare
               </h2>
-              <p className="text-[10px] text-gray-500">
+              <p className="text-[10px] text-ink-muted">
                 Pune Station Branch • Shop 12-14, Central Plaza, Pune
               </p>
-              <p className="text-[10px] text-gray-500">
+              <p className="text-[10px] text-ink-muted">
                 Drug Lic: 20B/MH-PUN-104928 • GSTIN: 27AABCA1234F1Z5
               </p>
-              <div className="pt-1.5 flex justify-between text-[10px] text-gray-600">
-                <span>Receipt: <strong className="text-gray-900">{completedReceipt.receipt}</strong></span>
+              <div className="pt-1.5 flex justify-between text-[10px] text-ink-muted">
+                <span>Receipt: <strong className="text-ink">{completedReceipt.receipt}</strong></span>
                 <span>Date: {completedReceipt.date}</span>
               </div>
-              <div className="flex justify-between text-[10px] text-gray-600">
+              <div className="flex justify-between text-[10px] text-ink-muted">
                 <span>Customer: {completedReceipt.customer}</span>
                 <span>Cashier: {completedReceipt.cashier.split(' ')[0]}</span>
               </div>
             </div>
 
             {/* Line items */}
-            <div className="space-y-1 border-b border-dashed border-gray-300 pb-2 text-[11px]">
-              <div className="flex justify-between text-[10px] font-bold text-gray-500 uppercase">
+            <div className="space-y-1 border-b border-dashed border-line-strong pb-2 text-[11px]">
+              <div className="flex justify-between text-[10px] font-bold text-ink-muted uppercase">
                 <span>Item</span>
                 <span className="text-right">Qty × Price = Amount</span>
               </div>
               {completedReceipt.itemsDetail.map((item) => (
                 <div key={item.id} className="flex justify-between items-baseline">
                   <div className="truncate max-w-[170px]">
-                    <span className="font-bold text-gray-900">{item.medicineName}</span>
+                    <span className="font-bold text-ink">{item.medicineName}</span>
                   </div>
                   <div className="text-right font-mono shrink-0">
-                    {item.quantity} × ₹{item.unitPrice.toFixed(2)} = <strong className="text-gray-900">₹{item.total.toFixed(2)}</strong>
+                    {item.quantity} × ₹{item.unitPrice.toFixed(2)} = <strong className="text-ink">₹{item.total.toFixed(2)}</strong>
                   </div>
                 </div>
               ))}
@@ -807,27 +807,27 @@ export const PharmacyPosPage: React.FC = () => {
 
             {/* Subtotal, Discount & Total */}
             <div className="space-y-1 text-[11px]">
-              <div className="flex justify-between text-gray-600">
+              <div className="flex justify-between text-ink-muted">
                 <span>Subtotal:</span>
                 <span>₹{completedReceipt.subtotal.toFixed(2)}</span>
               </div>
               {completedReceipt.discount > 0 && (
-                <div className="flex justify-between text-gray-600">
+                <div className="flex justify-between text-ink-muted">
                   <span>Discount:</span>
                   <span>-₹{completedReceipt.discount.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-bold text-xs pt-1 border-t border-dashed border-gray-300 text-gray-900">
+              <div className="flex justify-between font-bold text-xs pt-1 border-t border-dashed border-line-strong text-ink">
                 <span>Net Total Paid ({completedReceipt.payment}):</span>
                 <span>₹{completedReceipt.amount.toFixed(2)}</span>
               </div>
             </div>
 
             {/* Footer */}
-            <div className="text-center pt-2 border-t border-dashed border-gray-300 text-[10px] text-gray-500 space-y-0.5">
+            <div className="text-center pt-2 border-t border-dashed border-line-strong text-[10px] text-ink-muted space-y-0.5">
               <p>Verified by Registered Pharmacist</p>
               <p>Keep this receipt for medicine returns within 7 days</p>
-              <p className="font-sans font-semibold text-emerald-700 pt-0.5">
+              <p className="font-sans font-semibold text-status-success pt-0.5">
                 ✓ Branch stock updated in Med Bazar single stock engine
               </p>
             </div>

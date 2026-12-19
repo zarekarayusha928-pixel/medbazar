@@ -148,14 +148,14 @@ export const AdminLoyaltyPage: React.FC = () => {
   };
 
   return (
-    <div className="space-y-5 font-sans text-gray-900">
+    <div className="space-y-5 font-sans text-ink">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-3">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink flex items-center gap-2">
             <Coins className="w-6 h-6 text-pine-700" />
             Loyalty Rules, Coupons & Compliance Controls
           </h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <p className="text-xs text-ink-muted mt-0.5">
             Configure reward limits, expiry windows, referral bonuses, OTC coupons, and pharmacy-compliant campaigns
           </p>
         </div>
@@ -163,14 +163,14 @@ export const AdminLoyaltyPage: React.FC = () => {
           type="button"
           onClick={loadOverview}
           disabled={loading}
-          className="px-3 py-1.5 rounded border border-sand-300 bg-white hover:bg-sand-50 text-xs font-semibold"
+          className="px-3 py-1.5 rounded border border-sand-300 bg-surface hover:bg-sand-50 text-xs font-semibold"
         >
           {loading ? 'Refreshing...' : 'Refresh'}
         </button>
       </div>
 
       {/* Compliance Guardrail Alert */}
-      <div className="bg-emerald-50 border border-emerald-200 rounded-md p-3 text-xs text-emerald-950 flex items-start gap-2">
+      <div className="bg-status-success-bg border border-status-success-border rounded-md p-3 text-xs text-emerald-950 flex items-start gap-2">
         <ShieldCheck className="w-4 h-4 text-pine-700 shrink-0 mt-0.5" />
         <div>
           <span className="font-semibold block">Automated Compliance Lock Active</span>
@@ -183,20 +183,20 @@ export const AdminLoyaltyPage: React.FC = () => {
 
       {/* Totals */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <span className="text-[11px] text-gray-500 block">Member Wallets</span>
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <span className="text-[11px] text-ink-muted block">Member Wallets</span>
           <span className="text-xl font-bold font-mono">{overview?.walletCount ?? 0}</span>
         </div>
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <span className="text-[11px] text-gray-500 block">Total Available Points</span>
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <span className="text-[11px] text-ink-muted block">Total Available Points</span>
           <span className="text-xl font-bold font-mono text-pine-800">{overview?.totalAvailablePoints ?? 0}</span>
         </div>
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <span className="text-[11px] text-gray-500 block">Total Points Earned</span>
-          <span className="text-xl font-bold font-mono text-emerald-700">{overview?.totalEarned ?? 0}</span>
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <span className="text-[11px] text-ink-muted block">Total Points Earned</span>
+          <span className="text-xl font-bold font-mono text-status-success">{overview?.totalEarned ?? 0}</span>
         </div>
-        <div className="bg-white border border-sand-300 rounded-md p-3 shadow-sm">
-          <span className="text-[11px] text-gray-500 block">Redeemed / Expired</span>
+        <div className="bg-surface border border-sand-300 rounded-md p-3 shadow-sm">
+          <span className="text-[11px] text-ink-muted block">Redeemed / Expired</span>
           <span className="text-xl font-bold font-mono">
             {overview?.totalRedeemed ?? 0} / {overview?.totalExpired ?? 0}
           </span>
@@ -204,9 +204,9 @@ export const AdminLoyaltyPage: React.FC = () => {
       </div>
 
       {/* Reward Rules Configuration */}
-      <form onSubmit={handleSaveRules} className="bg-white border border-sand-300 rounded-md p-4 shadow-sm space-y-4">
+      <form onSubmit={handleSaveRules} className="bg-surface border border-sand-300 rounded-md p-4 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b border-sand-200 pb-2">
-          <h2 className="text-sm font-bold text-gray-900">Global Reward Program Rules</h2>
+          <h2 className="text-sm font-bold text-ink">Global Reward Program Rules</h2>
           <label className="inline-flex items-center gap-2 text-xs font-semibold">
             <input
               type="checkbox"
@@ -219,7 +219,7 @@ export const AdminLoyaltyPage: React.FC = () => {
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Points / INR 100 OTC</label>
+            <label className="block text-ink-muted font-semibold mb-1">Points / INR 100 OTC</label>
             <input
               type="number"
               min={0}
@@ -230,7 +230,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Max Points / Order</label>
+            <label className="block text-ink-muted font-semibold mb-1">Max Points / Order</label>
             <input
               type="number"
               min={0}
@@ -240,7 +240,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Points Expiry (Days)</label>
+            <label className="block text-ink-muted font-semibold mb-1">Points Expiry (Days)</label>
             <input
               type="number"
               min={1}
@@ -250,7 +250,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Max Redemption %</label>
+            <label className="block text-ink-muted font-semibold mb-1">Max Redemption %</label>
             <input
               type="number"
               min={0}
@@ -263,7 +263,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Min Redemption Points</label>
+            <label className="block text-ink-muted font-semibold mb-1">Min Redemption Points</label>
             <input
               type="number"
               min={0}
@@ -273,7 +273,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Max Redeemable / Order</label>
+            <label className="block text-ink-muted font-semibold mb-1">Max Redeemable / Order</label>
             <input
               type="number"
               min={0}
@@ -285,7 +285,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Referral Bonus Points</label>
+            <label className="block text-ink-muted font-semibold mb-1">Referral Bonus Points</label>
             <input
               type="number"
               min={0}
@@ -295,7 +295,7 @@ export const AdminLoyaltyPage: React.FC = () => {
             />
           </div>
           <div>
-            <label className="block text-gray-600 font-semibold mb-1">Min Eligible Order (INR)</label>
+            <label className="block text-ink-muted font-semibold mb-1">Min Eligible Order (INR)</label>
             <input
               type="number"
               min={0}
@@ -309,7 +309,7 @@ export const AdminLoyaltyPage: React.FC = () => {
         </div>
 
         <div className="flex items-center justify-between pt-2">
-          <span className="text-[11px] text-gray-500 flex items-center gap-1">
+          <span className="text-[11px] text-ink-muted flex items-center gap-1">
             <Clock className="w-3.5 h-3.5" />
             Rx exclusion policy locked: non-negotiable patient safety rule
           </span>
@@ -327,9 +327,9 @@ export const AdminLoyaltyPage: React.FC = () => {
       {/* Coupons & Campaigns */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Coupons */}
-        <div className="bg-white border border-sand-300 rounded-md p-4 shadow-sm space-y-3">
+        <div className="bg-surface border border-sand-300 rounded-md p-4 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+            <h2 className="text-sm font-bold text-ink flex items-center gap-1.5">
               <Tag className="w-4 h-4 text-pine-700" />
               OTC Coupons ({overview?.coupons.length ?? 0})
             </h2>
@@ -353,14 +353,14 @@ export const AdminLoyaltyPage: React.FC = () => {
                     </Badge>
                     {c.firstOrderOnly && <Badge variant="info" size="sm">First Order</Badge>}
                   </div>
-                  <p className="text-[11px] text-gray-600 mt-0.5">
+                  <p className="text-[11px] text-ink-muted mt-0.5">
                     {c.discountType === 'PERCENTAGE' ? `${c.discountValue}%` : `INR ${c.discountValue}`} off (Min INR {c.minOrderAmount}) · Uses: {c.currentRedemptions}/{c.maxTotalRedemptions ?? '∞'}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleToggleCoupon(c.id, c.active)}
-                  className="px-2 py-1 rounded border border-sand-300 bg-white text-[11px] font-semibold"
+                  className="px-2 py-1 rounded border border-sand-300 bg-surface text-[11px] font-semibold"
                 >
                   {c.active ? 'Pause' : 'Activate'}
                 </button>
@@ -370,9 +370,9 @@ export const AdminLoyaltyPage: React.FC = () => {
         </div>
 
         {/* Campaigns */}
-        <div className="bg-white border border-sand-300 rounded-md p-4 shadow-sm space-y-3">
+        <div className="bg-surface border border-sand-300 rounded-md p-4 shadow-sm space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold text-gray-900 flex items-center gap-1.5">
+            <h2 className="text-sm font-bold text-ink flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-pine-700" />
               Promotional Campaigns ({overview?.campaigns.length ?? 0})
             </h2>
@@ -390,19 +390,19 @@ export const AdminLoyaltyPage: React.FC = () => {
               <div key={camp.id} className="p-2.5 rounded border border-sand-200 bg-sand-50/50 flex items-center justify-between gap-2">
                 <div>
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-gray-900">{camp.name}</span>
+                    <span className="font-semibold text-ink">{camp.name}</span>
                     <Badge variant={camp.active ? 'success' : 'neutral'} size="sm">
                       {camp.active ? 'Active' : 'Paused'}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-gray-600 mt-0.5">
+                  <p className="text-[11px] text-ink-muted mt-0.5">
                     {camp.bonusMultiplier}x OTC points · Min INR {camp.minOrderAmount}
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleToggleCampaign(camp.id, camp.active)}
-                  className="px-2 py-1 rounded border border-sand-300 bg-white text-[11px] font-semibold"
+                  className="px-2 py-1 rounded border border-sand-300 bg-surface text-[11px] font-semibold"
                 >
                   {camp.active ? 'Pause' : 'Activate'}
                 </button>
@@ -424,7 +424,7 @@ export const AdminLoyaltyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCouponModal(false)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs bg-surface"
               >
                 Cancel
               </button>
@@ -478,7 +478,7 @@ export const AdminLoyaltyPage: React.FC = () => {
                 <select
                   value={couponType}
                   onChange={(e) => setCouponType(e.target.value as CouponDiscountType)}
-                  className="w-full p-2 border border-sand-300 rounded bg-white"
+                  className="w-full p-2 border border-sand-300 rounded bg-surface"
                 >
                   <option value="PERCENTAGE">Percentage (max 40%)</option>
                   <option value="FLAT">Flat INR</option>
@@ -540,7 +540,7 @@ export const AdminLoyaltyPage: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCampaignModal(false)}
-                className="px-3 py-1.5 rounded border border-sand-300 text-xs bg-white"
+                className="px-3 py-1.5 rounded border border-sand-300 text-xs bg-surface"
               >
                 Cancel
               </button>
@@ -583,7 +583,7 @@ export const AdminLoyaltyPage: React.FC = () => {
                 <select
                   value={campType}
                   onChange={(e) => setCampType(e.target.value as CampaignType)}
-                  className="w-full p-2 border border-sand-300 rounded bg-white"
+                  className="w-full p-2 border border-sand-300 rounded bg-surface"
                 >
                   <option value="SEASONAL_WELLNESS">Seasonal Wellness</option>
                   <option value="FIRST_ORDER_WELCOME">First Order Welcome</option>

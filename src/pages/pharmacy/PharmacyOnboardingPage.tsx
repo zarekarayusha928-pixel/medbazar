@@ -298,12 +298,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
 
   return (
     <div className={standalone ? 'min-h-screen bg-sand-50 py-8 px-4 sm:px-6' : ''}>
-      <div className="max-w-5xl mx-auto space-y-5 font-sans text-gray-900">
+      <div className="max-w-5xl mx-auto space-y-5 font-sans text-ink">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-sand-300 pb-4">
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-gray-900 flex items-center gap-2">
+              <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-ink flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-pine-700" />
                 <span>Pharmacy Onboarding & Verification</span>
               </h1>
@@ -313,7 +313,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                 </Badge>
               )}
             </div>
-            <p className="text-xs text-gray-600 mt-1">
+            <p className="text-xs text-ink-muted mt-1">
               Submit your pharmacy registration, branch locations, and required supporting documents for administrator approval.
             </p>
           </div>
@@ -332,10 +332,10 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
           <div
             className={`rounded-lg border px-4 py-3 flex items-start gap-3 text-xs ${
               application.status === 'REJECTED' || application.status === 'SUSPENDED'
-                ? 'bg-red-50 border-red-200 text-red-900'
+                ? 'bg-status-danger-bg border-status-danger-border text-status-danger'
                 : application.status === 'MORE_INFO_REQUIRED'
-                ? 'bg-amber-50 border-amber-200 text-amber-900'
-                : 'bg-sky-50 border-sky-200 text-sky-900'
+                ? 'bg-status-warning-bg border-status-warning-border text-status-warning'
+                : 'bg-status-info-bg border-status-info-border text-sky-900'
             }`}
           >
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
@@ -347,7 +347,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                 Until approved by a Platform Administrator, your pharmacy cannot publish medicines or accept customer orders.
               </p>
               {application.reviewRemarks && (
-                <p className="font-mono text-[11px] bg-white/70 px-2 py-1 rounded border border-current/20">
+                <p className="font-mono text-[11px] bg-surface px-2 py-1 rounded border border-current/20">
                   Admin Remarks: {application.reviewRemarks}
                 </p>
               )}
@@ -363,12 +363,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
         )}
 
         {application && application.status === 'APPROVED' && (
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900">
+          <div className="rounded-lg border border-status-success-border bg-status-success-bg px-4 py-3 flex items-center justify-between gap-3 text-xs text-emerald-900">
             <div className="flex items-center gap-2.5">
-              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0" />
+              <CheckCircle2 className="w-5 h-5 text-status-success shrink-0" />
               <div>
                 <p className="font-bold">Pharmacy Verified & Active</p>
-                <p className="text-emerald-800">
+                <p className="text-status-success">
                   Your organization is approved to publish medicines and accept online & POS customer orders.
                 </p>
               </div>
@@ -387,17 +387,17 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
           <Card className="border-sand-300">
             <CardHeader className="bg-sand-50/70 py-3">
               <div>
-                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                   1. Pharmacy Business, Owner & Registration Details
                 </h2>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   Only necessary operational & applicable regulatory details are collected
                 </p>
               </div>
             </CardHeader>
             <CardBody className="p-4 grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Pharmacy / Store Name *
                 </label>
                 <input
@@ -407,11 +407,11 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   value={businessName}
                   onChange={(e) => setBusinessName(e.target.value)}
                   placeholder="e.g. HealthFirst Pharmacy"
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Registered Legal Entity Name
                 </label>
                 <input
@@ -420,12 +420,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   value={legalName}
                   onChange={(e) => setLegalName(e.target.value)}
                   placeholder="e.g. HealthFirst Chemists Pvt Ltd"
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Owner Full Name *
                 </label>
                 <input
@@ -434,11 +434,11 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={ownerName}
                   onChange={(e) => setOwnerName(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Owner Email *
                 </label>
                 <input
@@ -447,12 +447,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={ownerEmail}
                   onChange={(e) => setOwnerEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Owner Phone *
                 </label>
                 <input
@@ -461,12 +461,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={ownerPhone}
                   onChange={(e) => setOwnerPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               {!application && (
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">
+                  <label className="block font-semibold text-ink-muted mb-1">
                     Account Password (min 8 chars) *
                   </label>
                   <input
@@ -482,7 +482,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
               )}
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Business Contact Email *
                 </label>
                 <input
@@ -491,11 +491,11 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={contactEmail}
                   onChange={(e) => setContactEmail(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Business Contact Phone *
                 </label>
                 <input
@@ -504,12 +504,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={contactPhone}
                   onChange={(e) => setContactPhone(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
 
               <div className="md:col-span-2">
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Business Registered Address *
                 </label>
                 <input
@@ -518,48 +518,48 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={address}
                   onChange={(e) => setAddress(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">City *</label>
+                <label className="block font-semibold text-ink-muted mb-1">City *</label>
                 <input
                   type="text"
                   required
                   disabled={!isEditable}
                   value={city}
                   onChange={(e) => setCity(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">State *</label>
+                  <label className="block font-semibold text-ink-muted mb-1">State *</label>
                   <input
                     type="text"
                     required
                     disabled={!isEditable}
                     value={stateName}
                     onChange={(e) => setStateName(e.target.value)}
-                    className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                    className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                   />
                 </div>
                 <div>
-                  <label className="block font-semibold text-gray-700 mb-1">PIN / Postal *</label>
+                  <label className="block font-semibold text-ink-muted mb-1">PIN / Postal *</label>
                   <input
                     type="text"
                     required
                     disabled={!isEditable}
                     value={pincode}
                     onChange={(e) => setPincode(e.target.value)}
-                    className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                    className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Pharmacy License / Registration Number *
                 </label>
                 <input
@@ -569,11 +569,11 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   value={licenseNumber}
                   onChange={(e) => setLicenseNumber(e.target.value)}
                   placeholder="Applicable retail pharmacy license ID"
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md font-mono focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md font-mono focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Applicable Tax / GST Registration (Optional)
                 </label>
                 <input
@@ -581,12 +581,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={taxRegistrationNumber}
                   onChange={(e) => setTaxRegistrationNumber(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md font-mono focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md font-mono focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
 
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Supervising Pharmacist Name
                 </label>
                 <input
@@ -594,11 +594,11 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={pharmacistName}
                   onChange={(e) => setPharmacistName(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
               <div>
-                <label className="block font-semibold text-gray-700 mb-1">
+                <label className="block font-semibold text-ink-muted mb-1">
                   Pharmacist Registration ID
                 </label>
                 <input
@@ -606,7 +606,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   disabled={!isEditable}
                   value={pharmacistRegistrationNumber}
                   onChange={(e) => setPharmacistRegistrationNumber(e.target.value)}
-                  className="w-full px-3 py-2 border border-sand-300 rounded-md font-mono focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                  className="w-full px-3 py-2 border border-sand-300 rounded-md font-mono focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                 />
               </div>
             </CardBody>
@@ -616,10 +616,10 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
           <Card className="border-sand-300">
             <CardHeader className="bg-sand-50/70 py-3">
               <div>
-                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+                <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                   2. Branch Dispensary Location(s)
                 </h2>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-ink-muted">
                   At least one operating branch must be registered
                 </p>
               </div>
@@ -655,7 +655,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   className="p-3 rounded-md border border-sand-200 bg-sand-50/50 grid grid-cols-1 sm:grid-cols-3 gap-2.5"
                 >
                   <div>
-                    <label className="block font-semibold text-gray-700 mb-1">
+                    <label className="block font-semibold text-ink-muted mb-1">
                       Branch Name *
                     </label>
                     <input
@@ -669,11 +669,11 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                         setBranches(next);
                       }}
                       placeholder="Main Dispensary"
-                      className="w-full px-2.5 py-1.5 border border-sand-300 rounded focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                      className="w-full px-2.5 py-1.5 border border-sand-300 rounded focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                     />
                   </div>
                   <div>
-                    <label className="block font-semibold text-gray-700 mb-1">
+                    <label className="block font-semibold text-ink-muted mb-1">
                       Branch Address *
                     </label>
                     <input
@@ -686,12 +686,12 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                         next[idx] = { ...br, address: e.target.value };
                         setBranches(next);
                       }}
-                      className="w-full px-2.5 py-1.5 border border-sand-300 rounded focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                      className="w-full px-2.5 py-1.5 border border-sand-300 rounded focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                     />
                   </div>
                   <div className="flex items-end gap-2">
                     <div className="flex-1">
-                      <label className="block font-semibold text-gray-700 mb-1">
+                      <label className="block font-semibold text-ink-muted mb-1">
                         Branch Phone *
                       </label>
                       <input
@@ -704,14 +704,14 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                           next[idx] = { ...br, phone: e.target.value };
                           setBranches(next);
                         }}
-                        className="w-full px-2.5 py-1.5 border border-sand-300 rounded focus:outline-none focus:border-pine-700 disabled:bg-gray-100"
+                        className="w-full px-2.5 py-1.5 border border-sand-300 rounded focus:outline-none focus:border-pine-700 disabled:bg-surface-hover"
                       />
                     </div>
                     {isEditable && branches.length > 1 && (
                       <button
                         type="button"
                         onClick={() => setBranches(branches.filter((_, i) => i !== idx))}
-                        className="p-2 text-red-600 hover:bg-red-50 rounded"
+                        className="p-2 text-status-danger hover:bg-status-danger-bg rounded"
                         title="Remove branch"
                       >
                         <Trash2 className="w-4 h-4" />
@@ -736,10 +736,10 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
         <Card className="border-sand-300">
           <CardHeader className="bg-sand-50/70 py-3">
             <div>
-              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                 3. Required Supporting Documents (Secure Private Upload)
               </h2>
-              <p className="text-[11px] text-gray-500">
+              <p className="text-[11px] text-ink-muted">
                 Documents are validated for file signature & size and stored privately. Only authorized admins and your account can view them.
               </p>
             </div>
@@ -747,7 +747,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
           </CardHeader>
           <CardBody className="p-4 space-y-3">
             {!application && (
-              <div className="p-3 rounded-md bg-amber-50 border border-amber-200 text-xs text-amber-900 flex items-center gap-2">
+              <div className="p-3 rounded-md bg-status-warning-bg border border-status-warning-border text-xs text-status-warning flex items-center gap-2">
                 <Info className="w-4 h-4 shrink-0" />
                 <span>
                   Save your pharmacy details above first to create your Draft application and unlock secure document uploads.
@@ -767,7 +767,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                   >
                     <div className="space-y-0.5 flex-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-bold text-gray-900">{req.label}</span>
+                        <span className="font-bold text-ink">{req.label}</span>
                         <Badge variant={req.required ? 'brand' : 'neutral'} size="sm">
                           {req.required ? 'Required' : 'Optional'}
                         </Badge>
@@ -777,7 +777,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                           </Badge>
                         )}
                       </div>
-                      <p className="text-[11px] text-gray-600">{req.description}</p>
+                      <p className="text-[11px] text-ink-muted">{req.description}</p>
                       {uploaded && (
                         <div className="text-[11px] font-mono text-pine-800 pt-0.5 flex items-center gap-3">
                           <span>
@@ -795,7 +795,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                     </div>
 
                     {application && isEditable && (
-                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-sand-300 bg-white hover:bg-sand-50 font-semibold text-xs cursor-pointer shrink-0 shadow-sm">
+                      <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded border border-sand-300 bg-surface hover:bg-sand-50 font-semibold text-xs cursor-pointer shrink-0 shadow-sm">
                         <Upload className="w-3.5 h-3.5 text-pine-700" />
                         <span>
                           {uploadingType === req.code
@@ -822,7 +822,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
 
             {application && isEditable && (
               <div className="flex items-center justify-between pt-2">
-                <span className="text-[11px] text-gray-500">
+                <span className="text-[11px] text-ink-muted">
                   Ensure all required documents are uploaded before submitting for review.
                 </span>
                 <Button
@@ -846,7 +846,7 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
         {application && application.history.length > 0 && (
           <Card className="border-sand-300">
             <CardHeader className="bg-sand-50/70 py-3">
-              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-gray-800">
+              <h2 className="text-xs font-mono font-bold uppercase tracking-wider text-ink">
                 Verification Audit History
               </h2>
             </CardHeader>
@@ -861,14 +861,14 @@ export const PharmacyOnboardingPage: React.FC<{ standalone?: boolean }> = ({
                       <Badge variant={STATUS_BADGE_MAP[h.toStatus].variant} size="sm">
                         {h.toStatus}
                       </Badge>
-                      <span className="font-semibold text-gray-900">{h.actorName}</span>
-                      <span className="text-[10px] font-mono text-gray-500">
+                      <span className="font-semibold text-ink">{h.actorName}</span>
+                      <span className="text-[10px] font-mono text-ink-muted">
                         ({h.actorRole})
                       </span>
                     </div>
-                    <p className="text-gray-700 mt-1">{h.remarks}</p>
+                    <p className="text-ink-muted mt-1">{h.remarks}</p>
                   </div>
-                  <span className="font-mono text-[10px] text-gray-400 shrink-0">
+                  <span className="font-mono text-[10px] text-ink-subtle shrink-0">
                     {new Date(h.timestamp).toLocaleString()}
                   </span>
                 </div>

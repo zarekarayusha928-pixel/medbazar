@@ -180,15 +180,15 @@ export const AdminMedicinesPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
               MASTER REPOSITORY
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:medicines.title', 'Global Medicine Catalogue')}</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink mt-1">{t('admin:medicines.title', 'Global Medicine Catalogue')}</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
             {t('admin:medicines.subtitle', 'Centralized dictionary of pharmaceutical formulations, salt compositions, and regulatory Rx requirements')}
           </p>
         </div>
@@ -214,7 +214,7 @@ export const AdminMedicinesPage: React.FC = () => {
       </div>
 
       {/* Filter / Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white p-4 rounded-xl border border-gray-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-surface p-4 rounded-xl border border-line shadow-sm">
         <div className="w-full sm:w-72">
           <SearchInput
             placeholder={t('admin:medicines.search', 'Search brand, generic, salt...')}
@@ -229,7 +229,7 @@ export const AdminMedicinesPage: React.FC = () => {
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">{t('admin:medicines.category', 'Category')}:</span>
+            <span className="text-xs text-ink-muted font-medium">{t('admin:medicines.category', 'Category')}:</span>
             <select
               value={selectedCategory}
               onChange={(e) => {
@@ -237,7 +237,7 @@ export const AdminMedicinesPage: React.FC = () => {
                 setCurrentPage(1);
               }}
               aria-label="Filter catalogue by category"
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">{t('common:labels.all', 'All Categories')}</option>
               {categories.map((cat) => (
@@ -249,7 +249,7 @@ export const AdminMedicinesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Schedule:</span>
+            <span className="text-xs text-ink-muted font-medium">Schedule:</span>
             <select
               value={selectedRx}
               onChange={(e) => {
@@ -257,7 +257,7 @@ export const AdminMedicinesPage: React.FC = () => {
                 setCurrentPage(1);
               }}
               aria-label="Filter catalogue by schedule type"
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">All Products</option>
               <option value="RX">Prescription (Rx)</option>
@@ -266,7 +266,7 @@ export const AdminMedicinesPage: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-2">
-            <span className="text-xs text-gray-500 font-medium">Status:</span>
+            <span className="text-xs text-ink-muted font-medium">Status:</span>
             <select
               value={selectedStatus}
               onChange={(e) => {
@@ -274,7 +274,7 @@ export const AdminMedicinesPage: React.FC = () => {
                 setCurrentPage(1);
               }}
               aria-label="Filter catalogue by active status"
-              className="text-xs font-medium border border-gray-200 rounded-lg px-2.5 py-1.5 bg-gray-50 text-gray-800 focus:outline-none focus:ring-1 focus:ring-brand-500"
+              className="text-xs font-medium border border-line rounded-lg px-2.5 py-1.5 bg-surface-subtle text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
             >
               <option value="ALL">All Status</option>
               <option value="ACTIVE">ACTIVE</option>
@@ -302,7 +302,7 @@ export const AdminMedicinesPage: React.FC = () => {
           <TableBody>
             {paginated.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-10 text-gray-400">
+                <TableCell colSpan={7} className="text-center py-10 text-ink-subtle">
                   No medicine formulations found matching query.
                 </TableCell>
               </TableRow>
@@ -311,9 +311,9 @@ export const AdminMedicinesPage: React.FC = () => {
                 <TableRow key={med.id}>
                   {/* 1. Medicine */}
                   <TableCell>
-                    <div className="font-bold text-gray-900">{med.name}</div>
-                    <div className="flex items-center gap-2 text-[11px] text-gray-500 mt-0.5">
-                      <span className="font-medium bg-gray-100 text-gray-700 px-1.5 py-0.5 rounded text-[10px]">
+                    <div className="font-bold text-ink">{med.name}</div>
+                    <div className="flex items-center gap-2 text-[11px] text-ink-muted mt-0.5">
+                      <span className="font-medium bg-surface-hover text-ink-muted px-1.5 py-0.5 rounded text-[10px]">
                         {med.dosageForm}
                       </span>
                       <span>•</span>
@@ -323,15 +323,15 @@ export const AdminMedicinesPage: React.FC = () => {
 
                   {/* 2. Generic Name */}
                   <TableCell>
-                    <div className="text-xs font-medium text-gray-800 max-w-xs leading-relaxed">
+                    <div className="text-xs font-medium text-ink max-w-xs leading-relaxed">
                       {med.genericName}
                     </div>
                   </TableCell>
 
                   {/* 3. Brand */}
                   <TableCell>
-                    <div className="text-xs font-semibold text-gray-900">{med.brand}</div>
-                    <div className="text-[11px] text-gray-500 truncate max-w-xs">{med.manufacturer}</div>
+                    <div className="text-xs font-semibold text-ink">{med.brand}</div>
+                    <div className="text-[11px] text-ink-muted truncate max-w-xs">{med.manufacturer}</div>
                   </TableCell>
 
                   {/* 4. Category */}
@@ -373,8 +373,8 @@ export const AdminMedicinesPage: React.FC = () => {
                       onClick={() => handleOpenToggle(med)}
                       className={`text-xs ${
                         med.status === 'ACTIVE'
-                          ? 'text-gray-600 hover:text-amber-800 hover:bg-amber-50'
-                          : 'text-emerald-700 hover:bg-emerald-50'
+                          ? 'text-ink-muted hover:text-status-warning hover:bg-status-warning-bg'
+                          : 'text-status-success hover:bg-status-success-bg'
                       }`}
                     >
                       {med.status === 'ACTIVE' ? 'Discontinue' : 'Activate'}
@@ -387,8 +387,8 @@ export const AdminMedicinesPage: React.FC = () => {
         </Table>
 
         {totalPages > 1 && (
-          <div className="p-4 border-t border-gray-100 flex items-center justify-between">
-            <span className="text-xs text-gray-500">
+          <div className="p-4 border-t border-line flex items-center justify-between">
+            <span className="text-xs text-ink-muted">
               Showing {(currentPage - 1) * itemsPerPage + 1} -{' '}
               {Math.min(currentPage * itemsPerPage, filtered.length)} of {filtered.length} medicines
             </span>
@@ -456,11 +456,11 @@ export const AdminMedicinesPage: React.FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">Therapeutic Category</label>
+              <label className="block text-xs font-semibold text-ink-muted mb-1">Therapeutic Category</label>
               <select
                 value={newMed.categoryId}
                 onChange={(e) => setNewMed({ ...newMed, categoryId: e.target.value })}
-                className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
               >
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -471,11 +471,11 @@ export const AdminMedicinesPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-700 mb-1">Dosage Form</label>
+              <label className="block text-xs font-semibold text-ink-muted mb-1">Dosage Form</label>
               <select
                 value={newMed.dosageForm}
                 onChange={(e) => setNewMed({ ...newMed, dosageForm: e.target.value as any })}
-                className="w-full text-xs font-medium border border-gray-200 rounded-lg p-2.5 bg-white text-gray-900 focus:outline-none focus:ring-1 focus:ring-brand-500"
+                className="w-full text-xs font-medium border border-line rounded-lg p-2.5 bg-surface text-ink focus:outline-none focus:ring-1 focus:ring-brand-500"
               >
                 <option value="TABLET">TABLET</option>
                 <option value="CAPSULE">CAPSULE</option>
@@ -510,26 +510,26 @@ export const AdminMedicinesPage: React.FC = () => {
             />
           </div>
 
-          <div className="border-t border-gray-100 pt-3 flex items-center justify-between">
+          <div className="border-t border-line pt-3 flex items-center justify-between">
             <div>
               <label className="flex items-center gap-2 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={newMed.prescriptionRequired}
                   onChange={(e) => setNewMed({ ...newMed, prescriptionRequired: e.target.checked })}
-                  className="rounded border-gray-300 text-brand-600 focus:ring-brand-500 w-4 h-4"
+                  className="rounded border-line-strong text-brand-600 focus:ring-brand-500 w-4 h-4"
                 />
-                <span className="text-xs font-semibold text-gray-900">
+                <span className="text-xs font-semibold text-ink">
                   Prescription Required (Schedule H / Schedule X Drug)
                 </span>
               </label>
-              <p className="text-[11px] text-gray-500 mt-0.5 ml-6">
+              <p className="text-[11px] text-ink-muted mt-0.5 ml-6">
                 Consumers will be required to upload valid prescription verified by registered pharmacist before fulfillment.
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-gray-100">
+          <div className="flex items-center justify-end gap-2.5 pt-4 border-t border-line">
             <Button variant="outline" type="button" onClick={() => setAddModalOpen(false)}>
               Cancel
             </Button>

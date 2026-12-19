@@ -99,7 +99,7 @@ export const AdminReportsPage: React.FC = () => {
     return (
       <div className="py-20 text-center">
         <RefreshCw className="w-8 h-8 text-brand-600 animate-spin mx-auto mb-2" />
-        <p className="text-xs text-gray-500">Compiling platform ledger and settlement reports...</p>
+        <p className="text-xs text-ink-muted">Compiling platform ledger and settlement reports...</p>
       </div>
     );
   }
@@ -120,26 +120,26 @@ export const AdminReportsPage: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-gray-200 pb-5">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-line pb-5">
         <div>
           <div className="flex items-center gap-2">
             <span className="p-1 rounded bg-brand-50 text-brand-700 border border-brand-200/60 text-xs font-mono font-semibold">
               EXECUTIVE AUDIT
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 mt-1">{t('admin:reports.title', 'Platform Reports & Settlements')}</h1>
-          <p className="text-xs text-gray-500 mt-0.5">
+          <h1 className="text-2xl font-bold text-ink mt-1">{t('admin:reports.title', 'Platform Reports & Settlements')}</h1>
+          <p className="text-xs text-ink-muted mt-0.5">
             {t('admin:reports.subtitle', 'Calm, restrained financial summaries, pharmacy settlement ledgers, and medicine movement')}
           </p>
         </div>
 
         <div className="flex items-center gap-2.5">
           {/* Time range selector */}
-          <div className="inline-flex rounded-lg border border-gray-200 p-0.5 bg-white text-xs font-medium shadow-sm">
+          <div className="inline-flex rounded-lg border border-line p-0.5 bg-surface text-xs font-medium shadow-sm">
             <button
               onClick={() => setPeriod('30d')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
-                period === '30d' ? 'bg-brand-600 text-white font-bold' : 'text-gray-600 hover:text-gray-900'
+                period === '30d' ? 'bg-brand-600 text-white font-bold' : 'text-ink-muted hover:text-ink'
               }`}
             >
               Last 30 Days
@@ -147,7 +147,7 @@ export const AdminReportsPage: React.FC = () => {
             <button
               onClick={() => setPeriod('90d')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
-                period === '90d' ? 'bg-brand-600 text-white font-bold' : 'text-gray-600 hover:text-gray-900'
+                period === '90d' ? 'bg-brand-600 text-white font-bold' : 'text-ink-muted hover:text-ink'
               }`}
             >
               Last Quarter
@@ -155,7 +155,7 @@ export const AdminReportsPage: React.FC = () => {
             <button
               onClick={() => setPeriod('ytd')}
               className={`px-3 py-1.5 rounded-md transition-colors ${
-                period === 'ytd' ? 'bg-brand-600 text-white font-bold' : 'text-gray-600 hover:text-gray-900'
+                period === 'ytd' ? 'bg-brand-600 text-white font-bold' : 'text-ink-muted hover:text-ink'
               }`}
             >
               Year to Date
@@ -185,14 +185,14 @@ export const AdminReportsPage: React.FC = () => {
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <Card>
           <CardBody className="p-4">
-            <div className="flex items-center justify-between text-gray-500">
+            <div className="flex items-center justify-between text-ink-muted">
               <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:reports.totalGmv', 'Platform GMV')}</span>
               <IndianRupee className="w-4 h-4 text-brand-600" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-gray-900">
+            <div className="mt-2 text-2xl font-extrabold text-ink">
               {formatCurrency(summary?.totalGmv || 1845000)}
             </div>
-            <div className="mt-1 flex items-center gap-1.5 text-[11px] text-emerald-700 font-semibold">
+            <div className="mt-1 flex items-center gap-1.5 text-[11px] text-status-success font-semibold">
               <ArrowUpRight className="w-3.5 h-3.5" />
               <span>+8.4% compared to prev month</span>
             </div>
@@ -201,14 +201,14 @@ export const AdminReportsPage: React.FC = () => {
 
         <Card>
           <CardBody className="p-4">
-            <div className="flex items-center justify-between text-gray-500">
+            <div className="flex items-center justify-between text-ink-muted">
               <span className="text-[11px] font-semibold tracking-wider uppercase">{t('admin:reports.metricCommission', 'Commission Revenue')}</span>
-              <TrendingUp className="w-4 h-4 text-emerald-600" />
+              <TrendingUp className="w-4 h-4 text-status-success" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-emerald-800">
+            <div className="mt-2 text-2xl font-extrabold text-status-success">
               {formatCurrency(summary?.platformRevenue ?? 0)}
             </div>
-            <div className="mt-1 text-[11px] text-gray-500">
+            <div className="mt-1 text-[11px] text-ink-muted">
               Platform commission accrued
             </div>
           </CardBody>
@@ -216,14 +216,14 @@ export const AdminReportsPage: React.FC = () => {
 
         <Card>
           <CardBody className="p-4">
-            <div className="flex items-center justify-between text-gray-500">
+            <div className="flex items-center justify-between text-ink-muted">
               <span className="text-[11px] font-semibold tracking-wider uppercase">Orders Fulfilled</span>
               <ShoppingBag className="w-4 h-4 text-purple-600" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-gray-900">
+            <div className="mt-2 text-2xl font-extrabold text-ink">
               {(summary?.totalOrdersFulfilled ?? 0).toLocaleString()}
             </div>
-            <div className="mt-1 text-[11px] text-gray-500">
+            <div className="mt-1 text-[11px] text-ink-muted">
               Active online & POS orders
             </div>
           </CardBody>
@@ -231,14 +231,14 @@ export const AdminReportsPage: React.FC = () => {
 
         <Card>
           <CardBody className="p-4">
-            <div className="flex items-center justify-between text-gray-500">
+            <div className="flex items-center justify-between text-ink-muted">
               <span className="text-[11px] font-semibold tracking-wider uppercase">Prescriptions Handled</span>
               <FileCheck className="w-4 h-4 text-blue-600" />
             </div>
-            <div className="mt-2 text-2xl font-extrabold text-gray-900">
+            <div className="mt-2 text-2xl font-extrabold text-ink">
               {(summary?.prescriptionsProcessed ?? 0).toLocaleString()}
             </div>
-            <div className="mt-1 text-[11px] text-blue-700 font-medium">
+            <div className="mt-1 text-[11px] text-status-info font-medium">
               Verified clinical reviews
             </div>
           </CardBody>
@@ -249,29 +249,29 @@ export const AdminReportsPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Chart 1: Monthly Sales Growth (Restrained SVG Bar Chart) */}
         <Card className="lg:col-span-2">
-          <CardHeader className="bg-gray-50/70 py-3.5 px-5 flex items-center justify-between">
+          <CardHeader className="bg-surface-subtle py-3.5 px-5 flex items-center justify-between">
             <div>
-              <h2 className="text-sm font-bold text-gray-900">Monthly Platform GMV Progression</h2>
-              <p className="text-xs text-gray-500">Consolidated gross sales volume across all pharmacy tenants</p>
+              <h2 className="text-sm font-bold text-ink">Monthly Platform GMV Progression</h2>
+              <p className="text-xs text-ink-muted">Consolidated gross sales volume across all pharmacy tenants</p>
             </div>
             <Badge variant="brand" size="sm">Last 6 Months</Badge>
           </CardHeader>
           <CardBody className="p-6">
             {/* Clean SVG Chart */}
             {salesTrend && salesTrend.length > 0 ? (
-              <div className="h-56 flex items-end justify-between gap-4 pt-6 pb-2 px-2 border-b border-gray-100">
+              <div className="h-56 flex items-end justify-between gap-4 pt-6 pb-2 px-2 border-b border-line">
                 {salesTrend.map((item: any) => {
                   const heightPercent = Math.round((item.gmv / maxGmv) * 100);
                   return (
                     <div key={item.month} className="flex-1 flex flex-col items-center h-full justify-end group">
-                      <span className="text-[10px] font-mono font-semibold text-gray-500 opacity-0 group-hover:opacity-100 transition-opacity mb-1">
+                      <span className="text-[10px] font-mono font-semibold text-ink-muted opacity-0 group-hover:opacity-100 transition-opacity mb-1">
                         ₹{(item.gmv / 100000).toFixed(1)}L
                       </span>
                       <div
                         style={{ height: `${heightPercent}%` }}
                         className="w-full max-w-[42px] bg-slate-900 hover:bg-brand-600 rounded-t transition-all duration-200"
                       />
-                      <span className="text-[11px] font-medium text-gray-600 mt-2 text-center whitespace-nowrap">
+                      <span className="text-[11px] font-medium text-ink-muted mt-2 text-center whitespace-nowrap">
                         {item.month.split(' ')[0]}
                       </span>
                     </div>
@@ -279,11 +279,11 @@ export const AdminReportsPage: React.FC = () => {
                 })}
               </div>
             ) : (
-              <div className="h-56 flex items-center justify-center border-b border-gray-100 text-xs text-gray-400">
+              <div className="h-56 flex items-center justify-center border-b border-line text-xs text-ink-subtle">
                 No monthly trend series returned for the selected period.
               </div>
             )}
-            <div className="mt-4 flex items-center justify-between text-xs text-gray-500 px-2">
+            <div className="mt-4 flex items-center justify-between text-xs text-ink-muted px-2">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded bg-slate-900 inline-block" />
                 <span>Gross Merchandise Value (GMV)</span>
@@ -297,24 +297,24 @@ export const AdminReportsPage: React.FC = () => {
 
         {/* Chart 2: Pharmacy Share Breakdown */}
         <Card>
-          <CardHeader className="bg-gray-50/70 py-3.5 px-5">
-            <h2 className="text-sm font-bold text-gray-900">Tenant Volume Distribution</h2>
-            <p className="text-xs text-gray-500">Market share by GMV</p>
+          <CardHeader className="bg-surface-subtle py-3.5 px-5">
+            <h2 className="text-sm font-bold text-ink">Tenant Volume Distribution</h2>
+            <p className="text-xs text-ink-muted">Market share by GMV</p>
           </CardHeader>
           <CardBody className="p-5 space-y-4">
             {(pharmacyPerformance || []).length === 0 ? (
-              <p className="text-xs text-gray-400 py-6 text-center">No tenant revenue recorded in this period.</p>
+              <p className="text-xs text-ink-subtle py-6 text-center">No tenant revenue recorded in this period.</p>
             ) : (
               (pharmacyPerformance as PharmacyReportRow[]).slice(0, 5).map((row, idx) => {
                 const pct = totalDistGmv > 0 ? ((row.gmv / totalDistGmv) * 100).toFixed(1) : '0.0';
                 const colors = ['bg-brand-600', 'bg-emerald-600', 'bg-blue-600', 'bg-amber-500', 'bg-purple-600'];
                 return (
                   <div key={row.pharmacyId}>
-                    <div className="flex justify-between text-xs font-semibold text-gray-800 mb-1">
+                    <div className="flex justify-between text-xs font-semibold text-ink mb-1">
                       <span className="truncate pr-2">{row.pharmacyName}</span>
                       <span>{pct}%</span>
                     </div>
-                    <div className="w-full bg-gray-100 rounded-full h-2">
+                    <div className="w-full bg-surface-hover rounded-full h-2">
                       <div className={`${colors[idx % colors.length]} h-2 rounded-full`} style={{ width: `${pct}%` }} />
                     </div>
                   </div>
@@ -322,7 +322,7 @@ export const AdminReportsPage: React.FC = () => {
               })
             )}
 
-            <div className="pt-3 border-t border-gray-100 text-[11px] text-gray-500 leading-relaxed">
+            <div className="pt-3 border-t border-line text-[11px] text-ink-muted leading-relaxed">
               * Calculations based on settled orders during the current billing period.
             </div>
           </CardBody>
@@ -331,10 +331,10 @@ export const AdminReportsPage: React.FC = () => {
 
       {/* Summary Table 1: Pharmacy Financial Performance & Settlements */}
       <Card>
-        <CardHeader className="bg-gray-50/70 py-3.5 px-5 flex items-center justify-between">
+        <CardHeader className="bg-surface-subtle py-3.5 px-5 flex items-center justify-between">
           <div>
-            <h2 className="text-sm font-bold text-gray-900">Pharmacy Performance & Financial Settlements</h2>
-            <p className="text-xs text-gray-500">Gross sales, platform commissions, and net payout distribution per tenant</p>
+            <h2 className="text-sm font-bold text-ink">Pharmacy Performance & Financial Settlements</h2>
+            <p className="text-xs text-ink-muted">Gross sales, platform commissions, and net payout distribution per tenant</p>
           </div>
           <Badge variant="neutral" size="sm">Cycle: Weekly</Badge>
         </CardHeader>
@@ -354,22 +354,22 @@ export const AdminReportsPage: React.FC = () => {
             {pharmacyPerformance?.map((row: PharmacyReportRow) => (
               <TableRow key={row.pharmacyId}>
                 <TableCell>
-                  <div className="font-bold text-gray-900">{row.pharmacyName}</div>
-                  <div className="text-[11px] text-gray-500 font-mono mt-0.5">{row.licenseNumber}</div>
+                  <div className="font-bold text-ink">{row.pharmacyName}</div>
+                  <div className="text-[11px] text-ink-muted font-mono mt-0.5">{row.licenseNumber}</div>
                 </TableCell>
                 <TableCell>
                   <Badge variant="neutral" size="sm">{row.branchCount} Branches</Badge>
                 </TableCell>
-                <TableCell className="font-mono text-xs font-semibold text-gray-900">
+                <TableCell className="font-mono text-xs font-semibold text-ink">
                   {row.totalOrders}
                 </TableCell>
-                <TableCell className="font-mono text-xs font-bold text-gray-900">
+                <TableCell className="font-mono text-xs font-bold text-ink">
                   {formatCurrency(row.gmv)}
                 </TableCell>
                 <TableCell className="font-mono text-xs text-brand-700 font-semibold">
                   {formatCurrency(row.platformCommission)}
                 </TableCell>
-                <TableCell className="font-mono text-xs font-extrabold text-emerald-800">
+                <TableCell className="font-mono text-xs font-extrabold text-status-success">
                   {formatCurrency(row.netPayout)}
                 </TableCell>
                 <TableCell>
@@ -395,9 +395,9 @@ export const AdminReportsPage: React.FC = () => {
 
       {/* Summary Table 2: Top Medicine Demand & Dispensing Velocity */}
       <Card>
-        <CardHeader className="bg-gray-50/70 py-3.5 px-5">
-          <h2 className="text-sm font-bold text-gray-900">Top Dispensed Formulations by Volume</h2>
-          <p className="text-xs text-gray-500">Highest volume pharmaceuticals demanded across all participating branches</p>
+        <CardHeader className="bg-surface-subtle py-3.5 px-5">
+          <h2 className="text-sm font-bold text-ink">Top Dispensed Formulations by Volume</h2>
+          <p className="text-xs text-ink-muted">Highest volume pharmaceuticals demanded across all participating branches</p>
         </CardHeader>
         <Table>
           <TableHeader>
@@ -414,22 +414,22 @@ export const AdminReportsPage: React.FC = () => {
           <TableBody>
             {medicineDemand?.map((row: MedicineDemandRow) => (
               <TableRow key={row.medicineId}>
-                <TableCell className="font-bold text-gray-900">
+                <TableCell className="font-bold text-ink">
                   {row.name}
                 </TableCell>
-                <TableCell className="text-xs text-gray-700">
+                <TableCell className="text-xs text-ink-muted">
                   {row.genericName}
                 </TableCell>
                 <TableCell>
                   <Badge variant="neutral" size="sm">{row.category}</Badge>
                 </TableCell>
-                <TableCell className="font-mono text-xs text-gray-900">
+                <TableCell className="font-mono text-xs text-ink">
                   {row.ordersCount}
                 </TableCell>
-                <TableCell className="font-mono text-xs font-bold text-gray-900">
+                <TableCell className="font-mono text-xs font-bold text-ink">
                   {row.unitsSold} units
                 </TableCell>
-                <TableCell className="font-mono text-xs font-semibold text-gray-900">
+                <TableCell className="font-mono text-xs font-semibold text-ink">
                   {formatCurrency(row.totalSales)}
                 </TableCell>
                 <TableCell>
