@@ -269,7 +269,7 @@ export const AdminReportsPage: React.FC = () => {
                       </span>
                       <div
                         style={{ height: `${heightPercent}%` }}
-                        className="w-full max-w-[42px] bg-slate-900 hover:bg-brand-600 rounded-t transition-all duration-200"
+                        className="w-full max-w-[42px] bg-accent hover:bg-accent-hover rounded-t transition-colors duration-150"
                       />
                       <span className="text-[11px] font-medium text-ink-muted mt-2 text-center whitespace-nowrap">
                         {item.month.split(' ')[0]}
@@ -285,7 +285,7 @@ export const AdminReportsPage: React.FC = () => {
             )}
             <div className="mt-4 flex items-center justify-between text-xs text-ink-muted px-2">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded bg-slate-900 inline-block" />
+                <span className="w-3 h-3 rounded bg-accent inline-block" />
                 <span>Gross Merchandise Value (GMV)</span>
               </div>
               <div className="font-mono text-[11px]">

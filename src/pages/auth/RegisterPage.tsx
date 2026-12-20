@@ -197,7 +197,7 @@ export const RegisterPage: React.FC = () => {
                   className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
                     errors.name
                       ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
-                      : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                      : 'border-line hover:border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20 bg-surface text-ink'
                   } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                 />
               </div>
@@ -240,7 +240,7 @@ export const RegisterPage: React.FC = () => {
                     className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
                       errors.email
                         ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
-                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                        : 'border-line hover:border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20 bg-surface text-ink'
                     } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                   />
                 </div>
@@ -281,7 +281,7 @@ export const RegisterPage: React.FC = () => {
                     className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
                       errors.phone
                         ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
-                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                        : 'border-line hover:border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20 bg-surface text-ink'
                     } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                   />
                 </div>
@@ -323,7 +323,7 @@ export const RegisterPage: React.FC = () => {
                   className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-10 py-2.5 transition-all duration-150 ${
                     errors.password
                       ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
-                      : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                      : 'border-line hover:border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20 bg-surface text-ink'
                   } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                 />
                 <button
@@ -388,7 +388,7 @@ export const RegisterPage: React.FC = () => {
                   className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-10 py-2.5 transition-all duration-150 ${
                     errors.confirmPassword
                       ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
-                      : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                      : 'border-line hover:border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20 bg-surface text-ink'
                   } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                 />
                 <button

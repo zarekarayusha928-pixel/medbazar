@@ -89,6 +89,9 @@ export interface Branch {
   phone: string;
   status: 'ACTIVE' | 'INACTIVE';
   operatingHours?: string;
+  latitude?: number;
+  longitude?: number;
+  supportsDelivery?: boolean;
   createdAt: string;
 }
 

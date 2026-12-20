@@ -125,6 +125,9 @@ export const MOCK_BRANCHES: Branch[] = [
     phone: '+91 98230 11223',
     status: 'ACTIVE',
     operatingHours: '08:00 AM - 11:00 PM',
+    latitude: 18.5289,
+    longitude: 73.8744,
+    supportsDelivery: true,
     createdAt: '2025-01-15'
   },
   {
@@ -139,6 +142,9 @@ export const MOCK_BRANCHES: Branch[] = [
     phone: '+91 98230 11224',
     status: 'ACTIVE',
     operatingHours: '09:00 AM - 10:00 PM',
+    latitude: 18.5793,
+    longitude: 73.9823,
+    supportsDelivery: true,
     createdAt: '2025-04-01'
   },
   {
@@ -153,6 +159,9 @@ export const MOCK_BRANCHES: Branch[] = [
     phone: '+91 94220 55443',
     status: 'ACTIVE',
     operatingHours: '24 Hours Open',
+    latitude: 18.5074,
+    longitude: 73.8077,
+    supportsDelivery: true,
     createdAt: '2025-03-10'
   },
   {
@@ -167,6 +176,9 @@ export const MOCK_BRANCHES: Branch[] = [
     phone: '+91 98900 12345',
     status: 'ACTIVE',
     operatingHours: '08:30 AM - 11:30 PM',
+    latitude: 19.0544,
+    longitude: 72.8402,
+    supportsDelivery: false,
     createdAt: '2025-09-20'
   }
 ];

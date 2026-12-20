@@ -942,6 +942,40 @@ medbazar-new/
 
 ---
 
+## Landing Page Map-Hero Redesign (`docs/design/MedBazar-FrontPage-Map-Enhanced-*.jpg`) — Implemented
+
+- **Audit & Design References:**
+  - Inspected `docs/design/MedBazar-FrontPage-Map-Enhanced-dark.jpg` and `docs/design/MedBazar-FrontPage-Map-Enhanced-light-search.jpg` (`medbazar-pharmacy-map-home.html` was not present).
+  - Wrote the audit to `docs/landing-audit.md` and plan artifact `landing-implementation-plan.md` before making code changes.
+- **Design Tokens & Animations:**
+  - `src/index.css`: Added light/dark CSS variables `--mb-map-{bg,block,road,park,water,pin,pin-closed,you}`, `.mb-hero-accent` (lime text in dark mode, lime underline highlight in light mode), `.mb-map-route` dash flow, and `.mb-pin-pulse-ring` pulse animation (both disabled under `prefers-reduced-motion: reduce`).
+  - `tailwind.config.js`: Exposed the `map` color group backed by `--mb-map-*`.
+- **Backward-Compatible Data Model & Helpers:**
+  - `src/types/index.ts`: Added optional `latitude?`, `longitude?`, and `supportsDelivery?` fields to `Branch`.
+  - `src/services/api/mockData.ts`: Populated coordinates and `supportsDelivery` on the 4 `MOCK_BRANCHES` records.
+  - `src/utils/mapGeometry.ts` (new): Pure helpers (`DEFAULT_USER_LOCATION`, `haversineKm`, `estimateEtaMinutes`, `isBranchOpenNow`, `shortBranchName`, `projectBranchesToMap`, `formatDistance`). Distances and ETAs are computed from coordinates when present and marked as estimates (`~`) otherwise.
+  - `src/context/CartContext.tsx`: Updated `refreshBranches` to honour `?branch=<id>` deep-links while preserving the `localStorage` fallback.
+- **New Modular Components (`src/components/landing/`):**
+  - `PharmacyMap.tsx`: Implements the swappable `MapViewProps` abstraction (`pharmacies`, `userLocation`, `userLabel`, `selectedId`, `onSelect`, `className`) with stylised SVG city blocks, roads, parks, river, animated dashed route, blue `You · <city>` marker, top-right legend, and accessible `<button aria-label aria-pressed>` pins with hover/selection labels and pulsing ring.
+  - `PharmacyList.tsx`: Scrollable list with skeleton loader, empty state, `ArrowUp`/`ArrowDown` keyboard navigation, `Open`/`Closed` tinted `StatusPill`, delivery ETA, or `"In stock: <medicine>"` when searching.
+  - `SelectedPharmacyCard.tsx`: Floating/docked card (`min-[901px]:w-[340px]`) displaying pharmacy name, address, distance, hours, ETA pill, up to 4 real in-stock medicine tags, and lime `"Order from this pharmacy"` CTA. Fixed `w-4.5 h-4.5` to `w-[18px] h-[18px]`.
+  - `PortalCards.tsx`: Three horizontal `<Card hoverable>` links (`Customer Marketplace` → `/customer`, `Pharmacy & POS` → `/pharmacy`, `Platform Admin` → `/admin`) reusing the global shared pointer-listener card hover glow; stacks to 1 column at `<= 900px` (`min-[901px]:grid-cols-3`).
+  - `LandingHero.tsx`: `max-w-[1200px]` hero (`rounded-[20px]`, `min-[901px]:min-h-[640px]`), loads real data from `pharmacyApi.getBranches()` + `inventoryApi.getInventory()`, reloads on `medbazar:mock-mode-changed`, 250ms debounced search with clear button, `Open now` & `Delivery` toggle chips (`aria-pressed`), explicit user-initiated `"Use my location"` geolocation button, error state with `Retry`, and `<= 900px` stacked layout (overlay card → `360px` map → docked selected card).
+- **Updated Landing Page:**
+  - `src/pages/PortalLauncherPage.tsx`: Rebuilt header (`BrandLogo variant="auto"`, `ThemeToggle`, `LanguageSelector`, `Sign In` / lime `Register` via `useAuthModal()`, authenticated Dashboard / Sign out preserved), renders `LandingHero`, `PortalCards`, and centered `Data source:` + `MockModeToggle`. Global `CursorGlow` and `MedBazarChatbot` remain mounted in `src/App.tsx`.
+- **Verification Results:**
+  - `npm run lint` (`tsc --noEmit`): **passed** (0 errors).
+  - `npm run build` (`tsc && vite build`): **passed** (1,735 modules; `dist/assets/index-D1f3TktY.css` 65.96 kB, `dist/assets/index-BvTP-DU4.js` 2,131.65 kB).
+  - `npm run test:backend`: **255/255 tests passing across 88 suites** (`fail 0`, `skipped 0`, `cancelled 0`).
+  - Hard-coded hex scan across `src/components/landing/*.tsx`, `src/utils/mapGeometry.ts`, and `src/pages/PortalLauncherPage.tsx`: **0 matches**.
+  - **Blocked / Not executed:** Browser verification (dark/light at `1440px`, `768px`, `390px` and interactive checks) could not connect to Chrome (`DevToolsActivePort` missing; enable remote debugging at `chrome://inspect/#remote-debugging`). Live PostgreSQL remains unreachable in this environment, so Real API Mode DB testing is pending.
+- **Follow-ups / Known Issues:**
+  - Prisma schema `Branch` model does not yet include `latitude`, `longitude`, or `supportsDelivery`; add those columns and backend serialization when ready for true geospatial coordinates.
+  - Swap `PharmacyMap.tsx` internals for Leaflet or Mapbox behind `MapViewProps` if real tile maps are desired.
+  - Pre-existing dirty working tree (~55 files) was left intact; changes were not auto-committed.
+
+---
+
 ## Strict Execution Control — Standby Mode
 
 > [!IMPORTANT]

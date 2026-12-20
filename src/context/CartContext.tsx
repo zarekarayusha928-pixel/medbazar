@@ -72,8 +72,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const list = await pharmacyApi.getBranches();
       setBranches(list);
       if (list.length > 0) {
+        let queryBranchId: string | null = null;
+        try {
+          queryBranchId = new URLSearchParams(window.location.search).get('branch');
+        } catch {
+          queryBranchId = null;
+        }
         setSelectedBranchState((prev) => {
-          const match = list.find((b) => b.id === prev.id);
+          const queryMatch = queryBranchId ? list.find((b) => b.id === queryBranchId) : undefined;
+          const match = queryMatch || list.find((b) => b.id === prev.id);
           const next = match || list[0];
           try {
             localStorage.setItem(BRANCH_STORAGE_KEY, JSON.stringify(next));

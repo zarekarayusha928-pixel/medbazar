@@ -104,6 +104,16 @@ export default {
           cat4: 'var(--mb-chart-cat-4)',
           cat5: 'var(--mb-chart-cat-5)',
         },
+        map: {
+          bg: 'var(--mb-map-bg)',
+          block: 'var(--mb-map-block)',
+          road: 'var(--mb-map-road)',
+          park: 'var(--mb-map-park)',
+          water: 'var(--mb-map-water)',
+          pin: 'var(--mb-map-pin)',
+          'pin-closed': 'var(--mb-map-pin-closed)',
+          you: 'var(--mb-map-you)',
+        },
 
         /* Remapped Legacy Palettes for Seamless Cross-App Cohesion */
         brand: {

@@ -129,7 +129,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
                     <span>Resend instructions</span>
                   </button>
-                  <span className="text-gray-300">•</span>
+                  <span className="text-ink-subtle">•</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -202,7 +202,7 @@ export const ForgotPasswordPage: React.FC = () => {
                     className={`block w-full rounded-lg border text-xs font-sans pl-10 pr-3.5 py-2.5 transition-all duration-150 ${
                       error
                         ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100 text-red-950 bg-status-danger-bg'
-                        : 'border-sand-300 hover:border-gray-400 focus:border-brand-500 focus:ring-2 focus:ring-brand-100 bg-surface text-ink'
+                        : 'border-line hover:border-line-strong focus:border-accent focus:ring-2 focus:ring-accent/20 bg-surface text-ink'
                     } disabled:bg-surface-subtle disabled:text-ink-subtle disabled:cursor-not-allowed`}
                   />
                 </div>
