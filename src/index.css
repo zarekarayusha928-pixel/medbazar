@@ -77,10 +77,11 @@
   --mb-chart-cat-4: #3B82F6;
   --mb-chart-cat-5: #64748B;
 
-  /* Cursor & Card Hover Glow */
-  --mb-cursor-glow: rgba(120, 190, 40, 0.16);
-  --mb-card-glow: rgba(120, 190, 40, 0.13);
-  --mb-card-glow-border: rgba(120, 190, 40, 0.38);
+  /* Cursor & Card Hover Glow — disabled in light theme */
+  --glow: transparent;
+  --mb-cursor-glow: transparent;
+  --mb-card-glow: transparent;
+  --mb-card-glow-border: transparent;
 
   /* Landing Map (Light) */
   --mb-map-bg: #EDF0EA;
@@ -164,7 +165,8 @@
   --mb-chart-grid: #182C26;
 
   /* Cursor & Card Hover Glow (Dark) */
-  --mb-cursor-glow: rgba(198, 242, 78, 0.11);
+  --glow: rgba(198, 242, 78, 0.11);
+  --mb-cursor-glow: var(--glow);
   --mb-card-glow: rgba(198, 242, 78, 0.085);
   --mb-card-glow-border: rgba(198, 242, 78, 0.30);
 
@@ -204,8 +206,9 @@
   }
 }
 
-/* Full-screen subtle cursor glow overlay (enabled only on fine pointer + motion OK) */
-.mb-cursor-glow {
+/* Full-screen subtle cursor glow overlay (dark theme + fine pointer + motion OK) */
+.dark .mb-cursor-glow,
+[data-theme='dark'] .mb-cursor-glow {
   position: fixed;
   inset: 0;
   pointer-events: none;
@@ -214,24 +217,26 @@
   transition: opacity 200ms ease;
   background: radial-gradient(
     420px circle at var(--mx, -9999px) var(--my, -9999px),
-    var(--mb-cursor-glow),
+    var(--glow),
     transparent 65%
   );
 }
 
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .mb-cursor-glow[data-active='true'] {
+  .dark .mb-cursor-glow[data-active='true'],
+  [data-theme='dark'] .mb-cursor-glow[data-active='true'] {
     opacity: 1;
   }
 }
 
-/* Card hover spotlight glow (single shared pointer listener updates --x / --y) */
+/* Card hover spotlight glow (dark theme only; single shared pointer listener updates --x / --y) */
 .mb-card-glow {
   position: relative;
   overflow: hidden;
 }
 
-.mb-card-glow::before {
+.dark .mb-card-glow::before,
+[data-theme='dark'] .mb-card-glow::before {
   content: '';
   position: absolute;
   inset: 0;
@@ -247,10 +252,12 @@
 }
 
 @media (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .mb-card-glow:hover {
+  .dark .mb-card-glow:hover,
+  [data-theme='dark'] .mb-card-glow:hover {
     border-color: var(--mb-card-glow-border);
   }
-  .mb-card-glow:hover::before {
+  .dark .mb-card-glow:hover::before,
+  [data-theme='dark'] .mb-card-glow:hover::before {
     opacity: 1;
   }
 }

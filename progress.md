@@ -976,6 +976,15 @@ medbazar-new/
 
 ---
 
+## Cursor Glow Light-Theme Fix
+
+- Cursor glow is disabled in light theme and enabled only in dark theme.
+- Updated `src/components/ui/CursorGlow.tsx` to read `useTheme().isDark`, return `null` in light theme, and attach/detach `pointermove`/`pointerleave` listeners and `requestAnimationFrame` work strictly in dark theme (retaining `(pointer: fine)` and `prefers-reduced-motion` guards).
+- Updated `src/index.css` to set `--glow: transparent`, `--mb-cursor-glow: transparent`, `--mb-card-glow: transparent`, and `--mb-card-glow-border: transparent` in `:root`, `--glow: rgba(198, 242, 78, 0.11)` in `.dark`, and scope all `.mb-cursor-glow`, `.mb-card-glow::before`, and hover-border glow rules strictly under `.dark` / `[data-theme='dark']`.
+- Verified `npm run lint` (0 errors), `npm run build` (1,735 modules, compiled CSS glow rules verified), and attempted browser verification (blocked: Chrome `DevToolsActivePort` unavailable).
+
+---
+
 ## Strict Execution Control — Standby Mode
 
 > [!IMPORTANT]

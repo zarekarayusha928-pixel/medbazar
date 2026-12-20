@@ -1,14 +1,19 @@
 import React, { useEffect, useRef } from 'react';
+import { useTheme } from '@/context/ThemeContext';
 
 /**
  * Global ambient cursor glow overlay + single shared pointer listener for `.mb-card-glow` cards.
+ * - Enabled ONLY in dark theme; returns null and attaches no listeners in light theme.
  * - Uses requestAnimationFrame to update CSS variables (--mx, --my, --x, --y) smoothly.
  * - Automatically disabled on touch devices (pointer: coarse) and prefers-reduced-motion.
  */
 export const CursorGlow: React.FC = () => {
+  const { isDark } = useTheme();
   const overlayRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!isDark) return;
+
     const finePointer = window.matchMedia?.('(pointer: fine)');
     const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)');
     if (!finePointer?.matches || reducedMotion?.matches) return;
@@ -62,7 +67,9 @@ export const CursorGlow: React.FC = () => {
       window.removeEventListener('pointermove', onPointerMove);
       document.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, []);
+  }, [isDark]);
+
+  if (!isDark) return null;
 
   return <div ref={overlayRef} className="mb-cursor-glow" aria-hidden="true" />;
 };
